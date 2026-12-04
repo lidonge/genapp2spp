@@ -1,0 +1,32 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+Role CustomerInquiryKey {
+    long displayCustomerNumber;
+    long dbCustomerNumber;
+}
+
+const long Db2CustomerNumberModulus = 1000000000;
+
+atomic calculate selectCustomerKey(CustomerInquiryKey) {
+    CustomerInquiryKey.dbCustomerNumber = CustomerInquiryKey.displayCustomerNumber % Db2CustomerNumberModulus;
+}
+
+readonly Scenario serial decodeCustomerKey(CustomerInquiryKey) {
+    selectCustomerKey;
+}
+
+atomic calculate decideLGICDB01(StoreFacts, StoreDecision) {
+    StoreDecision.applyChanges = StoreFacts.sql == StoreResult.Success;
+    StoreDecision.returnCode = ReturnCode.Ok;
+    if (StoreFacts.sql == StoreResult.NoRow || StoreFacts.sql == StoreResult.Conflict) {
+        StoreDecision.returnCode = ReturnCode.NoData;
+    } else if (!StoreDecision.applyChanges) {
+        StoreDecision.returnCode = ReturnCode.SqlError;
+    }
+}
+
+readonly Scenario serial customerInquiryResult(StoreFacts, StoreDecision) {
+    decideLGICDB01;
+}

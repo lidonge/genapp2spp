@@ -1,0 +1,19 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+atomic calculate decideLGUPVS01(StoreFacts, StoreDecision) {
+    StoreDecision.returnCode = ReturnCode.Ok;
+    StoreDecision.decision = Decision.Continue;
+    if (StoreFacts.sql != StoreResult.Success) {
+        StoreDecision.returnCode = ReturnCode.FileReadError;
+        StoreDecision.decision = Decision.Abend;
+    } else if (StoreFacts.file != StoreResult.Success) {
+        StoreDecision.returnCode = ReturnCode.FileRewriteError;
+        StoreDecision.decision = Decision.Abend;
+    }
+}
+
+readonly Scenario serial policyVsamUpdate(StoreFacts, StoreDecision) {
+    decideLGUPVS01;
+}

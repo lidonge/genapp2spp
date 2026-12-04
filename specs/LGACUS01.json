@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGACUS01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgacus01.cbl"
+  },
+  "purpose": "Validate and delegate the customer add.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Zero supplied length",
+      "then": "Log the no-COMMAREA CICS diagnostic then abend LGCA before changing the buffer."
+    },
+    {
+      "when": "After the zero-length check",
+      "then": "Reset application return code and the three-digit number of policies to zero."
+    },
+    {
+      "when": "Supplied length below 90 bytes",
+      "then": "Return short-COMMAREA code 98 and skip the linked operation."
+    },
+    {
+      "when": "Length passes",
+      "then": "Link LGACDB01 with the same buffer and return its outcome."
+    }
+  ],
+  "branches": [
+    {
+      "when": "Exactly 90 bytes",
+      "outcome": "Pass the length guard"
+    }
+  ],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero supplied length"
+    },
+    {
+      "code": "98",
+      "when": "Length 1 through 89"
+    }
+  ],
+  "quantum": [],
+  "persistence": [],
+  "calls": [
+    {
+      "callee": "LGACDB01",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "reply": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "when": "Length at least 90"
+    }
+  ],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "The top-level customer entry does not gate on request identifier.",
+    "The calculation only decides the wrapper's effects; the scenario or APP adapter runs the selected link, marshals the return code to two bytes, and issues the LGCA abend. The request kind is decoded case-sensitively except that the delete wrapper is supplied the kind of its uppercased identifier."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgacus01.cbl:84",
+        "roles": [],
+        "performs": [
+          "INSERT-CUSTOMER",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgacus01.cbl:125",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "INSERT-CUSTOMER",
+        "at": "lgacus01.cbl:132",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgacus01.cbl:147",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGACUS01(EntryFacts, EntryDecision)"
+  }
+}

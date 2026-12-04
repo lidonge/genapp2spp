@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGAPOL01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgapol01.cbl"
+  },
+  "purpose": "Validate and delegate the policy add.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Zero supplied length",
+      "then": "Log the no-COMMAREA CICS diagnostic then abend LGCA before changing the buffer."
+    },
+    {
+      "when": "After the zero-length check",
+      "then": "Reset application return code to success."
+    },
+    {
+      "when": "Supplied length below 28 bytes",
+      "then": "Return short-COMMAREA code 98 and skip the linked operation."
+    },
+    {
+      "when": "Length passes",
+      "then": "Link the policy add database program."
+    }
+  ],
+  "branches": [
+    {
+      "when": "Exactly 28 bytes",
+      "outcome": "Pass wrapper guard. The database program checks the selected record type."
+    }
+  ],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero supplied length"
+    },
+    {
+      "code": "98",
+      "when": "Length 1 through 27"
+    }
+  ],
+  "quantum": [],
+  "persistence": [],
+  "calls": [
+    {
+      "callee": "LGAPDB01",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "reply": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "when": "Length at least 28"
+    }
+  ],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "The calculation only decides the wrapper's effects; the scenario or APP adapter runs the selected link, marshals the return code to two bytes, and issues the LGCA abend. The request kind is decoded case-sensitively except that the delete wrapper is supplied the kind of its uppercased identifier."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgapol01.cbl:86",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgapol01.cbl:128",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgapol01.cbl:137",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGAPOL01(EntryFacts, EntryDecision)"
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGUPDB01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgupdb01.cbl"
+  },
+  "purpose": "Apply the optimistic motor policy update with legacy cursor-close behavior.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Zero supplied length",
+      "then": "Log the no-COMMAREA CICS diagnostic then abend LGCA before changing the buffer."
+    },
+    {
+      "when": "After the zero-length check",
+      "then": "Reset application return code to success."
+    },
+    {
+      "when": "Request passes",
+      "then": "Open the policy cursor by customer and policy numbers, fetch with an update lock."
+    },
+    {
+      "when": "Row missing",
+      "then": "Set 01 before cursor close."
+    },
+    {
+      "when": "Revision differs",
+      "then": "Set 02 before cursor close and skip the Db2 modifications."
+    },
+    {
+      "when": "Revision matches",
+      "then": "Update MOTOR from the input, then update issue date, expiry date, broker ID and broker reference in POLICY and set database timestamp. Preserve payment, commission and type."
+    },
+    {
+      "when": "After common update",
+      "then": "Read the timestamp into the same buffer. A failed timestamp read requests rollback and sets 90."
+    },
+    {
+      "when": "Cursor closes successfully",
+      "then": "Set return code to 00. If no earlier CICS RETURN stopped the program, link VSAM update with the original input fields."
+    },
+    {
+      "when": "Cursor close gives -501",
+      "then": "Return immediately with 00. Other close errors return 90."
+    }
+  ],
+  "branches": [
+    {
+      "when": "MOTOR update fails",
+      "outcome": "Close cursor and return without invoking VSAM"
+    },
+    {
+      "when": "Cursor open fails",
+      "outcome": "Return 90 immediately"
+    }
+  ],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero supplied length"
+    },
+    {
+      "code": "01",
+      "when": "Missing row, before close"
+    },
+    {
+      "code": "02",
+      "when": "Stale revision, before close"
+    },
+    {
+      "code": "90",
+      "when": "SQL error, subject to cursor close"
+    },
+    {
+      "code": "81",
+      "when": "VSAM read-for-update fails"
+    },
+    {
+      "code": "82",
+      "when": "VSAM rewrite fails"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "POLICY",
+      "key": "customer number and policy number",
+      "lock": "for update",
+      "when": "Cursor fetch"
+    },
+    {
+      "operation": "update",
+      "entity": "MOTOR",
+      "key": "policy number",
+      "lock": "CICS unit of work",
+      "when": "Matching revision and motor request"
+    },
+    {
+      "operation": "update",
+      "entity": "POLICY",
+      "key": "locked row",
+      "lock": "CICS unit of work",
+      "when": "Matching revision and no child error"
+    }
+  ],
+  "calls": [
+    {
+      "callee": "LGUPVS01",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 225 bytes"
+        }
+      ],
+      "reply": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 225 bytes"
+        }
+      ],
+      "when": "Control reaches mainline after the update procedure"
+    }
+  ],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "The database sets the revision. The candidate must not assign the persisted revision from its input.",
+    "Decide whether to apply a motor update from cursor fetch status and revision match. On stale or missing row a successful cursor close resets returnCode to Ok and the VSAM link still executes."
+  ],
+  "differences": [
+    {
+      "kind": "source-defect",
+      "detail": "A successful cursor close overwrites nonzero status from the fetch, timestamp comparison, or failed child update."
+    },
+    {
+      "kind": "source-defect",
+      "detail": "A stale update can still rewrite VSAM from incoming data after Db2 was deliberately left unchanged."
+    }
+  ],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgupdb01.cbl:168",
+        "roles": [],
+        "performs": [
+          "UPDATE-POLICY-DB2-INFO",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "END-PROGRAM",
+        "at": "lgupdb01.cbl:215",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgupdb01.cbl:218",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "FETCH-DB2-POLICY-ROW",
+        "at": "lgupdb01.cbl:228",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "UPDATE-POLICY-DB2-INFO",
+        "at": "lgupdb01.cbl:251",
+        "roles": [],
+        "performs": [
+          "CLOSE-PCURSOR",
+          "FETCH-DB2-POLICY-ROW",
+          "UPDATE-ENDOW-DB2-INFO",
+          "UPDATE-HOUSE-DB2-INFO",
+          "UPDATE-MOTOR-DB2-INFO",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "CLOSE-PCURSOR",
+        "at": "lgupdb01.cbl:362",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "UPDATE-ENDOW-DB2-INFO",
+        "at": "lgupdb01.cbl:387",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "UPDATE-HOUSE-DB2-INFO",
+        "at": "lgupdb01.cbl:424",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "UPDATE-MOTOR-DB2-INFO",
+        "at": "lgupdb01.cbl:460",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgupdb01.cbl:502",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGUPDB01(StoreFacts, StoreDecision)"
+  }
+}

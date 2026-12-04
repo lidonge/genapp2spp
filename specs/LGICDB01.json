@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGICDB01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgicdb01.cbl"
+  },
+  "purpose": "Retrieve one customer's contact details.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Zero supplied length",
+      "then": "Log the no-COMMAREA CICS diagnostic then abend LGCA before changing the buffer."
+    },
+    {
+      "when": "After the zero-length check",
+      "then": "Reset application return code to success."
+    },
+    {
+      "when": "Supplied length below 90 bytes",
+      "then": "Return short-COMMAREA code 98 and skip the linked operation."
+    },
+    {
+      "when": "Length passes",
+      "then": "Use the low nine decimal digits of the display customer number in the Db2 lookup, following the default COBOL TRUNC(STD) receiving picture."
+    },
+    {
+      "when": "Length passes",
+      "then": "Select first and last name, date of birth, house name and number, postcode, mobile and home telephone, and email by customer number."
+    },
+    {
+      "when": "Row found",
+      "then": "Project the selected fields into the customer overlay."
+    }
+  ],
+  "branches": [
+    {
+      "when": "SQLCODE 100 or -913",
+      "outcome": "Return 01"
+    },
+    {
+      "when": "Any other SQL failure",
+      "outcome": "Return 90"
+    }
+  ],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero supplied length"
+    },
+    {
+      "code": "98",
+      "when": "Length 1 through 89"
+    },
+    {
+      "code": "01",
+      "when": "No data or -913"
+    },
+    {
+      "code": "90",
+      "when": "Other SQL error"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "CUSTOMER",
+      "key": "customer number",
+      "lock": "ordinary Db2 read",
+      "when": "Length at least 90"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "Map customer lookup length and SQL outcome to the decision and whether to project data."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgicdb01.cbl:108",
+        "roles": [],
+        "performs": [
+          "GET-CUSTOMER-INFO",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-END",
+        "at": "lgicdb01.cbl:159",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgicdb01.cbl:163",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "GET-CUSTOMER-INFO",
+        "at": "lgicdb01.cbl:167",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgicdb01.cbl:212",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGICDB01(StoreFacts, StoreDecision)"
+  }
+}

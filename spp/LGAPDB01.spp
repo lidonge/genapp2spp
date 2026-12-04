@@ -1,0 +1,23 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+atomic calculate decideLGAPDB01(StoreFacts, StoreDecision) {
+    StoreDecision.returnCode = ReturnCode.Ok;
+    StoreDecision.applyChanges = false;
+    if (StoreFacts.requestKind != RequestKind.Motor) {
+        StoreDecision.returnCode = ReturnCode.Unsupported;
+    } else if (StoreFacts.areaLength < MotorLength) {
+        StoreDecision.returnCode = ReturnCode.ShortArea;
+    } else if (StoreFacts.sql == StoreResult.ForeignKey) {
+        StoreDecision.returnCode = ReturnCode.MissingCustomer;
+    } else if (StoreFacts.sql != StoreResult.Success) {
+        StoreDecision.returnCode = ReturnCode.SqlError;
+    } else {
+        StoreDecision.applyChanges = true;
+    }
+}
+
+readonly Scenario serial motorInsertResult(StoreFacts, StoreDecision) {
+    decideLGAPDB01;
+}

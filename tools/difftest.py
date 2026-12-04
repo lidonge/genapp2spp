@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Compare the generated cobol2java oracle and S++ service on isolated H2 cases."""
+import argparse
+import base64
+import hashlib
+import json
+import os
+from pathlib import Path
+import random
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+WORK = ROOT / ".work/genapp-feat-pilot"
+JAVA = Path(os.environ.get("JAVA_HOME", "/home/lidong/sppj/jdk/current")) / "bin/java"
+PROGRAMS = ("LGACUS01", "LGICUS01", "LGAPOL01", "LGIPOL01", "LGUPOL01", "LGDPOL01")
+REQUESTS = dict(zip(PROGRAMS, ("01ACUS", "01ICUS", "01AMOT", "01IMOT", "01UMOT", "01DMOT"), strict=True))
+
+
+def inquiry_cases():
+    rng = random.Random(20261204)
+    customer_id = 1234567
+    for index in range(64):
+        key = customer_id + index
+        hit = bool(index % 3)
+        customer = [key, f"First{index}", f"Customer{index}", "1980-02-29", "Ridge",
+                    "21A", "AB12CD", "0123456789", "07123456789", f"u{index}@example.test"]
+        yield fixture(f"generated-{index:02}", rng, key if hit else key + 1,
+                      rng.randint(90, 32500), [customer], 0 if hit else 1)
+    customer = [customer_id, "ABCDEFGHIJ", "ABCDEFGHIJKLMNOPQRST", "2000-02-29", "",
+                "10", "Q9", "HOME", "MOBILE", "demo@example.test"]
+    for length in (0, 1, 18, 89, 90, 91, 233, 32500):
+        expected = None if length == 0 else (98 if length < 90 else 0)
+        yield fixture(f"length-{length}", rng, customer_id, length, [customer], expected)
+    yield fixture("other-customer-key", rng, 9999999, 32500, [customer], 1)
+    yield fixture("empty-table", rng, customer_id, 32500, [], 1)
+    yield fixture("null-without-indicator", rng, customer_id, 32500,
+                  [[*customer[:9], None]], 90)
+    yield fixture("maximum-display-key-miss", rng, 9999999999, 32500, [customer], 1)
+    yield fixture("maximum-display-key-hit", rng, 9999999999, 32500,
+                  [[999999999, *customer[1:]]], 0)
+
+
+def fixture(name, rng, key, length, customers, expected, program="LGICUS01", request=None, **seed):
+    image = bytearray(rng.randbytes(32500))
+    # Keep the initialized data prefix printable, including the request identifier.
+    image[:233] = b"." * 233
+    image[:18] = f"{request or REQUESTS[program]}77{key:010d}".encode()
+    image[90:93] = b"314"
+    return {"case": name, "program": program, "length": length, "customers": customers,
+            "commarea": base64.b64encode(image).decode(), "expected": expected, **seed}
+
+
+def put(image, offset, value, width=None):
+    encoded = str(value).encode("ascii")
+    width = width or len(encoded)
+    image[offset:offset + width] = encoded.ljust(width, b" ")
+
+
+def customer_add_cases(rng):
+    for index in range(24):
+        length = rng.randint(90, 32500)
+        yield customer_input(rng, f"generated-{index:02}", length, "1960-04-30", index, 0)
+    for size in (0, 18, 89, 90, 225, 32500):
+        yield customer_input(rng, f"length-{size}", size, "2000-02-29", 0,
+                             None if size == 0 else (98 if size < 90 else 0))
+    yield customer_input(rng, "invalid-date", 32500, "2001-02-29", 0, 90)
+    duplicated = customer_input(rng, "vsam-duplicate", 32500, "2000-02-29", 0,
+                                {"code": 80, "abend": "LGV0"})
+    duplicated["ksdsCustomer"] = [["0001000001", base64.b64encode(b" " * 225).decode()]]
+    yield duplicated
+
+
+def customer_input(rng, name, length, dob, index, expected):
+    case = fixture(name, rng, 0, length, [], expected, "LGACUS01")
+    image = bytearray(base64.b64decode(case["commarea"]))
+    for offset, value, width in ((18, f"Name{index}", 10), (28, "Surname", 20), (48, dob, 10),
+                                 (58, "Home", 20), (78, "12Q", 4), (82, "TEST", 8),
+                                 (93, "07123456789", 20), (113, "02012345678", 20),
+                                 (133, "seed@example.test", 100)):
+        put(image, offset, value, width)
+    case["commarea"] = base64.b64encode(image).decode()
+    return case
+
+
+def motor_input(rng, program, name, length, expected, *, seeded=True, indexed=True, owner=True,
+                old=False, invalid=False, request=None):
+    customer_id = 1234567
+    policy_id = 2020001
+    stamp = "2025-01-02 03:04:05.123456"
+    customer = [customer_id, "First", "Customer", "1980-02-29", "Ridge", "21A",
+                "AB12CD", "0123456789", "07123456789", "demo@example.test"]
+    case = fixture(name, rng, customer_id, length, [customer] if owner else [], expected, program, request)
+    if seeded and owner:
+        case["policies"] = [[policy_id, customer_id, "2025-01-01", "2027-01-01", "M",
+                             stamp, 345, "BROKER", 111, 12]]
+        case["motors"] = [[policy_id, "MODEL-A", "FIRST", 22000, "OLDREG", "WHITE", 1500, "2022-02-22", 500, 1]]
+    if indexed:
+        key = f"M{customer_id:010d}{policy_id:010d}"
+        data = key.encode() + b"MODEL-A        FIRST          022000OLDREG "
+        assert len(data) == 64
+        case["ksdsPolicy"] = [[key, base64.b64encode(data).decode()]]
+    image = bytearray(base64.b64decode(case["commarea"]))
+    cells = [(18, f"{policy_id:010d}", 10), (28, "2026-12-04", 10), (38, "2027-12-04", 10),
+             (48, "2025-01-02-03.04.05.123456" if not old else "2024-01-01-00.00.00.000000", 26),
+             (74, "0000000789", 10), (84, "NEWBROKER", 10), (94, "000333", 6),
+             (100, f"Make{rng.randrange(500)}", 15), (115, "NEXT", 15), (130, "065432", 6),
+             (136, "NEWR", 7), (143, "Blue", 8), (151, "1600", 4),
+             (155, "2023-12-31" if not invalid else "2023-02-29", 10),
+             (165, "000800", 6), (171, "000002", 6)]
+    for offset, value, width in cells:
+        put(image, offset, value, width)
+    case["commarea"] = base64.b64encode(image).decode()
+    return case
+
+
+def policy_cases(program, rng):
+    for index in range(24):
+        options = {"seeded": program != "LGAPOL01", "indexed": program != "LGAPOL01"}
+        yield motor_input(rng, program, f"generated-{index:02}", rng.randint(170, 32500), 0, **options)
+    yield motor_input(rng, program, "no-commarea", 0, None, seeded=False, indexed=False)
+    if program == "LGAPOL01":
+        yield motor_input(rng, program, "short-header", 27, 98, seeded=False, indexed=False)
+        yield motor_input(rng, program, "missing-customer", 32500, 70, seeded=False, indexed=False, owner=False)
+        yield motor_input(rng, program, "child-insert-backout", 32500,
+                          {"code": 90, "abend": "LGSQ"}, seeded=False, indexed=False, invalid=True)
+        yield motor_input(rng, program, "bad-request", 32500, 99, seeded=False, indexed=False, request="01AXXX")
+    elif program == "LGIPOL01":
+        yield motor_input(rng, program, "no-row", 32500, 1, seeded=False, indexed=False)
+        yield motor_input(rng, program, "lowercase-inquiry", 32500, 0, request="01imot")
+        yield motor_input(rng, program, "bad-request", 32500, 99, request="01IXXX")
+    elif program == "LGUPOL01":
+        yield motor_input(rng, program, "short-motor", 164, 98)
+        yield motor_input(rng, program, "stale-updates-vsam-only", 32500, 0, old=True)
+        yield motor_input(rng, program, "missing-vsam-backout", 32500,
+                          {"code": 81, "abend": "LGV3"}, indexed=False)
+    elif program == "LGDPOL01":
+        yield motor_input(rng, program, "short-header", 27, 98)
+        yield motor_input(rng, program, "lowercase-delete", 32500, 0, request="01dmot")
+        yield motor_input(rng, program, "missing-vsam", 32500, 81, indexed=False)
+        yield motor_input(rng, program, "missing-both", 32500, 81, seeded=False, indexed=False)
+        yield motor_input(rng, program, "bad-request", 32500, 99, request="01DXXX")
+
+
+def cases(program):
+    rng = random.Random(20261204)
+    if program == "LGICUS01":
+        return inquiry_cases()
+    if program == "LGACUS01":
+        return customer_add_cases(rng)
+    return policy_cases(program, rng)
+
+
+def lifecycle_case():
+    rng = random.Random(20261204)
+    customer = customer_input(rng, "01-customer-add", 32500, "1980-02-29", 1, 0)
+    inquire = fixture("02-customer-inquiry", rng, 0, 32500, [], 0, customerFrom=0)
+    add = motor_input(rng, "LGAPOL01", "03-motor-add", 32500, 0, seeded=False, indexed=False)
+    add["customerFrom"] = 0
+    inquiry = motor_input(rng, "LGIPOL01", "04-motor-inquiry", 32500, 0, seeded=False, indexed=False)
+    inquiry.update(customerFrom=0, policyFrom=2)
+    update = motor_input(rng, "LGUPOL01", "05-motor-update", 32500, 0, seeded=False, indexed=False)
+    update.update(customerFrom=0, policyFrom=2, revisionFrom=3, clock="2026-12-04T12:01:00.123456")
+    after_update = motor_input(rng, "LGIPOL01", "06-updated-inquiry", 32500, 0, seeded=False, indexed=False)
+    after_update.update(customerFrom=0, policyFrom=2)
+    delete = motor_input(rng, "LGDPOL01", "07-motor-delete", 32500, 0, seeded=False, indexed=False)
+    delete.update(customerFrom=0, policyFrom=2)
+    missing = motor_input(rng, "LGIPOL01", "08-deleted-inquiry", 32500, 1, seeded=False, indexed=False)
+    missing.update(customerFrom=0, policyFrom=2)
+    return {"case": "motor-lifecycle", "steps": [customer, inquire, add, inquiry, update, after_update, delete, missing]}
+
+
+def describe_lifecycle(case, legacy, candidate):
+    reports = []
+    for index, (step, left, right) in enumerate(zip(case["steps"], legacy["steps"], candidate["steps"], strict=True)):
+        report = describe(step, left, right)
+        report["facts"]["linkedFrom"] = {key: step[key] for key in ("customerFrom", "policyFrom", "revisionFrom")
+                                          if key in step}
+        report["facts"]["step"] = index + 1
+        reports.append(report)
+    return reports
+
+
+def run(build, cls, fixtures):
+    classpath = (WORK / build / "classpath").read_text().strip()
+    data = "".join(json.dumps(case, separators=(",", ":")) + "\n" for case in fixtures)
+    proc = subprocess.run(
+        [JAVA, f"-Djava.io.tmpdir={WORK}", "-cp", classpath, cls], cwd=ROOT, input=data,
+        text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120,
+    )
+    (WORK / f"{build}-run.log").write_text(proc.stdout)
+    if proc.returncode != 0:
+        raise RuntimeError(f"{cls} failed (exit {proc.returncode}), see {build}-run.log")
+    results = [json.loads(line.removeprefix("@RESULT ")) for line in proc.stdout.splitlines()
+               if line.startswith("@RESULT ")]
+    if len(results) != len(fixtures):
+        raise RuntimeError(f"{cls} returned {len(results)} results for {len(fixtures)} cases")
+    return results
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def describe(case, legacy, spp):
+    facts = {"program": case["program"], "length": case["length"],
+             "inputSha256": digest(base64.b64decode(case["commarea"])),
+             "customerSeedCount": len(case["customers"])}
+    left, right = (base64.b64decode(result["commarea"]) for result in (legacy, spp))
+    difference = {}
+    if left != right:
+        offset = next((i for i, (a, b) in enumerate(zip(left, right)) if a != b), min(len(left), len(right)))
+        difference["commarea"] = {
+            "offset": offset, "legacy": left[offset:offset + 12].hex(), "spp": right[offset:offset + 12].hex(),
+        }
+    for key in legacy.keys() | spp.keys():
+        if key != "commarea" and legacy.get(key) != spp.get(key):
+            difference[key] = {"legacy": legacy.get(key), "spp": spp.get(key)}
+    expected = case["expected"]
+    if expected is None:
+        if legacy["abend"] != "LGCA" or left != base64.b64decode(case["commarea"]):
+            difference["fixtureExpectation"] = {"legacy": {"abend": legacy["abend"]},
+                                                "expected": "LGCA and unchanged COMMAREA"}
+    else:
+        outcome = expected if isinstance(expected, dict) else {"code": expected, "abend": ""}
+        if left[6:8] != f"{outcome['code']:02}".encode() or legacy["abend"] != outcome["abend"]:
+            difference["fixtureExpectation"] = {"legacy": {"code": left[6:8].decode(), "abend": legacy["abend"]},
+                                                "expected": outcome}
+    if case["case"] == "stale-updates-vsam-only":
+        initial_policy, initial_motor = case["policies"][0], case["motors"][0]
+        if (legacy["POLICY"][0] != list(map(str, [
+                *initial_policy[:7], initial_policy[7].ljust(10), *initial_policy[8:]]))
+                or legacy["MOTOR"][0] != list(map(str, [
+                    initial_motor[0], initial_motor[1].ljust(15), initial_motor[2].ljust(15),
+                    initial_motor[3], initial_motor[4].ljust(7), initial_motor[5].ljust(8), *initial_motor[6:]]))
+                or legacy["KSDSPOLY"][0][1] == case["ksdsPolicy"][0][1]):
+            difference["sourceDefectExpectation"] = {"expected": "Db2 stays unchanged and VSAM changes"}
+    observations = []
+    for result, area in ((legacy, left), (spp, right)):
+        db = {key: value for key, value in result.items() if key not in ("commarea", "abend")}
+        observations.append({
+            "sha256": digest(area), "bytes": len(area), "returnCode": area[6:8].decode(),
+            "abend": result["abend"], "dbSha256": digest(json.dumps(db, sort_keys=True).encode()),
+            "rowCounts": {key: len(value) for key, value in db.items()},
+        })
+    return {"case": case["case"], "facts": facts, "legacy": observations[0],
+            "spp": observations[1], "differences": difference}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--program", choices=PROGRAMS, default="LGICUS01")
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--case", help="run one named case")
+    parser.add_argument("--lifecycle", action="store_true")
+    args = parser.parse_args()
+    fixtures = ([lifecycle_case()] if args.lifecycle else
+                [case for case in cases(args.program) if not args.case or case["case"] == args.case])
+    if not fixtures:
+        parser.error("unknown case")
+    oracle = run("oracle-compiled", "pilot.oracle.OracleRunner", fixtures)
+    candidate = run("spp-generated", "pilot.spp.CandidateRunner", fixtures)
+    report = (describe_lifecycle(fixtures[0], oracle[0], candidate[0]) if args.lifecycle else
+              [describe(*triple) for triple in zip(fixtures, oracle, candidate, strict=True)])
+    args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+    failed = sum(bool(entry["differences"]) for entry in report)
+    print(f"{'motor-lifecycle' if args.lifecycle else args.program} {len(report)} cases, {failed} differ")
+    return int(failed != 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

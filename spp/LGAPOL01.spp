@@ -1,0 +1,15 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+atomic calculate decideLGAPOL01(EntryFacts, EntryDecision) {
+    if (EntryDecision.decision == Decision.Continue && EntryFacts.areaLength < PolicyHeaderLength) {
+        EntryDecision.decision = Decision.Return;
+        EntryDecision.returnCode = ReturnCode.ShortArea;
+    }
+}
+
+readonly Scenario serial addPolicy(EntryFacts, EntryDecision) {
+    initializeEntry;
+    decideLGAPOL01;
+}

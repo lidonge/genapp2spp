@@ -1,0 +1,358 @@
+[
+  {
+    "case": "01-customer-add",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "2b7ce936bae988ee2e2b7e7afc575fdfd226133b7be00d7a344f517b5e3ed5fc",
+      "length": 32500,
+      "linkedFrom": {},
+      "program": "LGACUS01",
+      "step": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "08ee10ecc2e81a951427fba07e3a64259142762766772b6a7334d3c013a0bf09",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "7bbdc636209ae28e0f42263676f8020d52150fe7fbe9e6c0cca68365ee714a4b"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "08ee10ecc2e81a951427fba07e3a64259142762766772b6a7334d3c013a0bf09",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "7bbdc636209ae28e0f42263676f8020d52150fe7fbe9e6c0cca68365ee714a4b"
+    }
+  },
+  {
+    "case": "02-customer-inquiry",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "23c5c9bf175a7eb9ec76c8962a244510fa3614c10f031dd549b108e5317ebbbf",
+      "length": 32500,
+      "linkedFrom": {
+        "customerFrom": 0
+      },
+      "program": "LGICUS01",
+      "step": 2
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "08ee10ecc2e81a951427fba07e3a64259142762766772b6a7334d3c013a0bf09",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "cd5ab3e21ec927b55c4fec550f3b738942c30e11513472280374daa26381330a"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "08ee10ecc2e81a951427fba07e3a64259142762766772b6a7334d3c013a0bf09",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "cd5ab3e21ec927b55c4fec550f3b738942c30e11513472280374daa26381330a"
+    }
+  },
+  {
+    "case": "03-motor-add",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "f64f1f60d3f927c50c74aff549fe4b0007a5794f60f9d4a12c2a65f8d266d217",
+      "length": 32500,
+      "linkedFrom": {
+        "customerFrom": 0
+      },
+      "program": "LGAPOL01",
+      "step": 3
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "540614b9420088e59787573d1a79c2e80aeda88b91365b5118dfc3b6851d7807",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 1,
+        "MOTOR": 1,
+        "POLICY": 1
+      },
+      "sha256": "dd640beb2a47d516c40f2e37d33d90273ccb9c540f028f6b5f70214dbca4ff93"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "540614b9420088e59787573d1a79c2e80aeda88b91365b5118dfc3b6851d7807",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 1,
+        "MOTOR": 1,
+        "POLICY": 1
+      },
+      "sha256": "dd640beb2a47d516c40f2e37d33d90273ccb9c540f028f6b5f70214dbca4ff93"
+    }
+  },
+  {
+    "case": "04-motor-inquiry",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "a00ca274f35d425ce73c60f9965021810301549c3565501c6e4dda269f852bc8",
+      "length": 32500,
+      "linkedFrom": {
+        "customerFrom": 0,
+        "policyFrom": 2
+      },
+      "program": "LGIPOL01",
+      "step": 4
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "540614b9420088e59787573d1a79c2e80aeda88b91365b5118dfc3b6851d7807",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 1,
+        "MOTOR": 1,
+        "POLICY": 1
+      },
+      "sha256": "b0999d1d31247208263ecdae3c0edbe51b7bcf8709934e36889c4a9fae388c5d"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "540614b9420088e59787573d1a79c2e80aeda88b91365b5118dfc3b6851d7807",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 1,
+        "MOTOR": 1,
+        "POLICY": 1
+      },
+      "sha256": "b0999d1d31247208263ecdae3c0edbe51b7bcf8709934e36889c4a9fae388c5d"
+    }
+  },
+  {
+    "case": "05-motor-update",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "6038a24713b8ae9d0caba0693c5ed90c697a3d7514c9a1ee62bc318fe34f773d",
+      "length": 32500,
+      "linkedFrom": {
+        "customerFrom": 0,
+        "policyFrom": 2,
+        "revisionFrom": 3
+      },
+      "program": "LGUPOL01",
+      "step": 5
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "843515c4df8ba25a2758c71d7bdcde3faab0f56001c89105cc8333cc4b30d776",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 1,
+        "MOTOR": 1,
+        "POLICY": 1
+      },
+      "sha256": "cc84b39f071854ac8706e457b8a908c0a888c1bf0d984258694a15667e28ca67"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "843515c4df8ba25a2758c71d7bdcde3faab0f56001c89105cc8333cc4b30d776",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 1,
+        "MOTOR": 1,
+        "POLICY": 1
+      },
+      "sha256": "cc84b39f071854ac8706e457b8a908c0a888c1bf0d984258694a15667e28ca67"
+    }
+  },
+  {
+    "case": "06-updated-inquiry",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "43c9921b03de80c29b2a380be72c5a1fe2fc6536753b62a570a816e5865ebd3e",
+      "length": 32500,
+      "linkedFrom": {
+        "customerFrom": 0,
+        "policyFrom": 2
+      },
+      "program": "LGIPOL01",
+      "step": 6
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "843515c4df8ba25a2758c71d7bdcde3faab0f56001c89105cc8333cc4b30d776",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 1,
+        "MOTOR": 1,
+        "POLICY": 1
+      },
+      "sha256": "0d28ba5f9b4675464f0413c86c72cb138a3125d747747f1f04369921de9a8b65"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "843515c4df8ba25a2758c71d7bdcde3faab0f56001c89105cc8333cc4b30d776",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 1,
+        "MOTOR": 1,
+        "POLICY": 1
+      },
+      "sha256": "0d28ba5f9b4675464f0413c86c72cb138a3125d747747f1f04369921de9a8b65"
+    }
+  },
+  {
+    "case": "07-motor-delete",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "6b45db5a8d7be3ef7e1a0694a0fb703bb440cd0a2e3bfb2139e476e764091187",
+      "length": 32500,
+      "linkedFrom": {
+        "customerFrom": 0,
+        "policyFrom": 2
+      },
+      "program": "LGDPOL01",
+      "step": 7
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "08ee10ecc2e81a951427fba07e3a64259142762766772b6a7334d3c013a0bf09",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "2b3ddbc283db6f6da907d66f8c48e6cc1d89b9f2e0754e4fe5dae988a5b100b6"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "08ee10ecc2e81a951427fba07e3a64259142762766772b6a7334d3c013a0bf09",
+      "returnCode": "00",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "2b3ddbc283db6f6da907d66f8c48e6cc1d89b9f2e0754e4fe5dae988a5b100b6"
+    }
+  },
+  {
+    "case": "08-deleted-inquiry",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "50c3f9e9794e4bb88481d5543eaf9f43b99db2d2e5fbf69c433cb9b52aa19327",
+      "length": 32500,
+      "linkedFrom": {
+        "customerFrom": 0,
+        "policyFrom": 2
+      },
+      "program": "LGIPOL01",
+      "step": 8
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "08ee10ecc2e81a951427fba07e3a64259142762766772b6a7334d3c013a0bf09",
+      "returnCode": "01",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "6f2f063ed3ec6db2eab0267288409e6496cfd6365ad2cffefb67a9e4f7656146"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "08ee10ecc2e81a951427fba07e3a64259142762766772b6a7334d3c013a0bf09",
+      "returnCode": "01",
+      "rowCounts": {
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 1,
+        "KSDSCUST": 1,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "6f2f063ed3ec6db2eab0267288409e6496cfd6365ad2cffefb67a9e4f7656146"
+    }
+  }
+]

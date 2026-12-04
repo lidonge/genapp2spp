@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGACDB01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgacdb01.cbl"
+  },
+  "purpose": "Insert customer details, VSAM copy, and a default security record.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Zero supplied length",
+      "then": "Log the no-COMMAREA CICS diagnostic then abend LGCA before changing the buffer."
+    },
+    {
+      "when": "After the zero-length check",
+      "then": "Reset application return code to success."
+    },
+    {
+      "when": "Supplied length below 90 bytes",
+      "then": "Return short-COMMAREA code 98 and skip the linked operation."
+    },
+    {
+      "when": "Counter response normal",
+      "then": "Use the returned named-counter number for an explicit customer insert."
+    },
+    {
+      "when": "Counter unavailable",
+      "then": "Use the Db2 identity and read back the identity for the assigned customer number."
+    },
+    {
+      "when": "Customer insert succeeds",
+      "then": "Set the customer number in the caller buffer, write the 225-byte VSAM record, then link the security program with a separate private buffer."
+    },
+    {
+      "when": "Security link returns normally",
+      "then": "Return customer outcome held in caller buffer. The private area's status is not propagated."
+    }
+  ],
+  "branches": [
+    {
+      "when": "Counter normal",
+      "outcome": "Explicit customer ID"
+    },
+    {
+      "when": "Counter unavailable",
+      "outcome": "Generated customer ID"
+    }
+  ],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero supplied length"
+    },
+    {
+      "code": "98",
+      "when": "Length 1 through 89"
+    },
+    {
+      "code": "90",
+      "when": "Customer insert SQL error"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "insert",
+      "entity": "CUSTOMER",
+      "key": "customer number",
+      "lock": "CICS unit of work",
+      "when": "Input passes length validation"
+    }
+  ],
+  "calls": [
+    {
+      "callee": "LGACVS01",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 225 bytes"
+        }
+      ],
+      "reply": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 225 bytes"
+        }
+      ],
+      "when": "Insert succeeds"
+    },
+    {
+      "callee": "LGACDB02",
+      "request": [
+        {
+          "name": "security request",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "reply": [
+        {
+          "name": "security request",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "when": "VSAM link returns"
+    }
+  ],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "Decide customer insert outcome and whether to replicate VSAM. The adapter runs counter/identity and SQL calls."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgacdb01.cbl:134",
+        "roles": [],
+        "performs": [
+          "INSERT-CUSTOMER",
+          "OBTAIN-CUSTOMER-NUMBER",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgacdb01.cbl:194",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "OBTAIN-CUSTOMER-NUMBER",
+        "at": "lgacdb01.cbl:199",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "INSERT-CUSTOMER",
+        "at": "lgacdb01.cbl:215",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgacdb01.cbl:295",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGACDB01(StoreFacts, StoreDecision)"
+  }
+}

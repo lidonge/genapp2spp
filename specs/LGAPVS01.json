@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGAPVS01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgapvs01.cbl"
+  },
+  "purpose": "Perform the policy VSAM insert.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "All requests",
+      "then": "Use the type at identifier position four, customer number and policy number as the 21-byte key, in that order."
+    },
+    {
+      "when": "Motor type",
+      "then": "Project make, model, value and registration number into the 64-byte VSAM record with its key."
+    },
+    {
+      "when": "Non-normal write response",
+      "then": "Return 80 with normal CICS return."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "80",
+      "when": "Write failure"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "insert",
+      "entity": "KSDSPOLY",
+      "key": "type, customer number, policy number",
+      "lock": "CICS unit of work",
+      "when": "Linked operation"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "Map the KSDSPOLY write outcome held in StoreFacts.file into the decision and returnCode."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgapvs01.cbl:97",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "A-EXIT",
+        "at": "lgapvs01.cbl:151",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgapvs01.cbl:155",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGAPVS01(StoreFacts, StoreDecision)"
+  }
+}

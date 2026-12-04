@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGDPDB01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgdpdb01.cbl"
+  },
+  "purpose": "Delete the policy and its VSAM representation.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Zero supplied length",
+      "then": "Log the no-COMMAREA CICS diagnostic then abend LGCA before changing the buffer."
+    },
+    {
+      "when": "After the zero-length check",
+      "then": "Reset application return code to success."
+    },
+    {
+      "when": "Supplied length below 28 bytes",
+      "then": "Return short-COMMAREA code 98 and skip the linked operation."
+    },
+    {
+      "when": "Delete request supported",
+      "then": "Delete the POLICY row by customer number and policy number. Db2 cascades to child policy tables."
+    },
+    {
+      "when": "Delete reports SQLCODE zero",
+      "then": "Link the VSAM delete, even when a database implementation reports zero affected rows with SQLCODE zero."
+    },
+    {
+      "when": "Delete reports nonzero SQLCODE",
+      "then": "Return 90 and skip VSAM."
+    },
+    {
+      "when": "Unknown request",
+      "then": "Return 99 without deleting."
+    }
+  ],
+  "branches": [
+    {
+      "when": "SQL delete succeeds and VSAM key missing",
+      "outcome": "Propagate VSAM code 81"
+    }
+  ],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero supplied length"
+    },
+    {
+      "code": "98",
+      "when": "Length 1 through 27"
+    },
+    {
+      "code": "99",
+      "when": "Unsupported request"
+    },
+    {
+      "code": "90",
+      "when": "Nonzero delete SQLCODE"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "delete",
+      "entity": "POLICY",
+      "key": "customer number and policy number",
+      "lock": "CICS unit of work",
+      "when": "Supported request"
+    }
+  ],
+  "calls": [
+    {
+      "callee": "LGDPVS01",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "reply": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "when": "Database delete reports SQLCODE zero"
+    }
+  ],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "Map delete SQL outcome to the decision and whether to replicate VSAM."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgdpdb01.cbl:117",
+        "roles": [],
+        "performs": [
+          "DELETE-POLICY-DB2-INFO",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgdpdb01.cbl:177",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "DELETE-POLICY-DB2-INFO",
+        "at": "lgdpdb01.cbl:186",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgdpdb01.cbl:212",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGDPDB01(StoreFacts, StoreDecision)"
+  }
+}

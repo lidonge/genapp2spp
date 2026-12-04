@@ -1,0 +1,25 @@
+# SPEC 与 Qwen review
+
+17 份 SPEC 使用 Leadkit 生成的结构骨架，再从固定版公开源核对和补完。初始调用统一为 `leadkit draft --from-spec SPEC --skeleton SPP --temp 0`，不含原 COBOL 源段。下表只列实际采用的判断。完整草稿均经人工修改，训练对标记 `lead-corrected`。
+
+| Unit | 从草稿采用 | 人工修正 |
+| --- | --- | --- |
+| LGACUS01 | 先检查零长度，再检查 90 bytes | 零长度保留原 COMMAREA，其他路径清保单计数 |
+| LGICUS01 | 90-byte guard | 清保单计数，保留 request ID |
+| LGAPOL01 | 默认正常委派 | 补零长度和 28-byte guard |
+| LGIPOL01 | 零长度 abend | 移除草稿的短长度 gate、保单计数和 request 改写 |
+| LGUPOL01 | 零长度 abend | 补三个使用不同长度的路由；未知请求仍可进入 legacy link |
+| LGDPOL01 | 28-byte guard、识别请求的 uppercase | 零长度无写入，保留未知请求的 99 |
+| LGACDB01 | 仅成功路径进入后续工作 | 用实际 insert 结果分支，数据库分配 customer identity，写 VSAM 再 link security |
+| LGACDB02 | 识别独立 security 调用的正常完成 | 使用 98 映射 SQL 失败，内部状态不传到客户回复 |
+| LGICDB01 | 查询正常和结束分支 | 补 SQL status、NULL host、COMP 键宽和 contact 投影 |
+| LGAPDB01 | Motor request 和长度概念 | 校验顺序、外键映射、分配 identity、子表失败回滚 |
+| LGIPDB01 | 区分 no row 和 SQL error | 由 LINK 长度决定 Db2 写入空间，uppercased request 留在工作区 |
+| LGUPDB01 | 比对 revision 后允许更新 | 保留 CLOSE 覆写和 stale 后 VSAM 重写；支付额和佣金原值 |
+| LGDPDB01 | SQL 成功后才调用 VSAM | 保留区分 Db2 行数和 VSAM 未找到的处理 |
+| LGACVS01 | 文件失败分支 | 去掉 SQL 依赖，写失败使用 80 / LGV0 |
+| LGAPVS01 | 文件写失败 | 正常 CICS 返回 80 |
+| LGUPVS01 | 文件读失败和异常终止 | 分开 read-for-update 81 / LGV3 和 rewrite 82 / LGV4 |
+| LGDPVS01 | 检查 VSAM 删除结果 | 文件未找到和其他失败均正常返回 81 |
+
+规范化后的 S++ 使用自己的角色名和语义 Enum，并将定长显示、VSAM 编解码和 SQL 绑定交由 APP 适配器。 [运行业务证据](../REPORT.md)

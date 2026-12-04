@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGDPVS01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgdpvs01.cbl"
+  },
+  "purpose": "Perform the policy VSAM delete.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "All requests",
+      "then": "Use the type at identifier position four, customer number and policy number as the 21-byte key, in that order."
+    },
+    {
+      "when": "Non-normal delete response",
+      "then": "Return 81 with normal CICS return."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "81",
+      "when": "Delete failure"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "delete",
+      "entity": "KSDSPOLY",
+      "key": "type, customer number, policy number",
+      "lock": "CICS unit of work",
+      "when": "Linked operation"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "Map the KSDSPOLY delete outcome held in StoreFacts.file into the decision and returnCode."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgdpvs01.cbl:75",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "A-EXIT",
+        "at": "lgdpvs01.cbl:95",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgdpvs01.cbl:99",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGDPVS01(StoreFacts, StoreDecision)"
+  }
+}

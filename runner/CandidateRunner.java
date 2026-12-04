@@ -1,0 +1,370 @@
+// Customer data projection derived from IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+package pilot.spp;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.Map;
+import pilot.PilotFixture;
+
+public final class CandidateRunner {
+    private static final Map<String, Integer> RETURN_CODES = Map.of(
+        "Ok", 0, "NoData", 1, "Stale", 2, "MissingCustomer", 70, "FileWriteError", 80,
+        "FileReadError", 81, "FileRewriteError", 82, "SqlError", 90, "ShortArea", 98, "Unsupported", 99);
+
+    private static final Map<String, String> ENTRY = Map.of(
+        "LGACUS01", "addCustomer", "LGICUS01", "inquireCustomer", "LGAPOL01", "addPolicy",
+        "LGIPOL01", "inquirePolicy", "LGUPOL01", "updatePolicy", "LGDPOL01", "deletePolicy");
+
+    private static final String[] CONTACT_COLUMNS = {
+        "FIRSTNAME", "LASTNAME", "DATEOFBIRTH", "HOUSENAME", "HOUSENUMBER", "POSTCODE",
+        "PHONEMOBILE", "PHONEHOME", "EMAILADDRESS"
+    };
+    private static final int[] CONTACT_WIDTHS = {10, 20, 10, 20, 4, 8, 20, 20, 100};
+
+    private final ScenarioRunner scenarios = new ScenarioRunner();
+
+    public static void main(String[] args) throws Exception {
+        var candidate = new CandidateRunner();
+        PilotFixture.serve(candidate::run);
+    }
+
+    private String run(JsonNode input, byte[] image, Connection database) throws Exception {
+        String program = input.required("program").asText();
+        String scenario = ENTRY.get(program);
+        if (scenario == null) {
+            throw new IllegalArgumentException("Unsupported S++ program " + program);
+        }
+        int length = input.required("length").intValue();
+        String identifier = PilotFixture.read(image, 0, 6);
+        String kind = kind(program, identifier);
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("entryFacts")
+            .put("areaLength", length)
+            .put("requestKind", kind);
+        request.putObject("entryDecision");
+        var entry = scenarios.invoke(scenario, request).required("entryDecision");
+        String decision = entry.required("decision").asText();
+        if (decision.equals("Abend")) {
+            return "LGCA";
+        }
+        writeStatus(image, entry);
+        if (entry.required("clearPolicyCount").asBoolean()) {
+            PilotFixture.put(image, 90, 3, PilotFixture.digits(0, 3));
+        }
+        if (entry.required("uppercaseRequest").asBoolean()) {
+            PilotFixture.put(image, 0, 6, identifier.toUpperCase(Locale.ROOT));
+        }
+        if (!decision.equals("Continue")) {
+            return "";
+        }
+        database.setAutoCommit(false);
+        var motor = new MotorArea(image);
+        String abend = switch (program) {
+            case "LGICUS01" -> {
+                inquireCustomer(image, database);
+                yield "";
+            }
+            case "LGACUS01" -> addCustomer(image, database);
+            case "LGAPOL01" -> addPolicy(image, motor, database, kind, clock(input));
+            case "LGIPOL01" -> {
+                inquirePolicy(image, motor, database, kind);
+                yield "";
+            }
+            case "LGUPOL01" -> updatePolicy(image, motor, database, clock(input));
+            case "LGDPOL01" -> {
+                deletePolicy(image, motor, database);
+                yield "";
+            }
+            default -> throw new IllegalArgumentException("Unsupported S++ program " + program);
+        };
+        if (abend.isEmpty()) {
+            database.commit();
+        } else {
+            database.rollback();
+        }
+        return abend;
+    }
+
+    private static LocalDateTime clock(JsonNode input) {
+        return LocalDateTime.parse(input.path("clock").asText("2026-12-04T12:00:00.123456"));
+    }
+
+    private static String kind(String program, String identifier) {
+        String prefix = switch (program) {
+            case "LGAPOL01" -> "01A";
+            case "LGIPOL01" -> "01I";
+            case "LGUPOL01" -> "01U";
+            case "LGDPOL01" -> "01D";
+            default -> "";
+        };
+        String request = (program.equals("LGDPOL01") || program.equals("LGIPOL01"))
+            ? identifier.toUpperCase(Locale.ROOT) : identifier;
+        if (!request.startsWith(prefix) || prefix.isEmpty()) {
+            return "Other";
+        }
+        return switch (request.substring(3)) {
+            case "MOT" -> "Motor";
+            case "END" -> "Endowment";
+            case "HOU" -> "House";
+            case "COM" -> "Commercial";
+            default -> "Other";
+        };
+    }
+
+    private JsonNode store(String scenario, String sql, String file, String kind,
+                           int length, boolean matchingRevision) throws Exception {
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("storeFacts")
+            .put("sql", sql).put("file", file).put("requestKind", kind)
+            .put("areaLength", length).put("matchingRevision", matchingRevision);
+        request.putObject("storeDecision");
+        return scenarios.invoke(scenario, request).required("storeDecision");
+    }
+
+    private JsonNode store(String scenario, String sql, String file) throws Exception {
+        return store(scenario, sql, file, "Other", PilotFixture.BUFFER_LENGTH, false);
+    }
+
+    private String addCustomer(byte[] image, Connection database) throws Exception {
+        String status;
+        int id = 0;
+        Object[] values = new Object[CONTACT_COLUMNS.length];
+        int offset = 18;
+        for (int field = 0; field < CONTACT_COLUMNS.length; field++) {
+            if (offset == 90) {
+                offset += 3;
+            }
+            values[field] = PilotFixture.read(image, offset, CONTACT_WIDTHS[field]);
+            offset += CONTACT_WIDTHS[field];
+        }
+        try {
+            id = insertKey(database, "INSERT INTO CUSTOMER (" + String.join(", ", CONTACT_COLUMNS)
+                + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", values);
+            status = "Success";
+        } catch (SQLException failure) {
+            status = "Error";
+        }
+        var insertion = store("customerInsertResult", status, "Success");
+        writeStatus(image, insertion);
+        if (!insertion.required("applyChanges").asBoolean()) {
+            return "";
+        }
+        String key = PilotFixture.digits(id, 10);
+        PilotFixture.put(image, 8, 10, key);
+        status = update(database, "INSERT INTO KSDSCUST VALUES (?, ?)", key, Arrays.copyOfRange(image, 8, 233));
+        var vsam = store("customerVsamResult", "Success", status);
+        writeStatus(image, vsam);
+        if (vsam.required("decision").asText().equals("Abend")) {
+            return "LGV0";
+        }
+        status = update(database,
+            "INSERT INTO CUSTOMER_SECURE (CUSTOMERNUMBER, CUSTOMERPASS, STATE_INDICATOR, PASS_CHANGES) VALUES (?, ?, ?, ?)",
+            id, "5732fec825535eeafb8fac50fee3a8aa", "N", 0);
+        store("securityInsertResult", status, "Success"); // Private linked-area outcome stays private.
+        return "";
+    }
+
+    private String addPolicy(byte[] image, MotorArea motor, Connection database, String kind,
+                             LocalDateTime time) throws Exception {
+        var plan = store("motorInsertResult", "Success", "Success", kind, PilotFixture.BUFFER_LENGTH, false);
+        writeStatus(image, plan);
+        if (!plan.required("applyChanges").asBoolean()) {
+            return "";
+        }
+        int id = 0;
+        String status;
+        try {
+            id = insertKey(database,
+                "INSERT INTO POLICY (CUSTOMERNUMBER, ISSUEDATE, EXPIRYDATE, POLICYTYPE, LASTCHANGED, BROKERID, BROKERSREFERENCE, PAYMENT) "
+                + "VALUES (?, ?, ?, 'M', ?, ?, ?, ?)", motor.customerNumber(),
+                motor.get(28, 10), motor.get(38, 10), Timestamp.valueOf(time), motor.number(74, 10),
+                motor.get(84, 10), motor.number(94, 6));
+            status = "Success";
+        } catch (SQLException failure) {
+            status = "23506".equals(failure.getSQLState()) ? "ForeignKey" : "Error";
+        }
+        var parent = store("motorInsertResult", status, "Success", kind, PilotFixture.BUFFER_LENGTH, false);
+        writeStatus(image, parent);
+        if (!parent.required("applyChanges").asBoolean()) {
+            return "";
+        }
+        PilotFixture.put(image, 18, 10, PilotFixture.digits(id, 10));
+        motor.revision(time);
+        Object[] child = Arrays.copyOf(motor.motorFields(), 10);
+        System.arraycopy(child, 0, child, 1, 9);
+        child[0] = id;
+        status = update(database, "INSERT INTO MOTOR VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", child);
+        if (!status.equals("Success")) {
+            PilotFixture.put(image, 6, 2, "90");
+            return "LGSQ";
+        }
+        status = update(database, "INSERT INTO KSDSPOLY VALUES (?, ?)", motor.key(), motor.record());
+        writeStatus(image, store("policyVsamInsert", "Success", status));
+        return "";
+    }
+
+    private void inquirePolicy(byte[] image, MotorArea motor, Connection database, String kind) throws Exception {
+        try (var sql = database.prepareStatement(
+                "SELECT P.*, M.MAKE, M.MODEL, M.VALUE, M.REGNUMBER, M.COLOUR, M.CC, M.YEAROFMANUFACTURE, M.PREMIUM, M.ACCIDENTS "
+                + "FROM POLICY P INNER JOIN MOTOR M ON M.POLICYNUMBER = P.POLICYNUMBER "
+                + "WHERE P.CUSTOMERNUMBER = ? AND P.POLICYNUMBER = ?")) {
+            sql.setInt(1, motor.customerNumber());
+            sql.setInt(2, motor.policyNumber());
+            try (var rows = sql.executeQuery()) {
+                boolean present = rows.next();
+                var status = store("motorInquiryResult", present ? "Success" : "NoRow", "Success",
+                                   kind, PilotFixture.BUFFER_LENGTH, false);
+                writeStatus(image, status);
+                if (status.required("applyChanges").asBoolean()) {
+                    motor.project(rows);
+                }
+            }
+        } catch (SQLException failure) {
+            writeStatus(image, store("motorInquiryResult", "Error", "Success", kind, PilotFixture.BUFFER_LENGTH, false));
+        }
+    }
+
+    private String updatePolicy(byte[] image, MotorArea motor, Connection database, LocalDateTime time) throws Exception {
+        LocalDateTime revision = policyRevision(database, motor, true);
+        boolean matching = revision != null && motor.revision().equals(MotorArea.timestamp(revision));
+        var plan = store("motorUpdatePlan", revision == null ? "NoRow" : "Success", "Success",
+                         "Motor", PilotFixture.BUFFER_LENGTH, matching);
+        writeStatus(image, plan);
+        if (plan.required("applyChanges").asBoolean()) {
+            Object[] child = Arrays.copyOf(motor.motorFields(), 10);
+            child[9] = motor.policyNumber();
+            String result = update(database,
+                "UPDATE MOTOR SET MAKE=?, MODEL=?, VALUE=?, REGNUMBER=?, COLOUR=?, CC=?, YEAROFMANUFACTURE=?, PREMIUM=?, ACCIDENTS=? WHERE POLICYNUMBER=?",
+                child);
+            if (!result.equals("Success")) {
+                return "";
+            }
+            update(database, "UPDATE POLICY SET ISSUEDATE=?, EXPIRYDATE=?, LASTCHANGED=?, BROKERID=?, BROKERSREFERENCE=? WHERE POLICYNUMBER=?",
+                motor.get(28, 10), motor.get(38, 10), Timestamp.valueOf(time), motor.number(74, 10), motor.get(84, 10), motor.policyNumber());
+            LocalDateTime persisted = policyRevision(database, motor, false);
+            if (persisted == null) {
+                database.rollback();
+            } else {
+                motor.revision(persisted);
+            }
+        }
+        String vsam = update(database, "UPDATE KSDSPOLY SET RECORD_BYTES=? WHERE RECORD_KEY=?",
+            motor.record(), motor.key());
+        var status = store("policyVsamUpdate", vsam.equals("NoRow") ? vsam : "Success", vsam);
+        writeStatus(image, status);
+        if ("Abend".equals(status.required("decision").asText())) {
+            return "NoRow".equals(vsam) ? "LGV3" : "LGV4";
+        }
+        return "";
+    }
+
+    private static LocalDateTime policyRevision(Connection database, MotorArea motor, boolean lock)
+        throws SQLException {
+        String query = "SELECT LASTCHANGED FROM POLICY WHERE CUSTOMERNUMBER = ? AND POLICYNUMBER = ?";
+        if (lock) {
+            query += " FOR UPDATE";
+        }
+        try (var sql = database.prepareStatement(query)) {
+            sql.setInt(1, motor.customerNumber());
+            sql.setInt(2, motor.policyNumber());
+            try (var rows = sql.executeQuery()) {
+                return rows.next() ? rows.getObject(1, LocalDateTime.class) : null;
+            }
+        }
+    }
+
+    private void deletePolicy(byte[] image, MotorArea motor, Connection database) throws Exception {
+        String deleted = update(database, "DELETE FROM POLICY WHERE CUSTOMERNUMBER = ? AND POLICYNUMBER = ?",
+                                motor.customerNumber(), motor.policyNumber());
+        var status = store("policyDeleteResult", deleted.equals("NoRow") ? "Success" : deleted, "Success");
+        writeStatus(image, status);
+        if (status.required("applyChanges").asBoolean()) {
+            String vsam = update(database, "DELETE FROM KSDSPOLY WHERE RECORD_KEY = ?", motor.key());
+            writeStatus(image, store("policyVsamDelete", "Success", vsam));
+        }
+    }
+
+    private static int insertKey(Connection database, String query, Object... values) throws SQLException {
+        try (var sql = database.prepareStatement(query, Statement.RETURN_GENERATED_KEYS)) {
+            for (int index = 0; index < values.length; index++) {
+                sql.setObject(index + 1, values[index]);
+            }
+            sql.executeUpdate();
+            try (var keys = sql.getGeneratedKeys()) {
+                if (!keys.next()) {
+                    throw new SQLException("Identity key missing");
+                }
+                return keys.getInt(1);
+            }
+        }
+    }
+
+    private static String update(Connection database, String query, Object... values) {
+        try (var sql = database.prepareStatement(query)) {
+            for (int index = 0; index < values.length; index++) {
+                sql.setObject(index + 1, values[index]);
+            }
+            return sql.executeUpdate() == 0 ? "NoRow" : "Success";
+        } catch (SQLException failure) {
+            return "Error";
+        }
+    }
+
+    private void inquireCustomer(byte[] image, Connection database) throws Exception {
+        var keyRequest = PilotFixture.JSON.createObjectNode();
+        keyRequest.putObject("customerInquiryKey")
+            .put("displayCustomerNumber", Long.parseLong(PilotFixture.read(image, 8, 10)));
+        long key = scenarios.invoke("decodeCustomerKey", keyRequest)
+            .required("customerInquiryKey").required("dbCustomerNumber").longValue();
+        String[] contact = null;
+        String status;
+        try (var sql = database.prepareStatement(
+                "SELECT " + String.join(", ", CONTACT_COLUMNS) + " FROM CUSTOMER WHERE CUSTOMERNUMBER = ?")) {
+            sql.setLong(1, key);
+            try (var rows = sql.executeQuery()) {
+                if (rows.next()) {
+                    contact = new String[CONTACT_COLUMNS.length];
+                    for (int field = 0; field < contact.length; field++) {
+                        contact[field] = rows.getString(field + 1);
+                        if (contact[field] == null) {
+                            throw new SQLException("No indicator for nullable column", "22002");
+                        }
+                    }
+                    status = "Success";
+                } else {
+                    status = "NoRow";
+                }
+            }
+        } catch (SQLException failure) {
+            status = "Error";
+        }
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("storeFacts").put("sql", status);
+        request.putObject("storeDecision");
+        var result = scenarios.invoke("customerInquiryResult", request).required("storeDecision");
+        writeStatus(image, result);
+        if (result.required("applyChanges").asBoolean()) {
+            int offset = 18;
+            for (int field = 0; field < CONTACT_WIDTHS.length; field++) {
+                if (offset == 90) {
+                    offset += 3; // Number of policies belongs to the entry wrapper.
+                }
+                int width = CONTACT_WIDTHS[field];
+                PilotFixture.put(image, offset, width, contact[field]);
+                offset += width;
+            }
+        }
+    }
+
+    private static void writeStatus(byte[] image, JsonNode result) {
+        int code = RETURN_CODES.get(result.required("returnCode").asText());
+        PilotFixture.put(image, 6, 2, PilotFixture.digits(code, 2));
+    }
+}

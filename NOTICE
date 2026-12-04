@@ -1,0 +1,7 @@
+IBM CICS General Insurance Application (GENAPP)
+Copyright IBM Corp. 2011, 2020 and 2021, as marked in upstream sources.
+Original source: https://github.com/cicsdev/cics-genapp
+Pinned version is recorded in upstream.sha.
+
+The S++ translation, copied-source preprocessing, generated-source
+patches, and H2 DDL in this pilot are supplied under the Eclipse Public License 2.0.

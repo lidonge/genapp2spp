@@ -1,0 +1,225 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGAPDB01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgapdb01.cbl"
+  },
+  "purpose": "Insert the common and motor-specific policy rows and replicate the VSAM record.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Zero supplied length",
+      "then": "Log the no-COMMAREA CICS diagnostic then abend LGCA before changing the buffer."
+    },
+    {
+      "when": "After the zero-length check",
+      "then": "Reset application return code to success."
+    },
+    {
+      "when": "Case-sensitive motor add identifier",
+      "then": "Require 165 bytes; return 98 if short."
+    },
+    {
+      "when": "Unsupported identifier",
+      "then": "Return 99. The upstream also has endowment, house and commercial routes."
+    },
+    {
+      "when": "Motor input passes",
+      "then": "Insert POLICY using generated ID and database clock. Return code 70 on foreign-key failure, or 90 on other insert error."
+    },
+    {
+      "when": "Parent insert succeeds",
+      "then": "Return the generated policy number and assigned timestamp. Insert MOTOR fields, including the premium and accident count."
+    },
+    {
+      "when": "Motor insert fails",
+      "then": "Set code 90 and abend LGSQ for unit-of-work backout."
+    },
+    {
+      "when": "Both inserts succeed",
+      "then": "Link policy VSAM add with the same buffer."
+    }
+  ],
+  "branches": [
+    {
+      "when": "Parent missing",
+      "outcome": "Return 70"
+    },
+    {
+      "when": "Child SQL failure",
+      "outcome": "Abend LGSQ"
+    }
+  ],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero supplied length"
+    },
+    {
+      "code": "98",
+      "when": "Motor request short"
+    },
+    {
+      "code": "99",
+      "when": "Unsupported request"
+    },
+    {
+      "code": "70",
+      "when": "Foreign key violation"
+    },
+    {
+      "code": "90",
+      "when": "Other SQL error"
+    },
+    {
+      "code": "LGSQ",
+      "when": "Child insert unsuccessful"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "insert",
+      "entity": "POLICY",
+      "key": "identity policy number",
+      "lock": "CICS unit of work",
+      "when": "Motor length check passes"
+    },
+    {
+      "operation": "insert",
+      "entity": "MOTOR",
+      "key": "assigned policy number",
+      "lock": "CICS unit of work",
+      "when": "Parent insert succeeds"
+    }
+  ],
+  "calls": [
+    {
+      "callee": "LGAPVS01",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "reply": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "when": "Both inserts succeed"
+    }
+  ],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "Payment and premium are stored policy attributes.",
+    "Decide the motor insert result and whether to replicate VSAM after the parent insert result. The adapter performs the child insert with abend on failure."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgapdb01.cbl:149",
+        "roles": [],
+        "performs": [
+          "INSERT-COMMERCIAL",
+          "INSERT-ENDOW",
+          "INSERT-HOUSE",
+          "INSERT-MOTOR",
+          "INSERT-POLICY",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgapdb01.cbl:252",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "INSERT-POLICY",
+        "at": "lgapdb01.cbl:261",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "INSERT-ENDOW",
+        "at": "lgapdb01.cbl:327",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "INSERT-HOUSE",
+        "at": "lgapdb01.cbl:402",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "INSERT-MOTOR",
+        "at": "lgapdb01.cbl:440",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "INSERT-COMMERCIAL",
+        "at": "lgapdb01.cbl:486",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgapdb01.cbl:562",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGAPDB01(StoreFacts, StoreDecision)"
+  }
+}

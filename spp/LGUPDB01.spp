@@ -1,0 +1,17 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+atomic calculate decideLGUPDB01(StoreFacts, StoreDecision) {
+    StoreDecision.returnCode = ReturnCode.Ok;
+    StoreDecision.decision = Decision.Continue;
+    StoreDecision.applyChanges = StoreFacts.sql == StoreResult.Success && StoreFacts.matchingRevision;
+    if (StoreFacts.sql == StoreResult.Error) {
+        StoreDecision.returnCode = ReturnCode.SqlError;
+        StoreDecision.decision = Decision.Return;
+    }
+}
+
+readonly Scenario serial motorUpdatePlan(StoreFacts, StoreDecision) {
+    decideLGUPDB01;
+}

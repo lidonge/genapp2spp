@@ -1,0 +1,27 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+Enum StoreResult { Success, NoRow, Conflict, ForeignKey, Error }
+
+Role StoreFacts {
+    StoreResult sql;
+    StoreResult file;
+    RequestKind requestKind;
+    int areaLength;
+    boolean matchingRevision;
+}
+
+Role StoreDecision {
+    ReturnCode returnCode;
+    Decision decision;
+    boolean applyChanges;
+}
+
+atomic calculate classifyDbWrite(StoreFacts, StoreDecision) {
+    StoreDecision.returnCode = ReturnCode.Ok;
+    StoreDecision.applyChanges = StoreFacts.sql == StoreResult.Success;
+    if (!StoreDecision.applyChanges) {
+        StoreDecision.returnCode = ReturnCode.SqlError;
+    }
+}

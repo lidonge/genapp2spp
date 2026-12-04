@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGDPOL01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgdpol01.cbl"
+  },
+  "purpose": "Validate and delegate the policy delete.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Zero supplied length",
+      "then": "Log the no-COMMAREA CICS diagnostic then abend LGCA before changing the buffer."
+    },
+    {
+      "when": "After the zero-length check",
+      "then": "Reset application return code to success."
+    },
+    {
+      "when": "Supplied length below 28 bytes",
+      "then": "Return short-COMMAREA code 98 and skip the linked operation."
+    },
+    {
+      "when": "Length passes",
+      "then": "Uppercase the request identifier in place."
+    },
+    {
+      "when": "Delete request identifies motor, endowment, house or commercial",
+      "then": "Link the database delete."
+    },
+    {
+      "when": "Any other request",
+      "then": "Return 99 and skip delete."
+    }
+  ],
+  "branches": [
+    {
+      "when": "Lowercase motor delete",
+      "outcome": "Uppercase the buffer in place and route"
+    }
+  ],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero supplied length"
+    },
+    {
+      "code": "98",
+      "when": "Length 1 through 27"
+    },
+    {
+      "code": "99",
+      "when": "Unknown request"
+    }
+  ],
+  "quantum": [],
+  "persistence": [],
+  "calls": [
+    {
+      "callee": "LGDPDB01",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "reply": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "when": "Supported uppercase identifier and length at least 28"
+    }
+  ],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "The calculation only decides the wrapper's effects; the scenario or APP adapter runs the selected link, marshals the return code to two bytes, and issues the LGCA abend. The request kind is decoded case-sensitively except that the delete wrapper is supplied the kind of its uppercased identifier."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgdpol01.cbl:84",
+        "roles": [],
+        "performs": [
+          "DELETE-POLICY-DB2-INFO",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgdpol01.cbl:135",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "DELETE-POLICY-DB2-INFO",
+        "at": "lgdpol01.cbl:139",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgdpol01.cbl:154",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGDPOL01(EntryFacts, EntryDecision)"
+  }
+}

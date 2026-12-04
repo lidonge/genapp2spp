@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGUPVS01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgupvs01.cbl"
+  },
+  "purpose": "Perform the policy VSAM update.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "All requests",
+      "then": "Use the type at identifier position four, customer number and policy number as the 21-byte key, in that order."
+    },
+    {
+      "when": "Motor type",
+      "then": "Project make, model, value and registration number into the 64-byte VSAM record with its key."
+    },
+    {
+      "when": "Read for update fails",
+      "then": "Set 81 then abend LGV3."
+    },
+    {
+      "when": "Read for update succeeds",
+      "then": "Rewrite exactly 64 bytes."
+    },
+    {
+      "when": "Rewrite fails",
+      "then": "Set 82 then abend LGV4."
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "81",
+      "when": "Read failure"
+    },
+    {
+      "code": "LGV3",
+      "when": "Read failure"
+    },
+    {
+      "code": "82",
+      "when": "Rewrite failure"
+    },
+    {
+      "code": "LGV4",
+      "when": "Rewrite failure"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "KSDSPOLY",
+      "key": "type, customer number, policy number",
+      "lock": "CICS read for update",
+      "when": "Linked operation"
+    },
+    {
+      "operation": "update",
+      "entity": "KSDSPOLY",
+      "key": "type, customer number, policy number",
+      "lock": "CICS unit of work",
+      "when": "Linked operation"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "Map read-for-update status held in StoreFacts.sql and rewrite status in StoreFacts.file into the decision and returnCode."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgupvs01.cbl:100",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "A-EXIT",
+        "at": "lgupvs01.cbl:170",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgupvs01.cbl:174",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGUPVS01(StoreFacts, StoreDecision)"
+  }
+}

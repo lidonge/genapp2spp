@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGIPDB01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgipdb01.cbl"
+  },
+  "purpose": "Retrieve a motor policy by customer and policy numbers.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Zero supplied length",
+      "then": "Log the no-COMMAREA CICS diagnostic then abend LGCA before changing the buffer."
+    },
+    {
+      "when": "After the zero-length check",
+      "then": "Reset application return code to success."
+    },
+    {
+      "when": "Request arrives",
+      "then": "Fold identifier to uppercase in working storage only."
+    },
+    {
+      "when": "Motor inquiry",
+      "then": "Read joined POLICY and MOTOR rows by policy number and customer number."
+    },
+    {
+      "when": "Row found and length under 170",
+      "then": "Return 98 without projecting the row."
+    },
+    {
+      "when": "Row found and length at least 170",
+      "then": "Project the common record and first 65 bytes of motor data, then write the five-byte end marker."
+    },
+    {
+      "when": "Nullable broker or payment",
+      "then": "Apply SQL indicator rules to the working group before the grouped projection."
+    },
+    {
+      "when": "Unsupported identifier",
+      "then": "Return 99. Other policy types and commercial queries are separate upstream routes."
+    }
+  ],
+  "branches": [
+    {
+      "when": "No row",
+      "outcome": "Return 01"
+    },
+    {
+      "when": "SQL error other than no data",
+      "outcome": "Return 90"
+    }
+  ],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero supplied length"
+    },
+    {
+      "code": "98",
+      "when": "Matched row but short buffer"
+    },
+    {
+      "code": "99",
+      "when": "Unsupported request"
+    },
+    {
+      "code": "01",
+      "when": "No joined row"
+    },
+    {
+      "code": "90",
+      "when": "SQL failure"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "POLICY and MOTOR",
+      "key": "customer number and policy number",
+      "lock": "ordinary Db2 read",
+      "when": "Motor inquiry"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "Marker FINAL is an APP protocol value.",
+    "Premium and accidents are assigned separately before the 65-byte grouped write.",
+    "Map motor inquiry length and SQL result to the decision and whether to project data."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgipdb01.cbl:236",
+        "roles": [],
+        "performs": [
+          "GET-COMMERCIAL-DB2-INFO-1",
+          "GET-COMMERCIAL-DB2-INFO-2",
+          "GET-COMMERCIAL-DB2-INFO-3",
+          "GET-COMMERCIAL-DB2-INFO-5",
+          "GET-ENDOW-DB2-INFO",
+          "GET-HOUSE-DB2-INFO",
+          "GET-MOTOR-DB2-INFO",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "END-PROGRAM",
+        "at": "lgipdb01.cbl:312",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgipdb01.cbl:315",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "GET-ENDOW-DB2-INFO",
+        "at": "lgipdb01.cbl:327",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GET-HOUSE-DB2-INFO",
+        "at": "lgipdb01.cbl:441",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GET-MOTOR-DB2-INFO",
+        "at": "lgipdb01.cbl:529",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GET-COMMERCIAL-DB2-INFO-1",
+        "at": "lgipdb01.cbl:627",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GET-COMMERCIAL-DB2-INFO-2",
+        "at": "lgipdb01.cbl:730",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GET-COMMERCIAL-DB2-INFO-3",
+        "at": "lgipdb01.cbl:835",
+        "roles": [],
+        "performs": [
+          "END-PROGRAM",
+          "GET-COMMERCIAL-DB2-INFO-3-CUR",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GET-COMMERCIAL-DB2-INFO-3-CUR",
+        "at": "lgipdb01.cbl:863",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "GET-COMMERCIAL-DB2-INFO-5",
+        "at": "lgipdb01.cbl:919",
+        "roles": [],
+        "performs": [
+          "END-PROGRAM",
+          "GET-COMMERCIAL-DB2-INFO-5-CUR",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "GET-COMMERCIAL-DB2-INFO-5-CUR",
+        "at": "lgipdb01.cbl:946",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgipdb01.cbl:997",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGIPDB01(StoreFacts, StoreDecision)"
+  }
+}

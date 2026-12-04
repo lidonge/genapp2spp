@@ -1,0 +1,35 @@
+# IBM CICS GENAPP → S++ pilot
+
+在本地 `feat/pilot` 完成客户新增与查询和 Motor 保单 CRUD。**224 个独立用例加 8 步连续生命周期，共 232 次操作，零差异。** Oracle 运行由 cobol2java 生成的 Java。候选侧运行由 Basic SDK 生成的 S++ 服务，由 Java APP 适配器执行 COMMAREA 编解码、H2 存取和 VSAM 记录操作。每次比较完整的 32,500-byte COMMAREA、abend code，以及 H2 中四张业务表和两张 VSAM 镜像表。 [运行复现](README.md) · [生命周期证据](evidence/motor-lifecycle.json)
+
+## 范围、来源和许可
+
+IBM 公开源码固定在 `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`。按固定格式列和 Git 跟踪物理行统计，共 31 个 COBOL 程序、8,982 行、500 条有效 EXEC CICS、56 条有效 EXEC SQL。另有 13 个 copybooks 共 417 行，29 个 JCL、1 个 688 行 BMS。Db2 JCL 定义 8 张表、9 个索引和 8 个 tablespaces。旧 survey 的文本扫描将一条注释中的 EXEC SQL 纳入计数。 [逐文件清单](evidence/inventory.md) · [固定版 IBM 源码](https://github.com/cicsdev/cics-genapp/tree/f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa)
+
+按 EPL-2.0 的 Modified Works 定义，将转换后的 S++、派生的 oracle patches、DDL 与训练对按 EPL-2.0 交付。若分发这些派生文件，保留 IBM notices 和 LICENSE，并按 EPL-2.0 第 3 节提供对应源码或指明源码取得方式。独立文件需按其内容和依赖关系判断是否属于 Program。交付仅存本地。 [LICENSE](LICENSE) · [NOTICE](NOTICE) · [EPL-2.0 原文](https://www.eclipse.org/legal/epl-2.0/)
+
+## 差分成绩
+
+| 入口程序 | Generated | Edge | 差异 | 证据 |
+| --- | ---: | ---: | ---: | --- |
+| LGACUS01 | 24 | 8 | 0 | [客户新增](evidence/LGACUS01-difftest.json) |
+| LGICUS01 | 64 | 13 | 0 | [客户查询](evidence/LGICUS01-difftest.json) |
+| LGAPOL01 | 24 | 5 | 0 | [车险新增](evidence/LGAPOL01-difftest.json) |
+| LGIPOL01 | 24 | 4 | 0 | [车险查询](evidence/LGIPOL01-difftest.json) |
+| LGUPOL01 | 24 | 4 | 0 | [车险更新](evidence/LGUPOL01-difftest.json) |
+| LGDPOL01 | 24 | 6 | 0 | [车险删除](evidence/LGDPOL01-difftest.json) |
+
+生命周期将客户与保单真实生成的 ID 传到后续步骤，正常出单后以查询得到的 revision 更新，复查后删除并确认后续查询返回 01。独立用例覆盖零长度、短缓冲区、非法日期、无客户外键、NULL host 无 indicator、过期 revision、VSAM 缺失和 child-insert backout。其余产品类型、CICS 屏幕、生产 Db2 并发语义及外部 named counter 留在 pilot 范围外。 [工具链与范围](evidence/toolchain.md)
+
+## 源行为与修补
+
+- **源缺陷**。LGUPDB01 的 CLOSE 成功会覆盖 stale 状态。边界用例断言 POLICY 与 MOTOR 保持原值，同时 KSDSPOLY 接受请求中的新字段。
+- **转换器**。捕获九位 COMP 接收字段上的十位号码溢出，以及数字状态 0 对文本 `00` 的比较错误。修补后的 oracle 使用 COMP 接收宽度和数值状态比较。生成 Java 还需补齐 CICS 长度、copybook overlay 及 cursor 锁定与回填。
+- **H2 适配**。缺父行时将 H2 SQLSTATE 23506 映射为 Db2 SQLCODE -530。客户新增以 named counter 不可用的路径执行。时间戳通过 H2 存储后读回。
+- **诊断边界**。LGSTSQ 的 FILLER-X 绑定未能转换，薄 stub 只收诊断调用。包括 no-COMMAREA、SQL、VSAM、日期和时间的 CSMT/GENAERRS 文本均留在上游诊断路径。应用内的 `FINAL` 是 COMMAREA 协议标记，由 APP 写出。Premium 和 payment 是保单属性，按原逻辑持久化。
+
+[差分 triage](evidence/triage.md) · [Qwen review](evidence/qwen-review.md) · [行数与一页演示](DEMO.md)
+
+## Handoff
+
+下一批可先接客户更新链 `LGUCUS01 → LGUCDB01 → LGUCVS01`，然后接两个现有后端的前台 `LGTESTC1`、`LGTESTP1`。扩保险种时先验证 House 的 `LGTESTP3`，再做 Endowment 的 `LGTESTP2` 和 Commercial 的 `LGTESTP4`。这些类型需重新启用对应的 Db2 与 VSAM 路由，在同样的字节与数据库标准下新增证据。将 typed native binding 纳入 Leadkit 后，可恢复 `.spptest` 起草。Master 合入后运行 `leadkit harvest`。训练对在 `~/sppj/lora-data/genapp-pairs/`，17 份均保留 EPL 归属和 Qwen review。 [工具链及 gate 记录](evidence/toolchain.md)

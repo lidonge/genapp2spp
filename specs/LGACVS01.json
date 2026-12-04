@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGACVS01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgacvs01.cbl"
+  },
+  "purpose": "Project the legacy customer buffer into KSDSCUST.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Linked input",
+      "then": "Write 225 bytes starting at the 10-byte customer number. Use that number as the key."
+    },
+    {
+      "when": "Write response non-normal",
+      "then": "Set 80 and abend LGV0."
+    }
+  ],
+  "branches": [
+    {
+      "when": "Duplicate key",
+      "outcome": "Return code 80 with LGV0 abend"
+    }
+  ],
+  "errors": [
+    {
+      "code": "80",
+      "when": "Write failure"
+    },
+    {
+      "code": "LGV0",
+      "when": "Write failure"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "insert",
+      "entity": "KSDSCUST",
+      "key": "10 customer-number bytes",
+      "lock": "CICS unit of work",
+      "when": "Customer add reaches VSAM"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "Map the KSDSCUST write outcome held in StoreFacts.file into the decision and returnCode."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgacvs01.cbl:66",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "A-EXIT",
+        "at": "lgacvs01.cbl:85",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgacvs01.cbl:89",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGACVS01(StoreFacts, StoreDecision)"
+  }
+}

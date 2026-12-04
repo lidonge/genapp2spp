@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGUPOL01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgupol01.cbl"
+  },
+  "purpose": "Validate and delegate the policy update.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Zero supplied length",
+      "then": "Log the no-COMMAREA CICS diagnostic then abend LGCA before changing the buffer."
+    },
+    {
+      "when": "After the zero-length check",
+      "then": "Reset application return code to success."
+    },
+    {
+      "when": "Recognized case-sensitive request",
+      "then": "Check 165 bytes for motor, 152 for endowment and 158 for house. Return 98 if short."
+    },
+    {
+      "when": "Unrecognized request",
+      "then": "Set code 99 and still link the database update, which reinitializes the return code."
+    }
+  ],
+  "branches": [
+    {
+      "when": "Motor request at 165 bytes",
+      "outcome": "Proceed to Db2"
+    }
+  ],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero supplied length"
+    },
+    {
+      "code": "98",
+      "when": "Recognized request below its threshold"
+    },
+    {
+      "code": "99",
+      "when": "Unknown request, before link"
+    }
+  ],
+  "quantum": [],
+  "persistence": [],
+  "calls": [
+    {
+      "callee": "LGUPDB01",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "reply": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "linked length 32500 bytes"
+        }
+      ],
+      "when": "Positive length unless recognized request is short"
+    }
+  ],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "The calculation only decides the wrapper's effects; the scenario or APP adapter runs the selected link, marshals the return code to two bytes, and issues the LGCA abend. The request kind is decoded case-sensitively except that the delete wrapper is supplied the kind of its uppercased identifier."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgupol01.cbl:89",
+        "roles": [],
+        "performs": [
+          "UPDATE-POLICY-DB2-INFO",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "END-PROGRAM",
+        "at": "lgupol01.cbl:146",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgupol01.cbl:149",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "UPDATE-POLICY-DB2-INFO",
+        "at": "lgupol01.cbl:155",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgupol01.cbl:169",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGUPOL01(EntryFacts, EntryDecision)"
+  }
+}

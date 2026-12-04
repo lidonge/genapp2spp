@@ -1,0 +1,14 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+atomic calculate decideLGACDB02(StoreFacts, StoreDecision) {
+    StoreDecision.returnCode = ReturnCode.Ok;
+    if (StoreFacts.sql != StoreResult.Success) {
+        StoreDecision.returnCode = ReturnCode.ShortArea;
+    }
+}
+
+readonly Scenario serial securityInsertResult(StoreFacts, StoreDecision) {
+    decideLGACDB02;
+}

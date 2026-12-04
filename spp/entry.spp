@@ -1,0 +1,45 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+Enum Decision { Continue, Return, Abend }
+Enum ReturnCode { Ok, NoData, Stale, MissingCustomer, FileWriteError, FileReadError, FileRewriteError, SqlError, ShortArea, Unsupported }
+Enum RequestKind { Motor, Endowment, House, Commercial, Other }
+
+Role EntryFacts {
+    int areaLength;
+    RequestKind requestKind;
+}
+
+Role EntryDecision {
+    Decision decision;
+    ReturnCode returnCode;
+    boolean clearPolicyCount;
+    boolean uppercaseRequest;
+}
+
+const int CustomerLength = 90;
+const int PolicyHeaderLength = 28;
+const int MotorLength = 165;
+const int EndowmentLength = 152;
+const int HouseLength = 158;
+
+atomic calculate initializeEntry(EntryFacts, EntryDecision) {
+    EntryDecision.decision = Decision.Continue;
+    EntryDecision.returnCode = ReturnCode.Ok;
+    EntryDecision.clearPolicyCount = false;
+    EntryDecision.uppercaseRequest = false;
+    if (EntryFacts.areaLength == 0) {
+        EntryDecision.decision = Decision.Abend;
+    }
+}
+
+atomic calculate validateCustomerEntry(EntryFacts, EntryDecision) {
+    if (EntryDecision.decision == Decision.Continue) {
+        EntryDecision.clearPolicyCount = true;
+        if (EntryFacts.areaLength < CustomerLength) {
+            EntryDecision.decision = Decision.Return;
+            EntryDecision.returnCode = ReturnCode.ShortArea;
+        }
+    }
+}

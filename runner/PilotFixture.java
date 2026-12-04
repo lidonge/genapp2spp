@@ -1,0 +1,168 @@
+// Fixed layouts derived from IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+package pilot;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import org.h2.tools.RunScript;
+
+public final class PilotFixture {
+    public static final int BUFFER_LENGTH = 32500;
+    public static final String URL = "jdbc:h2:mem:case_;MODE=LEGACY;NON_KEYWORDS=VALUE";
+    public static final ObjectMapper JSON = new ObjectMapper();
+
+    private PilotFixture() {}
+
+    public static Connection database(JsonNode input) throws Exception {
+        Connection connection = DriverManager.getConnection(URL);
+        try {
+            try (var ddl = Files.newBufferedReader(Path.of("oracle/schema.sql"))) {
+                RunScript.execute(connection, ddl);
+            }
+            seed(connection, "CUSTOMER", input.path("customers"), 10);
+            seed(connection, "POLICY", input.path("policies"), 10);
+            seed(connection, "MOTOR", input.path("motors"), 10);
+            seed(connection, "KSDSCUST", input.path("ksdsCustomer"), 2);
+            seed(connection, "KSDSPOLY", input.path("ksdsPolicy"), 2);
+            return connection;
+        } catch (Exception failure) {
+            connection.close();
+            throw failure;
+        }
+    }
+
+    private static void seed(Connection connection, String table, JsonNode fixtures, int columns) throws SQLException {
+        if (fixtures.isEmpty()) {
+            return;
+        }
+        String placeholders = String.join(", ", java.util.Collections.nCopies(columns, "?"));
+        try (var insert = connection.prepareStatement("INSERT INTO " + table + " VALUES (" + placeholders + ")")) {
+            for (JsonNode row : fixtures) {
+                if (row.size() != columns) {
+                    throw new IllegalArgumentException("Wrong seed column count for " + table);
+                }
+                for (int column = 0; column < row.size(); column++) {
+                    JsonNode field = row.get(column);
+                    Object value;
+                    if (field.isNull()) {
+                        value = null;
+                    } else if (field.isNumber()) {
+                        value = field.intValue();
+                    } else if (column == 1 && table.startsWith("KSDS")) {
+                        value = Base64.getDecoder().decode(field.asText());
+                    } else {
+                        value = field.asText();
+                    }
+                    insert.setObject(column + 1, value);
+                }
+                insert.executeUpdate();
+            }
+        }
+    }
+
+    public static List<List<String>> rows(Connection connection, String query) throws SQLException {
+        try (var statement = connection.createStatement(); ResultSet rows = statement.executeQuery(query)) {
+            var snapshot = new ArrayList<List<String>>();
+            while (rows.next()) {
+                var row = new ArrayList<String>();
+                for (int column = 1; column <= rows.getMetaData().getColumnCount(); column++) {
+                    if (rows.getMetaData().getColumnType(column) == java.sql.Types.VARBINARY) {
+                        row.add(Base64.getEncoder().encodeToString(rows.getBytes(column)));
+                    } else {
+                        row.add(rows.getString(column));
+                    }
+                }
+                snapshot.add(row);
+            }
+            return snapshot;
+        }
+    }
+
+    public static String read(byte[] image, int start, int width) {
+        return new String(image, start, width, StandardCharsets.ISO_8859_1);
+    }
+
+    public static void put(byte[] image, int start, int width, String value) {
+        String padded = value == null ? " ".repeat(width) : (value + " ".repeat(width)).substring(0, width);
+        System.arraycopy(padded.getBytes(StandardCharsets.ISO_8859_1), 0, image, start, width);
+    }
+
+    public static String digits(long value, int width) {
+        return String.format(Locale.ROOT, "%0" + width + "d", value);
+    }
+
+    @FunctionalInterface
+    public interface Program {
+        String run(JsonNode input, byte[] image, Connection connection) throws Exception;
+    }
+
+    public static void serve(Program program) throws Exception {
+        try (var input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))) {
+            for (String line; (line = input.readLine()) != null; ) {
+                var request = JSON.readTree(line);
+                try (var database = database(request)) {
+                    Object result;
+                    if (request.has("steps")) {
+                        var observations = new ArrayList<Map<String, Object>>();
+                        var replies = new ArrayList<byte[]>();
+                        for (JsonNode step : request.required("steps")) {
+                            byte[] image = image(step);
+                            carry(step, image, replies, "customerFrom", 8, 10);
+                            carry(step, image, replies, "policyFrom", 18, 10);
+                            carry(step, image, replies, "revisionFrom", 48, 26);
+                            observations.add(observe(program, step, image, database));
+                            replies.add(image);
+                        }
+                        result = Map.of("steps", observations);
+                    } else {
+                        result = observe(program, request, image(request), database);
+                    }
+                    System.out.println("@RESULT " + JSON.writeValueAsString(result));
+                }
+            }
+        }
+    }
+
+    private static byte[] image(JsonNode input) {
+        byte[] image = Base64.getDecoder().decode(input.required("commarea").asText());
+        int length = input.required("length").intValue();
+        if (image.length != BUFFER_LENGTH || length < 0 || length > image.length) {
+            throw new IllegalArgumentException("Invalid pilot COMMAREA length");
+        }
+        return image;
+    }
+
+    private static void carry(JsonNode step, byte[] image, List<byte[]> replies, String from, int offset, int length) {
+        if (step.has(from)) {
+            byte[] earlier = replies.get(step.required(from).intValue());
+            System.arraycopy(earlier, offset, image, offset, length);
+        }
+    }
+
+    private static Map<String, Object> observe(Program program, JsonNode request, byte[] image,
+                                                Connection database) throws Exception {
+        String abend = program.run(request, image, database);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("commarea", Base64.getEncoder().encodeToString(image));
+        result.put("abend", abend);
+        for (String table : List.of("CUSTOMER", "CUSTOMER_SECURE", "POLICY", "MOTOR", "KSDSCUST", "KSDSPOLY")) {
+            result.put(table, rows(database, "SELECT * FROM " + table + " ORDER BY 1"));
+        }
+        return result;
+    }
+}

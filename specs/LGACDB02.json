@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGACDB02/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgacdb02.cbl"
+  },
+  "purpose": "Insert the default customer security state.",
+  "inputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Mutable 32,500-byte fixed-form LGCMAREA or equivalent security overlay"
+    },
+    {
+      "name": "length",
+      "type_or_field": "CICS EIBCALEN in bytes"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "COMMAREA",
+      "type_or_field": "Same buffer with branch-specific changes"
+    },
+    {
+      "name": "completion",
+      "type_or_field": "CICS normal return or abend"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Zero supplied length",
+      "then": "Log the no-COMMAREA CICS diagnostic then abend LGCA before changing the buffer."
+    },
+    {
+      "when": "After the zero-length check",
+      "then": "Reset application return code to success."
+    },
+    {
+      "when": "Security add request 02ACUS",
+      "then": "Insert customer number, preset legacy credential value, inactive state N and change count zero."
+    },
+    {
+      "when": "Other request",
+      "then": "Return 99 without inserting."
+    }
+  ],
+  "branches": [
+    {
+      "when": "Duplicate or invalid customer key",
+      "outcome": "Return 98 on insert failure"
+    }
+  ],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero supplied length"
+    },
+    {
+      "code": "99",
+      "when": "Unknown request"
+    },
+    {
+      "code": "98",
+      "when": "Insert SQL error"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "insert",
+      "entity": "CUSTOMER_SECURE",
+      "key": "customer number",
+      "lock": "CICS unit of work",
+      "when": "Security add request"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "The pilot exercises customer and motor policy paths with synthetic fixtures.",
+    "The fixed upstream demo credential payload stays in the application compatibility layer.",
+    "Map the security insert SQL outcome to the separately linked return code."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgacdb02.cbl:121",
+        "roles": [],
+        "performs": [
+          "INSERT-CUSTOMER-PASSWORD",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgacdb02.cbl:157",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "INSERT-CUSTOMER-PASSWORD",
+        "at": "lgacdb02.cbl:161",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgacdb02.cbl:192",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate decideLGACDB02(StoreFacts, StoreDecision)"
+  }
+}
