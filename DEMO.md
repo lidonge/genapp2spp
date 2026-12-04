@@ -23,6 +23,6 @@
 | LGDPVS01 | 132 | 14 |
 | **合计** | **4,890** | **266** |
 
-另有 72 行共享 S++、7 行 APP 声明和 687 行 Java candidate、adapter 与 harness。COBOL 按完整文件计，其中包含 pilot 之外的险种分支。S++ 按右列对应文件计。 [范围与工具链](evidence/toolchain.md)
+另有 72 行共享 S++、7 行 APP 声明和 687 行 Java candidate、adapter 与 harness。注意：S++ 只承担业务决策；COMMAREA 编解码、SQL 绑定和 VSAM 存取目前由这 687 行 Java 适配和测试代码承担，所以 4,890 : 266 不能当作翻译压缩率对外宣传。COBOL 按完整文件计，其中包含 pilot 之外的险种分支。S++ 按右列对应文件计。 [范围与工具链](evidence/toolchain.md)
 
 **可展示的兼容边界**　陈旧 revision 阻止 Db2 更新，成功 CLOSE 将返回码改为 00，随后 VSAM 镜像仍被改写。该用例比较了两套存储的最终状态。 [更新用例](evidence/LGUPOL01-difftest.json)
