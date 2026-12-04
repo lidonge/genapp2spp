@@ -23,6 +23,6 @@
 | LGDPVS01 | 132 | 14 |
 | **合计** | **4,890** | **266** |
 
-另有 72 行共享 S++、7 行 APP 声明和 687 行 Java candidate、adapter 与 harness。分工：业务开发只需关注这 266 行 S++，它承载全部业务规则；COMMAREA 编解码、SQL 绑定和 VSAM 存取属于技术层，由技术人员一次性编写、可复用，业务人员不需要阅读。对外口径：业务代码 4,890 行 COBOL → 266 行 S++，技术适配另计 687 行（一次性）。COBOL 按完整文件计，其中包含 pilot 之外的险种分支。S++ 按右列对应文件计。 [范围与工具链](evidence/toolchain.md)
+另有 72 行共享 S++、7 行 APP 声明和 687 行 Java candidate、adapter 与 harness。分工：业务开发只需关注这 266 行 S++，它承载全部业务规则。另外 687 行 Java 只是迁移期的对照脚手架（让 S++ 与旧系统按 COMMAREA、VSAM、Db2 格式逐字节比对）；迁移完成后系统原生运行在 S++ 上：没有 VSAM，服务之间直接调用、不需要 COMMAREA 编解码，SQL 由编译器按 APP 声明自动生成，这部分代码不再需要。COBOL 按完整文件计，其中包含 pilot 之外的险种分支。S++ 按右列对应文件计。 [范围与工具链](evidence/toolchain.md)
 
 **可展示的兼容边界**　陈旧 revision 阻止 Db2 更新，成功 CLOSE 将返回码改为 00，随后 VSAM 镜像仍被改写。该用例比较了两套存储的最终状态。 [更新用例](evidence/LGUPOL01-difftest.json)
