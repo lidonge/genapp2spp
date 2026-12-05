@@ -1,0 +1,21 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+readonly Scenario serial customerDbUpdateEntry(EntryFacts, EntryDecision) {
+    initializeEntry;
+}
+
+atomic calculate classifyCustomerUpdate(StoreFacts, StoreDecision) {
+    StoreDecision.decision = Decision.Continue;
+    StoreDecision.returnCode = ReturnCode.Ok;
+    if (StoreFacts.sql == StoreResult.NoRow) {
+        StoreDecision.returnCode = ReturnCode.NoData;
+    } else if (StoreFacts.sql != StoreResult.Success) {
+        StoreDecision.returnCode = ReturnCode.SqlError;
+    }
+}
+
+readonly Scenario serial customerUpdateResult(StoreFacts, StoreDecision) {
+    classifyCustomerUpdate;
+}

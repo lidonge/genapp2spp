@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGUCDB01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgucdb01.cbl"
+  },
+  "purpose": "Update the customer contact row and then delegate to the KSDS mirror.",
+  "inputs": [
+    {
+      "name": "Customer identifier",
+      "type_or_field": "Ten displayed decimal digits"
+    },
+    {
+      "name": "Contact details",
+      "type_or_field": "First name, last name, DOB, house name/number, postcode, mobile/home phones and email"
+    },
+    {
+      "name": "SQL result",
+      "type_or_field": "Success, NoRow or Error"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Outcome",
+      "type_or_field": "Return status, continuation or abend and persistent effects"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Length zero",
+      "then": "Abend LGCA before modifying the buffer"
+    },
+    {
+      "when": "Nonzero length",
+      "then": "Reset return code to Ok. Update all nine contact columns by the low nine digits of the displayed key"
+    },
+    {
+      "when": "SQL no row",
+      "then": "Set NoData"
+    },
+    {
+      "when": "Other SQL failure",
+      "then": "Set SqlError and emit diagnostic"
+    },
+    {
+      "when": "Any SQL result",
+      "then": "Continue to KSDSCUST even when SQL failed"
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero length"
+    },
+    {
+      "code": "01",
+      "when": "No matching SQL row"
+    },
+    {
+      "code": "90",
+      "when": "Other SQL failure"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "update",
+      "entity": "CUSTOMER",
+      "key": "low nine digits of customer number",
+      "lock": "transaction",
+      "when": "nonzero length"
+    }
+  ],
+  "calls": [
+    {
+      "callee": "LGUCVS01",
+      "when": "After any normal SQL outcome",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, linked length 225"
+        }
+      ],
+      "reply": []
+    }
+  ],
+  "invariants": [
+    "The APP adapter supplies the Db2 status and executes the link. Keep the VSAM and SQL work in the same transaction; linked abend backs out Db2."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgucdb01.cbl:107",
+        "roles": [],
+        "performs": [
+          "UPDATE-CUSTOMER-INFO",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "END-PROGRAM",
+        "at": "lgucdb01.cbl:142",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgucdb01.cbl:145",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "UPDATE-CUSTOMER-INFO",
+        "at": "lgucdb01.cbl:152",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgucdb01.cbl:189",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate classifyCustomerUpdate(StoreFacts, StoreDecision)"
+  }
+}
