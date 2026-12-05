@@ -22,7 +22,7 @@ CONTACT = {
 def patch(path):
     source = path.read_text()
     source, count = re.subn(
-        r"(private Integer cics_eibCalen\(\) \{\s*)return 0;",
+        r"(private Integer cics_eibCalen\(\) \{\s*)return (?:0|free\.cobol2java\.java\.CicsEib\.current\(\)\.commareaLength\(\));",
         r"\1return OracleEnvironment.commareaLength;", source,
     )
     if count > 1 or (count == 0 and "cics_eibCalen()" in source):
@@ -37,7 +37,12 @@ def patch(path):
     if path.name == "Lgacvs01.java":
         source = source.replace("write(dfhcommarea.caCustomerNum, dfhcommarea.caCustomerNum)",
                                 "write(dfhcommarea.caCustomerNum, dfhcommarea)")
-    if path.name.endswith("vs01.java") and path.name != "Lgacvs01.java":
+    if path.name == "Lgucvs01.java":
+        source = source.replace('VsamRecordOperations.updateRepository("KSDSCUST", accessStatus)',
+                                'ServiceManager.getBean(pilot.oracle.KsdscustRepository.class)')
+        source = source.replace('rewriteRecord("KSDSCUST", dfhcommarea.caCustomerNum, accessStatus)',
+                                'rewriteRecord(dfhcommarea, accessStatus)')
+    if path.name in ("Lgapvs01.java", "Lgupvs01.java", "Lgdpvs01.java"):
         key = ('wfPolicyInfo.wfPolicyKey.wfRequestId + '
                'pilot.PilotFixture.digits(dfhcommarea.caCustomerNum, 10) + dfhcommarea.caRequestSpecific.state(0, 10)')
         source = source.replace("write(wfPolicyInfo.wfPolicyKey, wfPolicyInfo)",
@@ -49,10 +54,18 @@ def patch(path):
                                 'ServiceManager.getBean(pilot.oracle.KsdspolyRepository.class)')
         source = source.replace('rewriteRecord("KSDSPOLY", wfPolicyInfo, accessStatus)',
                                 f'rewriteRecord({key}, wfPolicyInfo.wfPolicyData.$cobolBytes(), accessStatus)')
-    if path.name == "Lgacdb01.java":
+    if path.name in ("Lgacdb01.java", "Lgucdb01.java"):
         for field, (offset, width) in CONTACT.items():
             source = source.replace(f"String.valueOf({field})",
                                     f"dfhcommarea.caRequestSpecific.state({offset}, {width})")
+    if path.name == "Lgucdb01.java":
+        old = "db2CustomernumInt=CobolNumeric.toInteger(dfhcommarea.caCustomerNum);"
+        assert source.count(old) == 1
+        source = source.replace(old, "db2CustomernumInt=(int) (dfhcommarea.caCustomerNum % 1_000_000_000L);")
+        old = "sqlErrd3 = sqlWriteResult.affectedRows();\n                    sqlExecution = SqlExecution.success();"
+        assert source.count(old) == 1
+        source = source.replace(old, "sqlErrd3 = sqlWriteResult.affectedRows();\n"
+                                "                    sqlExecution = SqlExecution.fromSourceCode(sqlErrd3 == 0 ? 100 : 0);")
     if path.name == "Lgapdb01.java":
         source = source.replace("SqlExecution.fromFailure(sqlRuntimeException)",
                                 "OracleEnvironment.policyInsertFailure(sqlRuntimeException)", 1)

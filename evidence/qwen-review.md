@@ -1,6 +1,6 @@
 # SPEC 与 Qwen review
 
-17 份 SPEC 使用 Leadkit 生成的结构骨架，再从固定版公开源核对和补完。初始调用统一为 `leadkit draft --from-spec SPEC --skeleton SPP --temp 0`，不含原 COBOL 源段。下表只列实际采用的判断。完整草稿均经人工修改，训练对标记 `lead-corrected`。
+20 份 SPEC 使用 Leadkit 生成的结构骨架，再从固定版公开源核对和补完。初始调用统一为 `leadkit draft --from-spec SPEC --skeleton SPP --temp 0`，不含原 COBOL 源段。下表记录草稿采用和人工修正。训练对标记 `lead-corrected`。
 
 | Unit | 从草稿采用 | 人工修正 |
 | --- | --- | --- |
@@ -21,5 +21,8 @@
 | LGAPVS01 | 文件写失败 | 正常 CICS 返回 80 |
 | LGUPVS01 | 文件读失败和异常终止 | 分开 read-for-update 81 / LGV3 和 rewrite 82 / LGV4 |
 | LGDPVS01 | 检查 VSAM 删除结果 | 文件未找到和其他失败均正常返回 81 |
+| LGUCUS01 | 仅在正常继续时检查精确的 CustomerUpdate 请求，拒绝返回 99 | 补非零长度清保单计数并组合共用入口初始化 |
+| LGUCDB01 | 区分零长度 abend 和正常继续 | 复用入口初始化，补 +100 / 01、其他 SQL 失败 / 90，并继续 VSAM |
+| LGUCVS01 | 读失败后 abend | 所有读失败用 81 / LGV1，补 REWRITE 的 82 / LGV2，成功时保留 Db2 状态 |
 
 规范化后的 S++ 使用自己的角色名和语义 Enum，并将定长显示、VSAM 编解码和 SQL 绑定交由 APP 适配器。 [运行业务证据](../REPORT.md)

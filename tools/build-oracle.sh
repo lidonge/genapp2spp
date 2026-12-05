@@ -3,8 +3,8 @@ set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 export JAVA_HOME="${JAVA_HOME:-/home/lidong/sppj/jdk/current}"
 export PATH="$JAVA_HOME/bin:$PATH"
-work="$PWD/.work/genapp-feat-pilot"
-converter="${GENAPP_CONVERTER_JAR:-/home/lidong/cb2j_cics/cobol2java/convertor/target/convertor-1.0-SNAPSHOT.jar}"
+work="${GENAPP_WORK:-$PWD/.work/genapp-feat-pilot}"
+converter="${GENAPP_CONVERTER_JAR:?Set GENAPP_CONVERTER_JAR to the pinned cobol2java build described in README.md}"
 h2="${GENAPP_H2_JAR:-$HOME/sppj/m2/difftest/com/h2database/h2/2.2.224/h2-2.2.224.jar}"
 mkdir -p "$work/converter"
 if [[ "$converter" != "$work/converter/convertor-1.0-SNAPSHOT.jar" ]]; then

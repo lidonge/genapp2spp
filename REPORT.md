@@ -1,6 +1,6 @@
 # IBM CICS GENAPP → S++ pilot
 
-在本地 `feat/pilot` 完成客户新增与查询和 Motor 保单 CRUD。**224 个独立用例加 8 步连续生命周期，共 232 次操作，零差异。** Oracle 运行由 cobol2java 生成的 Java。候选侧运行由 Basic SDK 生成的 S++ 服务，由 Java APP 适配器执行 COMMAREA 编解码、H2 存取和 VSAM 记录操作。每次比较完整的 32,500-byte COMMAREA、abend code，以及 H2 中四张业务表和两张 VSAM 镜像表。 [运行复现](README.md) · [生命周期证据](evidence/motor-lifecycle.json)
+在本地 `feat/pilot` 完成客户新增、查询、更新和 Motor 保单 CRUD。**312 个独立用例加 8 步连续生命周期，共 320 次操作，零差异。** Oracle 运行由 cobol2java 生成的 Java。候选侧运行由 Basic SDK 生成的 S++ 服务，由 Java APP 适配器执行 COMMAREA 编解码、H2 存取和 VSAM 记录操作。每次比较完整的 32,500-byte COMMAREA、abend code，以及 H2 中四张业务表和两张 VSAM 镜像表。 [运行复现](README.md) · [生命周期证据](evidence/motor-lifecycle.json)
 
 ## 范围、来源和许可
 
@@ -14,6 +14,9 @@ IBM 公开源码固定在 `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`。按固定
 | --- | ---: | ---: | ---: | --- |
 | LGACUS01 | 24 | 8 | 0 | [客户新增](evidence/LGACUS01-difftest.json) |
 | LGICUS01 | 64 | 13 | 0 | [客户查询](evidence/LGICUS01-difftest.json) |
+| LGUCUS01 | 24 | 8 | 0 | [客户更新入口](evidence/LGUCUS01-difftest.json) |
+| LGUCDB01 | 24 | 6 | 0 | [客户 Db2 更新](evidence/LGUCDB01-difftest.json) |
+| LGUCVS01 | 24 | 2 | 0 | [客户 VSAM 改写](evidence/LGUCVS01-difftest.json) |
 | LGAPOL01 | 24 | 5 | 0 | [车险新增](evidence/LGAPOL01-difftest.json) |
 | LGIPOL01 | 24 | 4 | 0 | [车险查询](evidence/LGIPOL01-difftest.json) |
 | LGUPOL01 | 24 | 4 | 0 | [车险更新](evidence/LGUPOL01-difftest.json) |
@@ -24,6 +27,7 @@ IBM 公开源码固定在 `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`。按固定
 ## 源行为与修补
 
 - **源缺陷**。LGUPDB01 的 CLOSE 成功会覆盖 stale 状态。边界用例断言 POLICY 与 MOTOR 保持原值，同时 KSDSPOLY 接受请求中的新字段。
+- **客户更新兼容行为**。LGUCUS01 以精确大小写识别 `01UCUS`，正长度请求没有下限。LGUCDB01 按低九位键更新 Db2，按完整十位键链接 VSAM。Db2 无行或日期非法时分别保留 01、90，成功的 VSAM REWRITE 仍然生效。两个 VSAM 失败用例分别验证 81 / LGV1 和 82 / LGV2，以及 Db2 回滚。
 - **转换器**。捕获九位 COMP 接收字段上的十位号码溢出，以及数字状态 0 对文本 `00` 的比较错误。修补后的 oracle 使用 COMP 接收宽度和数值状态比较。生成 Java 还需补齐 CICS 长度、copybook overlay 及 cursor 锁定与回填。
 - **H2 适配**。缺父行时将 H2 SQLSTATE 23506 映射为 Db2 SQLCODE -530。客户新增以 named counter 不可用的路径执行。时间戳通过 H2 存储后读回。
 - **诊断边界**。LGSTSQ 的 FILLER-X 绑定未能转换，薄 stub 只收诊断调用。包括 no-COMMAREA、SQL、VSAM、日期和时间的 CSMT/GENAERRS 文本均留在上游诊断路径。应用内的 `FINAL` 是 COMMAREA 协议标记，由 APP 写出。Premium 和 payment 是保单属性，按原逻辑持久化。
@@ -32,4 +36,4 @@ IBM 公开源码固定在 `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`。按固定
 
 ## Handoff
 
-下一批可先接客户更新链 `LGUCUS01 → LGUCDB01 → LGUCVS01`，然后接两个现有后端的前台 `LGTESTC1`、`LGTESTP1`。扩保险种时先验证 House 的 `LGTESTP3`，再做 Endowment 的 `LGTESTP2` 和 Commercial 的 `LGTESTP4`。这些类型需重新启用对应的 Db2 与 VSAM 路由，在同样的字节与数据库标准下新增证据。将 typed native binding 纳入 Leadkit 后，可恢复 `.spptest` 起草。Master 合入后运行 `leadkit harvest`。训练对在 `~/sppj/lora-data/genapp-pairs/`，17 份均保留 EPL 归属和 Qwen review。 [工具链及 gate 记录](evidence/toolchain.md)
+下一程序是客户前台 `LGTESTC1`，随后是 Motor 前台 `LGTESTP1`。BMS 字段转为普通请求和响应字段，业务路径继续复用已验证的后端。后续依次验证 House 的 `LGTESTP3`、Endowment 的 `LGTESTP2` 和 Commercial 的 `LGTESTP4` 及相应 Db2、VSAM 路由。Leadkit native binding 补齐后可起草 `.spptest`。Master 合入后运行 `leadkit harvest`。训练对在 `~/sppj/lora-data/genapp-pairs/`，保留 EPL 归属和 Qwen review。 [工具链及 gate 记录](evidence/toolchain.md)

@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGUCVS01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgucvs01.cbl"
+  },
+  "purpose": "Rewrite a locked KSDSCUST customer record.",
+  "inputs": [
+    {
+      "name": "Customer record",
+      "type_or_field": "225 bytes beginning at customer number in COMMAREA"
+    },
+    {
+      "name": "Customer key",
+      "type_or_field": "All ten displayed digits"
+    },
+    {
+      "name": "File statuses",
+      "type_or_field": "Read-for-update result followed by rewrite result"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Outcome",
+      "type_or_field": "Return status, continuation or abend and persistent effects"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Read for update fails",
+      "then": "Return FileReadError and abend LGV1"
+    },
+    {
+      "when": "Read for update succeeds",
+      "then": "Continue and rewrite the full 225-byte slice"
+    },
+    {
+      "when": "Rewrite fails",
+      "then": "Return FileRewriteError and abend LGV2"
+    },
+    {
+      "when": "Rewrite succeeds",
+      "then": "Leave the incoming return code intact"
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "81/LGV1",
+      "when": "Failed read for update"
+    },
+    {
+      "code": "82/LGV2",
+      "when": "Failed rewrite"
+    }
+  ],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "KSDSCUST",
+      "key": "full ten-digit customer number",
+      "lock": "for update",
+      "when": "entry"
+    },
+    {
+      "operation": "update",
+      "entity": "KSDSCUST",
+      "key": "key from READ UPDATE",
+      "lock": "same transaction",
+      "when": "read success"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "Abend backs out changes. A successful VSAM step must preserve every incoming SQL status. The read and rewrite get separate status calculations."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgucvs01.cbl:67",
+        "roles": [],
+        "performs": [
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "A-EXIT",
+        "at": "lgucvs01.cbl:100",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgucvs01.cbl:104",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate classifyCustomerRead(StoreFacts, StoreDecision)"
+  }
+}

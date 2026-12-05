@@ -1,0 +1,27 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+atomic calculate classifyCustomerRead(StoreFacts, StoreDecision) {
+    StoreDecision.decision = Decision.Continue;
+    if (StoreFacts.file != StoreResult.Success) {
+        StoreDecision.decision = Decision.Abend;
+        StoreDecision.returnCode = ReturnCode.FileReadError;
+    }
+}
+
+atomic calculate classifyCustomerRewrite(StoreFacts, StoreDecision) {
+    StoreDecision.decision = Decision.Continue;
+    if (StoreFacts.file != StoreResult.Success) {
+        StoreDecision.decision = Decision.Abend;
+        StoreDecision.returnCode = ReturnCode.FileRewriteError;
+    }
+}
+
+readonly Scenario serial customerVsamRead(StoreFacts, StoreDecision) {
+    classifyCustomerRead;
+}
+
+readonly Scenario serial customerVsamRewrite(StoreFacts, StoreDecision) {
+    classifyCustomerRewrite;
+}

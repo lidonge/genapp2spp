@@ -20,6 +20,7 @@ public final class CandidateRunner {
 
     private static final Map<String, String> ENTRY = Map.of(
         "LGACUS01", "addCustomer", "LGICUS01", "inquireCustomer", "LGAPOL01", "addPolicy",
+        "LGUCUS01", "updateCustomer",
         "LGIPOL01", "inquirePolicy", "LGUPOL01", "updatePolicy", "LGDPOL01", "deletePolicy");
 
     private static final String[] CONTACT_COLUMNS = {
@@ -27,6 +28,7 @@ public final class CandidateRunner {
         "PHONEMOBILE", "PHONEHOME", "EMAILADDRESS"
     };
     private static final int[] CONTACT_WIDTHS = {10, 20, 10, 20, 4, 8, 20, 20, 100};
+    private static final String CONTACT_ASSIGNMENTS = String.join(" = ?, ", CONTACT_COLUMNS) + " = ?";
 
     private final ScenarioRunner scenarios = new ScenarioRunner();
 
@@ -37,6 +39,13 @@ public final class CandidateRunner {
 
     private String run(JsonNode input, byte[] image, Connection database) throws Exception {
         String program = input.required("program").asText();
+        if (program.equals("LGUCDB01") || program.equals("LGUCVS01")) {
+            database.setAutoCommit(false);
+            String abend = program.equals("LGUCDB01")
+                ? updateCustomer(image, database, input.required("length").intValue())
+                : rewriteCustomer(image, database);
+            return finish(database, abend);
+        }
         String scenario = ENTRY.get(program);
         if (scenario == null) {
             throw new IllegalArgumentException("Unsupported S++ program " + program);
@@ -44,12 +53,7 @@ public final class CandidateRunner {
         int length = input.required("length").intValue();
         String identifier = PilotFixture.read(image, 0, 6);
         String kind = kind(program, identifier);
-        var request = PilotFixture.JSON.createObjectNode();
-        request.putObject("entryFacts")
-            .put("areaLength", length)
-            .put("requestKind", kind);
-        request.putObject("entryDecision");
-        var entry = scenarios.invoke(scenario, request).required("entryDecision");
+        var entry = entry(scenario, length, kind);
         String decision = entry.required("decision").asText();
         if (decision.equals("Abend")) {
             return "LGCA";
@@ -72,6 +76,7 @@ public final class CandidateRunner {
                 yield "";
             }
             case "LGACUS01" -> addCustomer(image, database);
+            case "LGUCUS01" -> updateCustomer(image, database, PilotFixture.BUFFER_LENGTH);
             case "LGAPOL01" -> addPolicy(image, motor, database, kind, clock(input));
             case "LGIPOL01" -> {
                 inquirePolicy(image, motor, database, kind);
@@ -84,6 +89,10 @@ public final class CandidateRunner {
             }
             default -> throw new IllegalArgumentException("Unsupported S++ program " + program);
         };
+        return finish(database, abend);
+    }
+
+    private static String finish(Connection database, String abend) throws SQLException {
         if (abend.isEmpty()) {
             database.commit();
         } else {
@@ -96,7 +105,17 @@ public final class CandidateRunner {
         return LocalDateTime.parse(input.path("clock").asText("2026-12-04T12:00:00.123456"));
     }
 
+    private JsonNode entry(String scenario, int length, String kind) throws Exception {
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("entryFacts").put("areaLength", length).put("requestKind", kind);
+        request.putObject("entryDecision");
+        return scenarios.invoke(scenario, request).required("entryDecision");
+    }
+
     private static String kind(String program, String identifier) {
+        if (program.equals("LGUCUS01")) {
+            return identifier.equals("01UCUS") ? "CustomerUpdate" : "Other";
+        }
         String prefix = switch (program) {
             case "LGAPOL01" -> "01A";
             case "LGIPOL01" -> "01I";
@@ -132,10 +151,7 @@ public final class CandidateRunner {
         return store(scenario, sql, file, "Other", PilotFixture.BUFFER_LENGTH, false);
     }
 
-    private String addCustomer(byte[] image, Connection database) throws Exception {
-        String status;
-        int id = 0;
-        Object[] values = new Object[CONTACT_COLUMNS.length];
+    private static void readContact(byte[] image, Object[] values) {
         int offset = 18;
         for (int field = 0; field < CONTACT_COLUMNS.length; field++) {
             if (offset == 90) {
@@ -144,6 +160,13 @@ public final class CandidateRunner {
             values[field] = PilotFixture.read(image, offset, CONTACT_WIDTHS[field]);
             offset += CONTACT_WIDTHS[field];
         }
+    }
+
+    private String addCustomer(byte[] image, Connection database) throws Exception {
+        String status;
+        int id = 0;
+        Object[] values = new Object[CONTACT_COLUMNS.length];
+        readContact(image, values);
         try {
             id = insertKey(database, "INSERT INTO CUSTOMER (" + String.join(", ", CONTACT_COLUMNS)
                 + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", values);
@@ -168,6 +191,46 @@ public final class CandidateRunner {
             "INSERT INTO CUSTOMER_SECURE (CUSTOMERNUMBER, CUSTOMERPASS, STATE_INDICATOR, PASS_CHANGES) VALUES (?, ?, ?, ?)",
             id, "5732fec825535eeafb8fac50fee3a8aa", "N", 0);
         store("securityInsertResult", status, "Success"); // Private linked-area outcome stays private.
+        return "";
+    }
+
+    private String updateCustomer(byte[] image, Connection database, int length) throws Exception {
+        var entry = entry("customerDbUpdateEntry", length, "Other");
+        if (entry.required("decision").asText().equals("Abend")) {
+            return "LGCA";
+        }
+        Object[] values = new Object[CONTACT_COLUMNS.length + 1];
+        readContact(image, values);
+        values[CONTACT_COLUMNS.length] = customerDbKey(image);
+        String sql = update(database, "UPDATE CUSTOMER SET " + CONTACT_ASSIGNMENTS
+            + " WHERE CUSTOMERNUMBER = ?", values);
+        writeStatus(image, store("customerUpdateResult", sql, "Success"));
+        return rewriteCustomer(image, database);
+    }
+
+    private String rewriteCustomer(byte[] image, Connection database) throws Exception {
+        String key = PilotFixture.read(image, 8, 10);
+        String read = "Error";
+        try (var sql = database.prepareStatement("SELECT RECORD_KEY FROM KSDSCUST WHERE RECORD_KEY = ? FOR UPDATE")) {
+            sql.setString(1, key);
+            try (var rows = sql.executeQuery()) {
+                read = rows.next() ? "Success" : "NoRow";
+            }
+        } catch (SQLException failure) {
+            // The S++ scenario maps the file result to the COMMAREA code.
+        }
+        var readDecision = store("customerVsamRead", "Success", read);
+        if (readDecision.required("decision").asText().equals("Abend")) {
+            writeStatus(image, readDecision);
+            return "LGV1";
+        }
+        String rewrite = update(database, "UPDATE KSDSCUST SET RECORD_BYTES = ? WHERE RECORD_KEY = ?",
+            Arrays.copyOfRange(image, 8, 233), key);
+        var rewriteDecision = store("customerVsamRewrite", "Success", rewrite);
+        if (rewriteDecision.required("decision").asText().equals("Abend")) {
+            writeStatus(image, rewriteDecision);
+            return "LGV2";
+        }
         return "";
     }
 
@@ -318,11 +381,7 @@ public final class CandidateRunner {
     }
 
     private void inquireCustomer(byte[] image, Connection database) throws Exception {
-        var keyRequest = PilotFixture.JSON.createObjectNode();
-        keyRequest.putObject("customerInquiryKey")
-            .put("displayCustomerNumber", Long.parseLong(PilotFixture.read(image, 8, 10)));
-        long key = scenarios.invoke("decodeCustomerKey", keyRequest)
-            .required("customerInquiryKey").required("dbCustomerNumber").longValue();
+        long key = customerDbKey(image);
         String[] contact = null;
         String status;
         try (var sql = database.prepareStatement(
@@ -345,22 +404,26 @@ public final class CandidateRunner {
         } catch (SQLException failure) {
             status = "Error";
         }
-        var request = PilotFixture.JSON.createObjectNode();
-        request.putObject("storeFacts").put("sql", status);
-        request.putObject("storeDecision");
-        var result = scenarios.invoke("customerInquiryResult", request).required("storeDecision");
+        var result = store("customerInquiryResult", status, "Success");
         writeStatus(image, result);
         if (result.required("applyChanges").asBoolean()) {
             int offset = 18;
-            for (int field = 0; field < CONTACT_WIDTHS.length; field++) {
+            for (int field = 0; field < contact.length; field++) {
                 if (offset == 90) {
-                    offset += 3; // Number of policies belongs to the entry wrapper.
+                    offset += 3;
                 }
-                int width = CONTACT_WIDTHS[field];
-                PilotFixture.put(image, offset, width, contact[field]);
-                offset += width;
+                PilotFixture.put(image, offset, CONTACT_WIDTHS[field], contact[field]);
+                offset += CONTACT_WIDTHS[field];
             }
         }
+    }
+
+    private long customerDbKey(byte[] image) throws Exception {
+        var keyRequest = PilotFixture.JSON.createObjectNode();
+        keyRequest.putObject("customerInquiryKey")
+            .put("displayCustomerNumber", Long.parseLong(PilotFixture.read(image, 8, 10)));
+        return scenarios.invoke("decodeCustomerKey", keyRequest)
+            .required("customerInquiryKey").required("dbCustomerNumber").longValue();
     }
 
     private static void writeStatus(byte[] image, JsonNode result) {

@@ -27,6 +27,7 @@ import pilot.oracle.models.Lgcmarea;
 public final class OracleRunner {
     private static final Map<String, List<String>> RECORDS = Map.of(
         "lgicdb01", List.of("Customer"),
+        "lgucdb01", List.of("Customer"),
         "lgacdb01", List.of("Customer", "SysibmSysdummy1"),
         "lgacdb02", List.of("CustomerSecure"),
         "lgdpdb01", List.of("Policy"),
@@ -96,6 +97,8 @@ public final class OracleRunner {
                 Map.entry("LGACDB01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgacdb01().procedure((Lgcmarea) value))),
                 Map.entry("LGACDB02", link(PilotFixture.BUFFER_LENGTH, value -> security((Lgacdb01.Cdb2area) value))),
                 Map.entry("LGACVS01", link(225, value -> new Lgacvs01().procedure((Lgcmarea) value))),
+                Map.entry("LGUCDB01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgucdb01().procedure((Lgcmarea) value))),
+                Map.entry("LGUCVS01", link(225, value -> new Lgucvs01().procedure((Lgcmarea) value))),
                 Map.entry("LGDPDB01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgdpdb01().procedure((Lgcmarea) value))),
                 Map.entry("LGDPVS01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgdpvs01().procedure((Lgcmarea) value))),
                 Map.entry("LGAPDB01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgapdb01().procedure((Lgcmarea) value))),
@@ -125,6 +128,9 @@ public final class OracleRunner {
                 switch (program) {
                     case "LGICUS01" -> new Lgicus01().procedure(area);
                     case "LGACUS01" -> new Lgacus01().procedure(area);
+                    case "LGUCUS01" -> new Lgucus01().procedure(area);
+                    case "LGUCDB01" -> new Lgucdb01().procedure(area);
+                    case "LGUCVS01" -> new Lgucvs01().procedure(area);
                     case "LGAPOL01" -> new Lgapol01().procedure(area);
                     case "LGIPOL01" -> new Lgipol01().procedure(area);
                     case "LGUPOL01" -> new Lgupol01().procedure(area);

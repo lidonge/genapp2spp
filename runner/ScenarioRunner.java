@@ -17,6 +17,7 @@ public final class ScenarioRunner {
     private static final Set<String> SCENARIOS = Set.of(
         "addCustomer", "inquireCustomer", "addPolicy", "inquirePolicy", "updatePolicy", "deletePolicy",
         "decodeCustomerKey", "customerInquiryResult", "customerInsertResult", "securityInsertResult",
+        "updateCustomer", "customerDbUpdateEntry", "customerUpdateResult", "customerVsamRead", "customerVsamRewrite",
         "customerVsamResult", "motorInsertResult", "motorInquiryResult", "motorUpdatePlan",
         "policyDeleteResult", "policyVsamInsert", "policyVsamUpdate", "policyVsamDelete");
 

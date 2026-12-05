@@ -10,10 +10,13 @@ import random
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-WORK = ROOT / ".work/genapp-feat-pilot"
+WORK = Path(os.environ.get("GENAPP_WORK", ROOT / ".work/genapp-feat-pilot"))
 JAVA = Path(os.environ.get("JAVA_HOME", "/home/lidong/sppj/jdk/current")) / "bin/java"
 PROGRAMS = ("LGACUS01", "LGICUS01", "LGAPOL01", "LGIPOL01", "LGUPOL01", "LGDPOL01")
 REQUESTS = dict(zip(PROGRAMS, ("01ACUS", "01ICUS", "01AMOT", "01IMOT", "01UMOT", "01DMOT"), strict=True))
+CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
+PROGRAMS += CUSTOMER_UPDATE
+REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
 
 
 def inquiry_cases():
@@ -82,6 +85,42 @@ def customer_input(rng, name, length, dob, index, expected):
     return case
 
 
+def customer_update_cases(program, rng):
+    def case(name, index, expected, *, length=225, key=1234567, db=True, vsam=True,
+             dob="2000-02-29", request="01UCUS", reject_rewrite=False, write_db=True, write_vsam=True):
+        row = [key % 1_000_000_000, "Before", "Customer", "1980-02-29", "Ridge",
+               "21A", "AB12CD", "0123456789", "07123456789", "before@example.test"]
+        result = customer_input(rng, name, length, dob, index, expected)
+        result.update(program=program, customers=[row] if db else [],
+                      writeCustomer=write_db and db and program != "LGUCVS01", writeVsam=write_vsam and vsam)
+        image = bytearray(base64.b64decode(result["commarea"]))
+        put(image, 0, request)
+        put(image, 8, f"{key:010}")
+        result["commarea"] = base64.b64encode(image).decode()
+        if vsam:
+            result["ksdsCustomer"] = [[f"{key:010}", base64.b64encode(b" " * 225).decode()]]
+        if reject_rewrite:
+            result["rejectCustomerRewrite"] = True
+        return result
+
+    success = 77 if program == "LGUCVS01" else 0
+    for index in range(24):
+        length = 225 if program == "LGUCVS01" else rng.randint(1, 32500)
+        yield case(f"generated-{index:02}", index, success, length=length,
+                   key=1234567 + index + (9_000_000_000 if index % 2 else 0))
+    if program != "LGUCVS01":
+        yield case("no-commarea", 0, None, length=0, write_db=False, write_vsam=False)
+        yield case("one-byte-reported-length", 1, 0, length=1)
+        yield case("db2-miss-still-rewrites-vsam", 2, 1, db=False)
+        yield case("invalid-date-still-rewrites-vsam", 3, 90, dob="2001-02-29", write_db=False)
+    if program == "LGUCUS01":
+        yield case("lowercase-request", 4, 99, request="01ucus", write_db=False, write_vsam=False)
+        yield case("inquiry-request", 5, 99, request="01ICUS", write_db=False, write_vsam=False)
+    yield case("missing-vsam-backout", 6, {"code": 81, "abend": "LGV1"}, vsam=False, write_db=False)
+    yield case("failed-vsam-rewrite-backout", 7, {"code": 82, "abend": "LGV2"},
+               reject_rewrite=True, write_db=False, write_vsam=False)
+
+
 def motor_input(rng, program, name, length, expected, *, seeded=True, indexed=True, owner=True,
                 old=False, invalid=False, request=None):
     customer_id = 1234567
@@ -147,6 +186,8 @@ def cases(program):
         return inquiry_cases()
     if program == "LGACUS01":
         return customer_add_cases(rng)
+    if program in CUSTOMER_UPDATE:
+        return customer_update_cases(program, rng)
     return policy_cases(program, rng)
 
 
@@ -234,6 +275,24 @@ def describe(case, legacy, spp):
                     initial_motor[3], initial_motor[4].ljust(7), initial_motor[5].ljust(8), *initial_motor[6:]]))
                 or legacy["KSDSPOLY"][0][1] == case["ksdsPolicy"][0][1]):
             difference["sourceDefectExpectation"] = {"expected": "Db2 stays unchanged and VSAM changes"}
+    if case["program"] in CUSTOMER_UPDATE:
+        image = base64.b64decode(case["commarea"])
+        customer = case["customers"]
+        if customer:
+            offsets = (18, 28, 48, 58, 78, 82, 113, 93, 133)
+            widths = (10, 20, 10, 20, 4, 8, 20, 20, 100)
+            contact = [image[start:start + width].decode() for start, width in zip(offsets, widths, strict=True)]
+            if not case["writeCustomer"]:
+                contact = [value.ljust(width) for value, width in zip(customer[0][1:], widths, strict=True)]
+            customer = [[str(customer[0][0]), *contact]]
+        mirror = case.get("ksdsCustomer", [])
+        if mirror:
+            record = left[8:233] if case["writeVsam"] else base64.b64decode(mirror[0][1])
+            mirror = [[mirror[0][0], base64.b64encode(record).decode()]]
+        if legacy["CUSTOMER"] != customer or legacy["KSDSCUST"] != mirror:
+            difference["customerWriteExpectation"] = {
+                "expected": {"customer": case["writeCustomer"], "ksdscust": case["writeVsam"]},
+            }
     observations = []
     for result, area in ((legacy, left), (spp, right)):
         db = {key: value for key, value in result.items() if key not in ("commarea", "abend")}
