@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGUCUS01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgucus01.cbl"
+  },
+  "purpose": "Dispatch an exact customer update request.",
+  "inputs": [
+    {
+      "name": "COMMAREA length",
+      "type_or_field": "Reported CICS length; backing image is 32500 bytes"
+    },
+    {
+      "name": "Request kind",
+      "type_or_field": "CustomerUpdate for exact case-sensitive 01UCUS, Other otherwise"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Outcome",
+      "type_or_field": "Return status, continuation or abend and persistent effects"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Length zero",
+      "then": "Abend LGCA before modifying the buffer"
+    },
+    {
+      "when": "Nonzero length",
+      "then": "Initialize return code to Ok and clear the policy count"
+    },
+    {
+      "when": "Request kind differs from CustomerUpdate",
+      "then": "Return Unsupported without linking"
+    },
+    {
+      "when": "CustomerUpdate",
+      "then": "Continue to customer Db2 update"
+    }
+  ],
+  "branches": [],
+  "errors": [
+    {
+      "code": "LGCA",
+      "when": "Zero length"
+    },
+    {
+      "code": "99",
+      "when": "Unsupported request"
+    }
+  ],
+  "quantum": [],
+  "persistence": [],
+  "calls": [
+    {
+      "callee": "LGUCDB01",
+      "when": "Exact customer update on nonzero length",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, linked length 32500"
+        }
+      ],
+      "reply": []
+    }
+  ],
+  "invariants": [
+    "There is no positive-length lower bound. Do not uppercase the request.",
+    "The scenario calls initializeEntry before the update-specific calculation."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgucus01.cbl:89",
+        "roles": [],
+        "performs": [
+          "UPDATE-CUSTOMER-INFO",
+          "WRITE-ERROR-MESSAGE"
+        ],
+        "calls": []
+      },
+      {
+        "name": "END-PROGRAM",
+        "at": "lgucus01.cbl:119",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgucus01.cbl:122",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "UPDATE-CUSTOMER-INFO",
+        "at": "lgucus01.cbl:126",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-ERROR-MESSAGE",
+        "at": "lgucus01.cbl:140",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate validateCustomerUpdate(EntryFacts, EntryDecision)"
+  }
+}

@@ -1,0 +1,18 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+atomic calculate validateCustomerUpdate(EntryFacts, EntryDecision) {
+    if (EntryDecision.decision == Decision.Continue) {
+        EntryDecision.clearPolicyCount = true;
+        if (EntryFacts.requestKind != RequestKind.CustomerUpdate) {
+            EntryDecision.decision = Decision.Return;
+            EntryDecision.returnCode = ReturnCode.Unsupported;
+        }
+    }
+}
+
+readonly Scenario serial updateCustomer(EntryFacts, EntryDecision) {
+    initializeEntry;
+    validateCustomerUpdate;
+}

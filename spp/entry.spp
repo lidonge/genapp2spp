@@ -4,7 +4,7 @@ domain genapp;
 
 Enum Decision { Continue, Return, Abend }
 Enum ReturnCode { Ok, NoData, Stale, MissingCustomer, FileWriteError, FileReadError, FileRewriteError, SqlError, ShortArea, Unsupported }
-Enum RequestKind { Motor, Endowment, House, Commercial, Other }
+Enum RequestKind { Motor, Endowment, House, Commercial, CustomerUpdate, Other }
 
 Role EntryFacts {
     int areaLength;
