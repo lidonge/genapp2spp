@@ -1,0 +1,40 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+Enum MonitorOperation { Inquiry, Add, Update, Delete }
+const long MonitorTotalModulo = 1000000000;
+const long MonitorOperationModulo = 100000000;
+
+Role MonitorCounter { MonitorOperation operation; long value; }
+Role MonitorTotals { long success; long inquiries; long additions; long updates; long deletions; }
+Role MonitorMetric { long current; long previous; long modulus; }
+Role MonitorDelta { long difference; }
+
+readonly Scenario serial measureMonitorDelta(MonitorMetric, MonitorDelta) {
+    calculateMonitorDelta;
+}
+
+readonly Scenario serial accumulateMonitorCount(MonitorCounter, MonitorTotals) {
+    aggregateMonitorCount;
+}
+
+atomic calculate calculateMonitorDelta(MonitorMetric, MonitorDelta) {
+    MonitorDelta.difference = (MonitorMetric.current - MonitorMetric.previous) % MonitorMetric.modulus;
+    if (MonitorDelta.difference < 0) {
+        MonitorDelta.difference = -MonitorDelta.difference;
+    }
+}
+
+atomic calculate aggregateMonitorCount(MonitorCounter, MonitorTotals) {
+    MonitorTotals.success = (MonitorTotals.success + MonitorCounter.value) % MonitorTotalModulo;
+    if (MonitorCounter.operation == MonitorOperation.Inquiry) {
+        MonitorTotals.inquiries = (MonitorTotals.inquiries + MonitorCounter.value) % MonitorOperationModulo;
+    } else if (MonitorCounter.operation == MonitorOperation.Add) {
+        MonitorTotals.additions = (MonitorTotals.additions + MonitorCounter.value) % MonitorOperationModulo;
+    } else if (MonitorCounter.operation == MonitorOperation.Update) {
+        MonitorTotals.updates = (MonitorTotals.updates + MonitorCounter.value) % MonitorOperationModulo;
+    } else if (MonitorCounter.operation == MonitorOperation.Delete) {
+        MonitorTotals.deletions = (MonitorTotals.deletions + MonitorCounter.value) % MonitorOperationModulo;
+    }
+}

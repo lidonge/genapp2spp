@@ -12,3 +12,7 @@
 直接调用 `leadkit triage` 时缺 GENAPP descriptor。本地的临时 descriptor 让两个完整差异生成了上表提议。两项分类均经源程序、固定字节位置和 H2 记录复核。 [IBM Enterprise COBOL TRUNC 规则](https://www.ibm.com/docs/en/cobol-zos/6.4.0?topic=options-trunc)
 
 前台沿用临时 descriptor。Numeric MOVE 依据 IBM Enterprise COBOL Language Reference 的 Elementary move rules 和 Alignment rules 核对。 [IBM Enterprise COBOL 6.4 语言参考](https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf#page=430)
+
+## LGWEBST5
+
+初次有 28 个用例的 GENAMETRIC 汇总行不同。Leadkit triage 报缺少 native descriptor，人工定位为候选 APP mapping 将独立的 GENAOTHER 查询错误并入 Inquiry。保留查询顺序并移除该汇总贡献后，32 例全部匹配。队列 fixture 中重复的 GENAX00V 项已按同一来源修正。

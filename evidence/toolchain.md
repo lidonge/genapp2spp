@@ -44,3 +44,7 @@ Commercial oracle 使用生成的单行查询、OPEN、FETCH 和 CLOSE。隔离�
 `LGSETUP` 原始 converter probe 拒绝 WRITEQ NOSUSPEND。隔离副本去掉无竞争 fixture 中的 NOSUSPEND，绑定原有 37 对 EXEC DELETE/DEFINE COUNTER 到本地 H2。保留原 COBOL 调用顺序、名称、接收长度和默认值。比较 GENACNTL、GENASTRT、GENAERRS、GENASTAT、GENACOUNT 和业务原始 COMMAREA。APP review 为 0 accepted / 0 rejected holes，Leadkit tests 缺少 LGSETUP descriptor。 [证据](LGSETUP-difftest.json)
 
 `LGSTSQ` 的原始失败是 FILLER-X 用作 SEND TEXT 源。隔离 oracle 用等价的一字节空格绑定，并适配 INVOKINGPROG、SYSID 与本地无竞争 WRITEQ。CSMT、默认 GENAERRS 和按 Q= 头指定的 TSQ 全部进独立 suite，包含 NOSPACE 情况。业务 oracle LINK 现执行该转换程序，原业务证据仍保留各自观察点。APP review 为 0 accepted / 0 rejected holes，Leadkit tests 缺少 LGSTSQ descriptor。 [诊断差分](LGSTSQ-difftest.json)
+
+`LGWEBST5` 绑定 36 个 QUERY COUNTER 和一个 START 到本地 H2。修正生成 Java 的 symbol-list 名称、固定宽度输出及 COMP 接收值。两个实现在同一 frozen clock 上比较 24 个 TSQ 的 71 个记录和待触发的 SSST 60 秒刷新记录。运行实际定时任务留在 CICS 环境。APP review 为 0 accepted / 0 rejected holes，Leadkit tests 缺少 LGWEBST5 descriptor。 [统计刷新证据](LGWEBST5-difftest.json)
+
+终轮从固定源码重新生成 31 个 COBOL 程序，converter 返回码全部为 0。Basic CLI 重新生成并编译 41 个 scenarios。20 个独立差分报告和四个生命周期报告逐字节复现，合计 746 次操作、零差异。31 份 SPEC 均通过 Leadkit render。

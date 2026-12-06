@@ -21,7 +21,7 @@ public final class ScenarioRunner {
         "customerVsamResult", "policyInsertResult", "policyInquiryResult", "policyUpdatePlan",
         "policyDeleteResult", "policyVsamInsert", "policyVsamUpdate", "policyVsamDelete",
         "chooseCustomerAction", "finishCustomerAction", "choosePolicyAction", "finishPolicyAction", "finishHousePolicyAction", "finishEndowmentPolicyAction",
-        "chooseCommercialPolicyAction", "finishCommercialPolicyAction", "selectCommercialInquiry", "commercialScanLimit", "countTransaction", "chooseCustomerRange", "finishCustomerKey", "resolvePolicyKey", "setupGenapp", "writeDiagnostic");
+        "chooseCommercialPolicyAction", "finishCommercialPolicyAction", "selectCommercialInquiry", "commercialScanLimit", "countTransaction", "chooseCustomerRange", "finishCustomerKey", "resolvePolicyKey", "setupGenapp", "writeDiagnostic", "measureMonitorDelta", "accumulateMonitorCount");
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final LocalGeneratedServiceRuntime runtime;

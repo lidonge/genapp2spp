@@ -139,6 +139,17 @@ def normalize(source, name):
         output, nosuspend = re.subn(r"(?im)^ +NOSUSPEND *\n", "", output)
         assert (deletes, defines, nosuspend) == (37, 37, 3)
         counter += deletes + defines
+    if name == "lgwebst5.cbl":
+        output = output.replace("       01  CountVal", "       01  PILOT-COUNTER PIC X(16).\n       01  CountVal", 1)
+        output, queries = re.subn(
+            r"(?ims)^ +EXEC CICS QUERY COUNTER\(([\w-]+)\).*?^ +END-EXEC\.",
+            r"           MOVE \1 TO PILOT-COUNTER.\n           MOVE 91 TO WS-RESP.", output)
+        output, applid = re.subn(r"(?ims)^ +EXEC CICS ASSIGN APPLID\(WS-APPLID\).*?^ +END-EXEC\.",
+                                "           MOVE 'PILOT' TO WS-APPLID.", output)
+        output, starts = re.subn(r"(?ims)^ +EXEC CICS START TRANSID\('SSST'\).*?^ +END-EXEC\.",
+                                "           MOVE 92 TO WS-RESP.", output)
+        assert (queries, applid, starts) == (36, 1, 1)
+        counter += queries + applid + starts
     if name == "lgtestc1.cbl":
         # The pinned CICS grammar accepts ITEM but cannot parse NEXT or
         # NOSUSPEND. This fixture has sequential access and no contention.

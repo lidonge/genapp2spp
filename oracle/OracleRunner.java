@@ -74,6 +74,9 @@ public final class OracleRunner {
 
     private static String run(JsonNode request, byte[] image, Connection database, ObjectNode response) throws Exception {
         String program = request.required("program").asText();
+        if (program.equals("LGWEBST5")) {
+            return OracleMonitor.run(database);
+        }
         if (program.equals("LGSTSQ")) {
             return OracleDiagnostic.run(request, image, database, response);
         }

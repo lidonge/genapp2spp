@@ -52,6 +52,7 @@ public final class CandidateRunner {
         int length = input.required("length").intValue();
         database.setAutoCommit(false);
         String abend = switch (program) {
+            case "LGWEBST5" -> monitorRefresh(input, database);
             case "LGSTSQ" -> diagnosticQueue(input, image, database, response, length);
             case "LGSETUP" -> setupGenapp(input, database, response);
             case "LGIPVS01" -> policyKeyLookup(input, image, database, response);
@@ -116,6 +117,77 @@ public final class CandidateRunner {
             }
             default -> throw new IllegalArgumentException("Unsupported S++ program " + program);
         };
+    }
+
+    private String monitorRefresh(JsonNode input, Connection database) throws Exception {
+        var counterRows = PilotFixture.rows(database, "SELECT COUNTER_KEY, TALLY FROM GENACOUNT");
+        var counters = new java.util.HashMap<String, Long>();
+        for (var row : counterRows) {
+            counters.put(row.get(0).stripTrailing(), Long.parseLong(row.get(1)));
+        }
+        var previousRows = PilotFixture.rows(database, "SELECT QUEUE_KEY, RECORD_TEXT FROM GENAMETRIC WHERE ITEM_NUMBER = 1");
+        var previous = new java.util.HashMap<String, String>();
+        for (var row : previousRows) {
+            previous.put(row.get(0), row.get(1));
+        }
+        var now = clock(input).toLocalTime();
+        String time = now.format(DateTimeFormatter.ofPattern("HHmmss", Locale.ROOT));
+        int oldTime = java.time.LocalTime.parse(previous.getOrDefault("GENA000V", "120000"),
+                                                DateTimeFormatter.ofPattern("HHmmss", Locale.ROOT)).toSecondOfDay();
+        long interval = monitorDelta(now.toSecondOfDay(), oldTime, 1_000_000);
+        writeMetric(database, "GENA000V", time, PilotFixture.digits(interval, 6));
+        update(database, "INSERT INTO GENAREFRESH VALUES ('SSST', 60)");
+
+        long current = 0;
+        long workingPrevious = 0;
+        var totals = PilotFixture.JSON.createObjectNode().put("success", 0).put("inquiries", 0)
+            .put("additions", 0).put("updates", 0).put("deletions", 0);
+        for (String line : Files.readAllLines(Path.of("app", "GENA-monitor.tsv"))) {
+            if (line.startsWith("#") || line.isBlank()) {
+                continue;
+            }
+            String[] definition = line.split("\t");
+            current = counters.getOrDefault(definition[0], current);
+            if (!definition[2].equals("-")) {
+                var request = PilotFixture.JSON.createObjectNode();
+                request.putObject("monitorCounter").put("operation", definition[2]).put("value", current);
+                request.set("monitorTotals", totals);
+                totals = (ObjectNode) scenarios.invoke("accumulateMonitorCount", request).required("monitorTotals");
+            }
+            if (!definition[1].equals("-")) {
+                workingPrevious = rateQueue(database, previous, definition[1], current, workingPrevious);
+            }
+        }
+        String[] aggregates = {"success", "inquiries", "additions", "updates", "deletions"};
+        for (int index = 0; index < aggregates.length; index++) {
+            workingPrevious = rateQueue(database, previous, "GENAX0" + index + "V",
+                                        totals.required(aggregates[index]).asLong(), workingPrevious);
+        }
+        return "";
+    }
+
+    private long rateQueue(Connection database, Map<String, String> previous, String key, long current,
+                           long previousWorking) throws Exception {
+        long count = Math.abs(current % 1_000_000_000L);
+        long old = previous.containsKey(key) ? Long.parseLong(previous.get(key).strip()) : previousWorking;
+        long difference = monitorDelta(count, old, 1_000_000_000L);
+        writeMetric(database, key, PilotFixture.digits(count, 9), PilotFixture.digits(old, 9),
+                    PilotFixture.digits(difference, 9));
+        return difference;
+    }
+
+    private long monitorDelta(long current, long previous, long modulus) throws Exception {
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("monitorMetric").put("current", current).put("previous", previous).put("modulus", modulus);
+        request.putObject("monitorDelta");
+        return scenarios.invoke("measureMonitorDelta", request).required("monitorDelta").required("difference").asLong();
+    }
+
+    private static void writeMetric(Connection database, String key, String... items) throws Exception {
+        update(database, "DELETE FROM GENAMETRIC WHERE QUEUE_KEY = ?", key);
+        for (int index = 0; index < items.length; index++) {
+            update(database, "INSERT INTO GENAMETRIC VALUES (?, ?, ?)", key, index + 1, items[index]);
+        }
     }
 
     private String diagnosticQueue(JsonNode input, byte[] image, Connection database,

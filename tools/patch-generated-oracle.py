@@ -205,6 +205,23 @@ def patch(path):
         source = re.sub(r"(?m)^ +QueueAccessService cicsQueueService = [^\n]+;\n", "", source)
         source = re.sub(r"(?m)^ +if \(false\) \{\n +return;\n +\}\n", "", source)
         source = re.sub(r"(?m)^ +if \(ServiceManager.getService\(QueueAccessService.class\).dispatchControlFlow\(cicsQueueStatus\)\) \{\n +return;\n +\}\n", "", source)
+    if path.name == "Lgwebst5.java":
+        source = source.replace("symbList.", "symblist.")
+        source = source.replace("    class Lgwebst5Handler{", "    OracleMonitor monitor;\n    class Lgwebst5Handler{")
+        source = source.replace("wsResp=91;", "{ Integer tally = monitor.counter(pilotCounter); "
+                                "if (tally != null) { countVal = tally; } wsResp = tally == null ? 16 : 0; }")
+        source = source.replace("wsResp=92;", "wsResp = monitor.scheduleRefresh();")
+        source = source.replace("java.time.Instant.ofEpochSecond((long) wsAbstime).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime()", "monitor.clock()")
+        source = source.replace("wsOldv.copy(cicsQueueValue);",
+                                "String time = (String) cicsQueueValue; wsOldv.wsOldvhh = time.substring(0, 2); "
+                                "wsOldv.wsOldvmm = time.substring(2, 4); wsOldv.wsOldvss = time.substring(4, 6);")
+        source = source.replace("writeTs( wsTsqname, wsHhmmss, 6",
+                                "writeTs( wsTsqname, wsHhmmss.wsHh + wsHhmmss.wsMm + wsHhmmss.wsSs, 6")
+        source = source.replace("CobolString.value(iCountVal)", "pilot.PilotFixture.digits(Math.abs(iCountVal), 6)")
+        source = re.sub(r"CobolString\.value\(([nod]RateVal)\)", r"pilot.PilotFixture.digits(Math.abs(\1 % 1000000000), 9)", source)
+        source = re.sub(r"(count(?:Inq|Add|Upd|Del))=([\w+]+);", r"\1=(\2) % 100000000;", source)
+        source = source.replace("countSuccess=countSuccess+countVal;",
+                                "countSuccess=(int) (((long) countSuccess + countVal) % 1000000000L);")
     if path.name == "Lgacvs01.java":
         source = source.replace("write(dfhcommarea.caCustomerNum, dfhcommarea.caCustomerNum)",
                                 "write(dfhcommarea.caCustomerNum, dfhcommarea)")

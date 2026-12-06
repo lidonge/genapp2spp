@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGWEBST5/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgwebst5.cbl"
+  },
+  "purpose": "Collect current GENAPP counters, update statistics queues and record the next refresh request.",
+  "inputs": [
+    {
+      "name": "Current CICS time",
+      "type_or_field": "Six decimal HHMMSS digits."
+    },
+    {
+      "name": "Previous time and counts",
+      "type_or_field": "First item of each corresponding temporary queue."
+    },
+    {
+      "name": "Configured named counters",
+      "type_or_field": "Customer sequence and policy transaction counters. Query failure leaves the previous CountVal unchanged."
+    }
+  ],
+  "outputs": [],
+  "rules": [
+    {
+      "when": "Update interval",
+      "then": "Read old time or default to 120000. Store current time followed by the unsigned six-digit magnitude of the difference in seconds. Request SSST after one minute."
+    },
+    {
+      "when": "A metric is written",
+      "then": "Store current count, previous count and unsigned nine-digit difference as three items. If the read fails, use the last working statistics data value."
+    },
+    {
+      "when": "Summarize successful transactions",
+      "then": "Sum all source 00 counters from the first through H00. Sum the inquiry, add, update and delete subgroups independently."
+    },
+    {
+      "when": "Customer update count",
+      "then": "The program reads I99 but emits no rate for it. The setup-defined I00 counter is not queried."
+    },
+    {
+      "when": "Return",
+      "then": "Preserve the COMMAREA and store only queue state and the local scheduling request."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "Queue names and display formatting belong to APP. No amount transfers."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgwebst5.cbl:252",
+        "roles": [],
+        "performs": [
+          "TRAN-RATE-COUNTS",
+          "TRAN-RATE-INTERVAL"
+        ],
+        "calls": []
+      },
+      {
+        "name": "A-EXIT",
+        "at": "lgwebst5.cbl:711",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "TRAN-RATE-INTERVAL",
+        "at": "lgwebst5.cbl:715",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "TRAN-RATE-COUNTS",
+        "at": "lgwebst5.cbl:769",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate calculateMonitorDelta(MonitorMetric, MonitorDelta); atomic calculate aggregateMonitorCount(MonitorCounter, MonitorTotals)"
+  }
+}

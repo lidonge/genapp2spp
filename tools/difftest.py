@@ -18,7 +18,7 @@ CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
 PROGRAMS += CUSTOMER_UPDATE
 REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
 MENUS = ("LGTESTC1", "LGTESTP1", "LGTESTP3", "LGTESTP2", "LGTESTP4")
-PROGRAMS += (*MENUS, "LGASTAT1", "LGICVS01", "LGIPVS01", "LGSETUP", "LGSTSQ")
+PROGRAMS += (*MENUS, "LGASTAT1", "LGICVS01", "LGIPVS01", "LGSETUP", "LGSTSQ", "LGWEBST5")
 
 
 def inquiry_cases():
@@ -664,6 +664,45 @@ def diagnostic_cases(rng):
     yield case("short-system-id-and-linked-length", "MESSAGE WITH LONG TAIL", linked=True, system="X", extent=7)
 
 
+def monitor_cases(rng):
+    records = [line.split("\t") for line in (ROOT / "app/GENA-monitor.tsv").read_text().splitlines()
+               if line and not line.startswith("#")]
+    keys = [record[0] for record in records]
+    queues = [record[1] for record in records if record[1] != "-"]
+    queues.extend(f"GENAX0{index}V" for index in range(5))
+
+    def case(name, *, counters=(), previous=(), clock="2026-12-04T12:00:30"):
+        row = fixture(name, rng, 0, 0, [], 77, "LGWEBST5", request="      ", clock=clock,
+                      counters=list(counters), metricQueues=list(previous))
+        row["expectedMetricItemCount"] = 2 + len(queues) * 3
+        return row
+
+    for index in range(24):
+        previous = [["GENA000V", 1, "115932"]]
+        previous.extend([queue, 1, f"{rng.randrange(10000):09d}"] for queue in queues if rng.randrange(3))
+        counters = [(key, rng.randrange(10000)) for key in keys if rng.randrange(4)]
+        yield case(f"generated-{index:02}", counters=counters, previous=previous)
+    yield case("first-refresh-empty")
+    zero = case("all-configured-zero", counters=[(key, 0) for key in keys])
+    zero["expectedMetrics"] = {"GENAX0" + str(index) + "V": "000000000" for index in range(5)}
+    yield zero
+    one = case("all-one-counts", counters=[(key, 1) for key in keys])
+    one["expectedMetrics"] = {f"GENAX0{index}V": f"{count:09d}"
+                              for index, count in enumerate((17, 5, 5, 3, 4))}
+    yield one
+    midnight = case("interval-crosses-midnight", previous=[["GENA000V", 1, "235950"]],
+                    clock="2026-12-04T00:00:10")
+    midnight["expectedInterval"] = "086380"
+    yield midnight
+    yield case("missing-counter-retains-previous", counters=[(keys[0], 51), (keys[2], 6)],
+               previous=[["GENA100V", 1, "000000060"]])
+    yield case("missing-queue-retains-working-delta", counters=[(keys[0], 20), (keys[1], 3)])
+    yield case("category-receiver-width", counters=[(key, 99999998) for key in keys])
+    equal = case("interval-zero", previous=[["GENA000V", 1, "120030"]])
+    equal["expectedInterval"] = "000000"
+    yield equal
+
+
 def cases(program):
     rng = random.Random(20261204)
     if program == "LGICUS01":
@@ -692,6 +731,8 @@ def cases(program):
         return setup_cases(rng)
     if program == "LGSTSQ":
         return diagnostic_cases(rng)
+    if program == "LGWEBST5":
+        return monitor_cases(rng)
     return policy_cases(program, rng)
 
 
@@ -835,13 +876,11 @@ def describe(case, legacy, spp):
             difference["lookupExpectation"] = {
                 "expected": case["expectedLookup"], "control": legacy.get("GENACNTL"),
             }
-    elif "expectedDiagnostic" in case:
-        pass
     elif expected is None:
         if legacy["abend"] != "LGCA" or left != base64.b64decode(case["commarea"]):
             difference["fixtureExpectation"] = {"legacy": {"abend": legacy["abend"]},
                                                 "expected": "LGCA and unchanged COMMAREA"}
-    else:
+    elif "expectedDiagnostic" not in case:
         outcome = expected if isinstance(expected, dict) else {"code": expected, "abend": ""}
         if left[6:8] != f"{outcome['code']:02}".encode() or legacy["abend"] != outcome["abend"]:
             difference["fixtureExpectation"] = {"legacy": {"code": left[6:8].decode(), "abend": legacy["abend"]},
@@ -881,6 +920,15 @@ def describe(case, legacy, spp):
         actual = {key: legacy[key] for key in case["expectedSetup"]}
         if actual != case["expectedSetup"] or left != base64.b64decode(case["commarea"]):
             difference["setupExpectation"] = {"expected": case["expectedSetup"], "legacy": actual}
+    if "expectedMetricItemCount" in case:
+        items = {(key, item): record for key, item, record in legacy["GENAMETRIC"]}
+        expected = {("GENA000V", "2"): case["expectedInterval"]} if "expectedInterval" in case else {}
+        expected.update({(key, "1"): value for key, value in case.get("expectedMetrics", {}).items()})
+        if (len(items) != case["expectedMetricItemCount"] or legacy["GENAREFRESH"] != [["SSST", "60"]]
+                or any(items.get(key) != record for key, record in expected.items())
+                or left != base64.b64decode(case["commarea"])):
+            difference["monitorExpectation"] = {"expectedItemCount": case["expectedMetricItemCount"],
+                                                 "actualItemCount": len(items)}
     if "expectedStats" in case:
         actual = {key: legacy[key] for key in case["expectedStats"]}
         if actual != case["expectedStats"] or left != base64.b64decode(case["commarea"]):

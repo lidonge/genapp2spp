@@ -50,6 +50,7 @@ public final class PilotFixture {
             seed(connection, "GENAERRS", input.path("errorQueue"), 2);
             seed(connection, "GENASTAT", input.path("statQueue"), 2);
             seed(connection, "CICS_DIAGNOSTICS", input.path("diagnosticQueues"), 3);
+            seed(connection, "GENAMETRIC", input.path("metricQueues"), 3);
             if (input.path("rejectCustomerRewrite").asBoolean()) {
                 try (var statement = connection.createStatement()) {
                     statement.executeUpdate("ALTER TABLE KSDSCUST ADD CHECK (SUBSTRING(RECORD_BYTES FROM 1 FOR 1) = X'20')");
@@ -221,7 +222,7 @@ public final class PilotFixture {
         if (response.has("lookup")) {
             result.put("lookup", response.required("lookup"));
         }
-        if (name.equals("LGASTAT1") || name.equals("LGSETUP")) {
+        if (name.equals("LGASTAT1") || name.equals("LGSETUP") || name.equals("LGWEBST5")) {
             result.put("GENASTRT", rows(database, "SELECT * FROM GENASTRT ORDER BY ITEM_NUMBER"));
             result.put("GENACOUNT", rows(database, "SELECT * FROM GENACOUNT ORDER BY COUNTER_KEY"));
         }
@@ -232,6 +233,10 @@ public final class PilotFixture {
         if (name.equals("LGSTSQ")) {
             result.put("GENAERRS", rows(database, "SELECT * FROM GENAERRS ORDER BY ITEM_NUMBER"));
             result.put("CICS_DIAGNOSTICS", rows(database, "SELECT * FROM CICS_DIAGNOSTICS ORDER BY QUEUE_KEY, ITEM_NUMBER"));
+        }
+        if (name.equals("LGWEBST5")) {
+            result.put("GENAMETRIC", rows(database, "SELECT * FROM GENAMETRIC ORDER BY QUEUE_KEY, ITEM_NUMBER"));
+            result.put("GENAREFRESH", rows(database, "SELECT * FROM GENAREFRESH ORDER BY TRANSACTION_ID, DELAY_SECONDS"));
         }
         return result;
     }
