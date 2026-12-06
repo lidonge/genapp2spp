@@ -101,10 +101,13 @@ def normalize(source, name):
             "               MOVE 93 TO WS-RESP", output)
         assert replaced == 1
         counter += replaced
-    if name == "lgicvs01.cbl":
+    if name in ("lgicvs01.cbl", "lgipvs01.cbl"):
         output, invoked = re.subn(
             r"(?ims)^ +EXEC CICS ASSIGN INVOKINGPROG.*?^ +END-EXEC\.",
             "           MOVE 'LINK' TO WS-INVOKEPROG.", output)
+        assert invoked == 1
+        counter += invoked
+    if name == "lgicvs01.cbl":
         output, nosuspend = re.subn(r"(?im)^ +NOSUSPEND *\n", "", output)
         output = output.replace("       01  WS-RESP",
                                 "       01  PILOT-ITEM                  PIC 9(4) VALUE 1.\n       01  WS-RESP", 1)
@@ -112,8 +115,7 @@ def normalize(source, name):
             r"(?im)^( +)(EXEC CICS READQ TS QUEUE\(STSQ-NAME\)\n +INTO\(READ-MSG\)\n +RESP\(WS-RESP\)\n) +NEXT",
             r"\1ADD 1 TO PILOT-ITEM\n\1\2                     ITEM(PILOT-ITEM)", output)
         output = output.replace("Function Random(EIBTASKN)", "(0.5)")
-        assert (invoked, nosuspend, next_items) == (1, 3, 1)
-        counter += invoked
+        assert (nosuspend, next_items) == (3, 1)
     if name == "lgtestc1.cbl":
         # The pinned CICS grammar accepts ITEM but cannot parse NEXT or
         # NOSUSPEND. This fixture has sequential access and no contention.

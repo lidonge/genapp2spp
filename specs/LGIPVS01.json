@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGIPVS01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgipvs01.cbl"
+  },
+  "purpose": "Return the nearest policy key for a policy type and partial customer key.",
+  "inputs": [
+    {
+      "name": "Type and partial key",
+      "type_or_field": "One type character and ten customer digits for linked form. The terminal form derives the partial width from RECEIVE minus six."
+    },
+    {
+      "name": "KSDS observation",
+      "type_or_field": "First policy key at or above the requested threshold."
+    }
+  ],
+  "outputs": [],
+  "rules": [
+    {
+      "when": "Linkage or terminal-equivalent request",
+      "then": "Use the corresponding business key and query KSDSPOLY via generic GTEQ on 11 bytes."
+    },
+    {
+      "when": "VSAM read succeeds and policy type equals the requested type",
+      "then": "Return the 21-byte type, customer and policy key."
+    },
+    {
+      "when": "VSAM miss or result type differs",
+      "then": "Return Policy Bad with type X and both numeric keys equal to 13."
+    },
+    {
+      "when": "Linked invocation",
+      "then": "Write semantic label and key to the 90-byte linkage record after clearing its remainder."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "All text labels and record widths belong to the APP boundary.",
+    "No quantum transfers."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgipvs01.cbl:77",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "A-EXIT",
+        "at": "lgipvs01.cbl:146",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

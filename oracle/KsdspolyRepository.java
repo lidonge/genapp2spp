@@ -56,6 +56,23 @@ final class KsdspolyRepository {
         }
     }
 
+    Object readAtOrAbove(String key, AccessStatusSink status) {
+        try (var sql = database.prepareStatement(
+                "SELECT RECORD_BYTES FROM KSDSPOLY WHERE RECORD_KEY >= ? ORDER BY RECORD_KEY FETCH FIRST ROW ONLY")) {
+            sql.setString(1, key);
+            try (var rows = sql.executeQuery()) {
+                if (rows.next()) {
+                    status.publish(0, 0);
+                    return new String(rows.getBytes(1), StandardCharsets.ISO_8859_1);
+                }
+                status.publish(13, 1);
+            }
+        } catch (SQLException failure) {
+            status.publish(16, 9);
+        }
+        return null;
+    }
+
     void rewriteRecord(String key, byte[] data, AccessStatusSink status) {
         try (var sql = database.prepareStatement("UPDATE KSDSPOLY SET RECORD_BYTES = ? WHERE RECORD_KEY = ?")) {
             sql.setBytes(1, record(key, data));

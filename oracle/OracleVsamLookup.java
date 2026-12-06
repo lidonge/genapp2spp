@@ -14,10 +14,10 @@ import java.util.Map;
 import pilot.LookupHarness;
 import pilot.PilotFixture;
 
-final class OracleCustomerLookup {
+final class OracleVsamLookup {
     private final JsonNode request;
 
-    OracleCustomerLookup(JsonNode request) {
+    OracleVsamLookup(JsonNode request) {
         this.request = request;
     }
 
@@ -33,19 +33,15 @@ final class OracleCustomerLookup {
         return LookupHarness.fraction(request) / 10000.0;
     }
 
-    static String run(JsonNode request, byte[] image, Connection database, ObjectNode reply) {
+    static String runCustomer(JsonNode request, byte[] image, Connection database, ObjectNode reply) {
         var control = new OracleCustomerMenu(request, null, database);
         Map<Class<?>, Object> services = Map.of(QueueAccessService.class, control,
             ResourceLockAccessService.class, control, ProgramControlService.class, new OracleEnvironment(),
             KsdscustRepository.class, new KsdscustRepository(database));
         OracleEnvironment.commareaLength = request.required("length").intValue();
-        ServiceManager.setServiceContainer(new IServiceContainer() {
-            @Override public <T> T getService(Class<T> type) { return type.cast(services.get(type)); }
-            @Override public Object getService(String name) { return null; }
-            @Override public String getServiceName(Class<?> type) { return type.getSimpleName(); }
-        });
+        install(services);
         var program = new Lgicvs01();
-        program.lookup = new OracleCustomerLookup(request);
+        program.lookup = new OracleVsamLookup(request);
         var area = new Lgicvs01.Dfhcommarea();
         try {
             program.procedure(area);
@@ -60,5 +56,42 @@ final class OracleCustomerLookup {
             reply.put("lookup", program.response());
         }
         return "";
+    }
+
+    String terminalKey() {
+        return request.required("partialPolicyKey").asText();
+    }
+
+    static String runPolicy(JsonNode request, byte[] image, Connection database, ObjectNode reply) {
+        var services = Map.of(KsdspolyRepository.class, new KsdspolyRepository(database),
+                              ProgramControlService.class, new OracleEnvironment());
+        install(services);
+        OracleEnvironment.commareaLength = request.required("length").intValue();
+        var program = new Lgipvs01();
+        program.lookup = new OracleVsamLookup(request);
+        var area = new Lgipvs01.Dfhcommarea();
+        area.commaData.commaDataText = PilotFixture.read(image, 0, 11);
+        area.commaData.commaDataKey = PilotFixture.read(image, 11, 21);
+        try {
+            program.procedure(area);
+        } catch (OracleEnvironment.ReturnToCaller done) {
+            // Normal RETURN at the linked or terminal boundary.
+        } finally {
+            ServiceManager.clearServiceContainer();
+        }
+        if (LookupHarness.linked(request)) {
+            PilotFixture.put(image, 0, 90, area.commaData.commaDataText + area.commaData.commaDataKey);
+        } else {
+            reply.put("lookup", program.response());
+        }
+        return "";
+    }
+
+    private static void install(Map<? extends Class<?>, ?> services) {
+        ServiceManager.setServiceContainer(new IServiceContainer() {
+            @Override public <T> T getService(Class<T> type) { return type.cast(services.get(type)); }
+            @Override public Object getService(String name) { return null; }
+            @Override public String getServiceName(Class<?> type) { return type.getSimpleName(); }
+        });
     }
 }

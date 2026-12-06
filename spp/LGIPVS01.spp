@@ -1,0 +1,40 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+Enum PolicyLookupResult { PolicyKey, PolicyBad }
+const String UnmatchedPolicyType = "X";
+const long UnmatchedPolicyNumber = 13;
+
+Role PolicyLookupFacts {
+    boolean found;
+    String requiredType;
+    String actualType;
+    long customer;
+    long policy;
+}
+
+Role PolicyLookupDecision {
+    PolicyLookupResult result;
+    String type;
+    long customer;
+    long policy;
+}
+
+readonly Scenario serial resolvePolicyKey(PolicyLookupFacts, PolicyLookupDecision) {
+    classifyPolicyKey;
+}
+
+atomic calculate classifyPolicyKey(PolicyLookupFacts, PolicyLookupDecision) {
+    if (PolicyLookupFacts.found && PolicyLookupFacts.actualType == PolicyLookupFacts.requiredType) {
+        PolicyLookupDecision.result = PolicyLookupResult.PolicyKey;
+        PolicyLookupDecision.type = PolicyLookupFacts.actualType;
+        PolicyLookupDecision.customer = PolicyLookupFacts.customer;
+        PolicyLookupDecision.policy = PolicyLookupFacts.policy;
+    } else {
+        PolicyLookupDecision.result = PolicyLookupResult.PolicyBad;
+        PolicyLookupDecision.type = UnmatchedPolicyType;
+        PolicyLookupDecision.customer = UnmatchedPolicyNumber;
+        PolicyLookupDecision.policy = UnmatchedPolicyNumber;
+    }
+}

@@ -136,7 +136,7 @@ def patch(path):
         source = source.replace("wsQarea.copy(cicsQueueValue);", "")
     if path.name == "Lgicvs01.java":
         source = source.replace("    class Lgicvs01Handler{",
-                                "    OracleCustomerLookup lookup;\n    String response() { return cicsReturnMsg; }\n    class Lgicvs01Handler{")
+                                "    OracleVsamLookup lookup;\n    String response() { return cicsReturnMsg; }\n    class Lgicvs01Handler{")
         source = source.replace('System.getProperty("cics.startcode", "")', "lookup.startCode()")
         source = source.replace('CobolString.fixed("LINK",8)', "lookup.invokingProgram()")
         source = source.replace("CobolNumeric.toInteger(CobolNumeric.toInteger(Function.integer()))",
@@ -160,6 +160,18 @@ def patch(path):
         # the group without decoding all spaces as an unsigned number.
         source = re.sub(r"GroupAccessCodec\.write\(dfhcommarea\.commaData, [^\n]+;",
                         "dfhcommarea.commaData.initializeCobolData();", source)
+    if path.name == "Lgipvs01.java":
+        source = source.replace("    class Lgipvs01Handler{",
+                                "    OracleVsamLookup lookup;\n    String response() { return cicsReturnMsg; }\n    class Lgipvs01Handler{")
+        source = source.replace('System.getProperty("cics.startcode", "")', "lookup.startCode()")
+        source = source.replace('CobolString.fixed("LINK",8)', "lookup.invokingProgram()")
+        source = source.replace("// RECEIVE MAP uses the procedure input payload directly.",
+                                "wsRecv.wsRecvData = lookup.terminalKey(); wsRecvLen = 5 + wsRecv.wsRecvData.length();")
+        source = source.replace('readRecord("KSDSPOLY", partKey, false, accessStatus)',
+                                "readAtOrAbove(partKey.partKeyType + pilot.PilotFixture.digits(partKey.partKeyNum, 10), accessStatus)")
+        source = source.replace("Util.writeBackReference(cicsVsamRecord, caArea);",
+                                "String data = (String) cicsVsamRecord; caArea.caPolicyType = data.substring(0, 1); "
+                                "caArea.caCustomerNum = data.substring(1, 11); caArea.caPolicyNum = data.substring(11, 21);")
     if path.name == "Lgacvs01.java":
         source = source.replace("write(dfhcommarea.caCustomerNum, dfhcommarea.caCustomerNum)",
                                 "write(dfhcommarea.caCustomerNum, dfhcommarea)")

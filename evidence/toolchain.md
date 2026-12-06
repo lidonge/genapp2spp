@@ -38,3 +38,5 @@ Commercial oracle 使用生成的单行查询、OPEN、FETCH 和 CLOSE。隔离�
 `LGASTAT1` 的原始 converter probe 拒绝 CICS GET CONTAINER，既有 converter 也不支持 GET COUNTER。隔离 COBOL 引入三个标记，让生成 Java 绑定两个容器读取和一个计数器调用。业务分流、TSQ 路径及别名仍在生成代码中执行。时钟冻结到 2024-02-29 03:04:05，比较 16-byte 启动队列记录、预置计数器和完整 COMMAREA。计数器缺失和 pool 不可用时保持计数不变。覆盖本地单任务模拟。APP review 为 0 accepted / 0 rejected holes，Leadkit tests 缺少 LGASTAT1 descriptor。 [差分](LGASTAT1-difftest.json) · [IBM GET COUNTER](https://www.ibm.com/docs/en/cics-ts/6.x?topic=summary-get-counter-get-dcounter)
 
 `LGICVS01` 保留生成程序的队列扫描、分流和 VSAM 路径。Oracle 绑定 INVOKINGPROG、STARTCODE、GENACNTL NEXT、GTEQ 及固定宽度字段，修补生成 Java 中丢失的 FUNCTION INTEGER 算式、引用字段和关联记录初始化。候选以 S++ 定点运算实现相同的 floor 与八位接收逻辑。两侧注入相同的四位小数抽样值，验证选择规则，不覆盖 z/OS RANDOM 的伪随机数流。APP review 的 0 holes 已通过 Basic CLI，Leadkit tests 缺少 descriptor。 [差分](LGICVS01-difftest.json)
+
+`LGIPVS01` 在生成 COBOL 逻辑中保留键类型校验和成功／失败分流。Oracle 通过 H2 模拟 generic GTEQ 的首个大于等于记录，绑定 partial key 和定长记录。APP 将终端输入替换为普通 partial-policy-key 字段。比较 90-byte 链接回复、80-byte 平面回复及 H2 状态。APP review 的 0 holes 通过 Basic CLI，Leadkit tests 缺少 descriptor。 [差分](LGIPVS01-difftest.json)

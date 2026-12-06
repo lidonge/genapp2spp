@@ -18,7 +18,7 @@ CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
 PROGRAMS += CUSTOMER_UPDATE
 REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
 MENUS = ("LGTESTC1", "LGTESTP1", "LGTESTP3", "LGTESTP2", "LGTESTP4")
-PROGRAMS += (*MENUS, "LGASTAT1", "LGICVS01")
+PROGRAMS += (*MENUS, "LGASTAT1", "LGICVS01", "LGIPVS01")
 
 
 def inquiry_cases():
@@ -540,6 +540,39 @@ def customer_lookup_cases(rng):
     yield case("no-exact-or-greater-key", low_value=100, high_value=100, keys=[1, 22, 99])
 
 
+def policy_lookup_cases(rng):
+    def case(name, product, customer, rows, *, linked=False, short=False):
+        prefix = f"{product}{customer:010d}"
+        records = sorted(f"{kind}{cust:010d}{policy:010d}" for kind, cust, policy in rows)
+        hit = next((record for record in records if record >= prefix), "")
+        result = f"Policy Key={hit}" if hit.startswith(product) else "Policy Bad=X00000000130000000013"
+        row = fixture(name, rng, 0, 90, [], 77, "LGIPVS01", request="      ",
+                      invokingProgram="CALLER" if linked else "",
+                      partialPolicyKey=f"{product}{customer}" if short else prefix)
+        image = bytearray(base64.b64decode(row["commarea"]))
+        put(image, 0, prefix, 11)
+        row["commarea"] = base64.b64encode(image).decode()
+        row["ksdsPolicy"] = [[key, base64.b64encode((key + " " * 43).encode()).decode()] for key in records]
+        row["linkedLookup"] = linked
+        row["expectedLookup"] = result if linked else result.ljust(80)
+        row["lookupWidth"] = 90
+        return row
+
+    for index in range(24):
+        product = "CEHM"[index % 4]
+        customer = rng.randrange(1000000, 2000000)
+        rows = [(product, customer - 1, 15), (product, customer + index % 2, 27), (product, customer + 6, 11)]
+        yield case(f"generated-{index:02}", product, customer, rows, linked=index % 3 == 0, short=index % 3 == 2)
+    yield case("terminal-one-digit-customer", "M", 2, [("M", 2, 9)], short=True)
+    yield case("terminal-key-sort", "H", 2, [("H", 8, 1), ("H", 7, 10), ("H", 7, 9)], short=True)
+    yield case("linked-prefix-first-policy", "E", 5, [("E", 5, 13), ("E", 5, 2)], linked=True)
+    yield case("type-mismatch-after-end-of-type", "C", 55, [("C", 54, 12), ("M", 4, 9)])
+    yield case("empty-file", "M", 9, [], linked=True)
+    yield case("all-keys-below-threshold", "M", 200, [("M", 199, 9)])
+    yield case("unknown-type", "Z", 10, [("M", 10, 9)], linked=True)
+    yield case("customer-ten-digit-key", "H", 1234567890, [("H", 1234567890, 3)], linked=True)
+
+
 def cases(program):
     rng = random.Random(20261204)
     if program == "LGICUS01":
@@ -562,6 +595,8 @@ def cases(program):
         return statistics_cases(rng)
     if program == "LGICVS01":
         return customer_lookup_cases(rng)
+    if program == "LGIPVS01":
+        return policy_lookup_cases(rng)
     return policy_cases(program, rng)
 
 
@@ -697,12 +732,13 @@ def describe(case, legacy, spp):
         record = case["expectedLookup"].encode()
         original = base64.b64decode(case["commarea"])
         if case["linkedLookup"]:
-            valid = left == record.ljust(84) + original[84:]
+            width = case.get("lookupWidth", 84)
+            valid = left == record.ljust(width) + original[width:]
         else:
             valid = left == original and legacy.get("lookup") == record.decode()
-        if not valid or legacy["GENACNTL"] != case["expectedControl"] or legacy["abend"]:
+        if not valid or legacy.get("GENACNTL") != case.get("expectedControl") or legacy["abend"]:
             difference["lookupExpectation"] = {
-                "expected": case["expectedLookup"], "control": legacy["GENACNTL"],
+                "expected": case["expectedLookup"], "control": legacy.get("GENACNTL"),
             }
     elif expected is None:
         if legacy["abend"] != "LGCA" or left != base64.b64decode(case["commarea"]):

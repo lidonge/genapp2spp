@@ -52,6 +52,7 @@ public final class CandidateRunner {
         int length = input.required("length").intValue();
         database.setAutoCommit(false);
         String abend = switch (program) {
+            case "LGIPVS01" -> policyKeyLookup(input, image, database, response);
             case "LGICVS01" -> customerKeyLookup(input, image, database, response);
             case "LGASTAT1" -> countTransaction(input, image, database, length);
             case "LGTESTC1" -> customerMenu(input, image, database, response.putArray("menu"));
@@ -113,6 +114,43 @@ public final class CandidateRunner {
             }
             default -> throw new IllegalArgumentException("Unsupported S++ program " + program);
         };
+    }
+
+    private String policyKeyLookup(JsonNode input, byte[] image, Connection database, ObjectNode reply) throws Exception {
+        boolean linked = LookupHarness.linked(input);
+        String criteria = linked ? PilotFixture.read(image, 0, 11) : input.required("partialPolicyKey").asText();
+        String type = criteria.substring(0, 1);
+        String start = type + PilotFixture.digits(Long.parseLong(criteria.substring(1)), 10);
+        var request = PilotFixture.JSON.createObjectNode();
+        var facts = request.putObject("policyLookupFacts").put("requiredType", type)
+            .put("actualType", "").put("customer", 0).put("policy", 0);
+        request.putObject("policyLookupDecision");
+        try (var query = database.prepareStatement(
+                "SELECT RECORD_BYTES FROM KSDSPOLY WHERE RECORD_KEY >= ? ORDER BY RECORD_KEY FETCH FIRST ROW ONLY")) {
+            query.setString(1, start);
+            try (var rows = query.executeQuery()) {
+                boolean found = rows.next();
+                facts.put("found", found);
+                if (found) {
+                    byte[] record = rows.getBytes(1);
+                    facts.put("actualType", PilotFixture.read(record, 0, 1));
+                    facts.put("customer", Long.parseLong(PilotFixture.read(record, 1, 10)));
+                    facts.put("policy", Long.parseLong(PilotFixture.read(record, 11, 10)));
+                }
+            }
+        }
+        var decision = scenarios.invoke("resolvePolicyKey", request).required("policyLookupDecision");
+        var messages = localeMessages("policy-lookup-en.properties");
+        String result = messages.getProperty(decision.required("result").asText())
+            + decision.required("type").asText()
+            + PilotFixture.digits(decision.required("customer").asLong(), 10)
+            + PilotFixture.digits(decision.required("policy").asLong(), 10);
+        if (linked) {
+            PilotFixture.put(image, 0, 90, result);
+        } else {
+            reply.put("lookup", PilotFixture.fixed(result, 80));
+        }
+        return "";
     }
 
     private String customerKeyLookup(JsonNode input, byte[] image, Connection database, ObjectNode reply) throws Exception {
@@ -255,8 +293,12 @@ public final class CandidateRunner {
     }
 
     private static Properties menuMessages(String menu) throws Exception {
+        return localeMessages(menu + "-menu-en.properties");
+    }
+
+    private static Properties localeMessages(String filename) throws Exception {
         var messages = new Properties();
-        try (var locale = Files.newBufferedReader(Path.of("app/locale", menu + "-menu-en.properties"))) {
+        try (var locale = Files.newBufferedReader(Path.of("app/locale", filename))) {
             messages.load(locale);
         }
         return messages;
