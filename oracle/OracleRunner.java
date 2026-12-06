@@ -74,6 +74,9 @@ public final class OracleRunner {
 
     private static String run(JsonNode request, byte[] image, Connection database, ObjectNode response) throws Exception {
         String program = request.required("program").asText();
+        if (program.equals("LGICVS01")) {
+            return OracleCustomerLookup.run(request, image, database, response);
+        }
         int length = request.required("length").intValue();
         var customerMenu = program.equals("LGTESTC1") ? new Lgtestc1() : null;
         var motorMenu = program.equals("LGTESTP1") ? new Lgtestp1() : null;

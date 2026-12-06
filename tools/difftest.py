@@ -18,7 +18,7 @@ CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
 PROGRAMS += CUSTOMER_UPDATE
 REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
 MENUS = ("LGTESTC1", "LGTESTP1", "LGTESTP3", "LGTESTP2", "LGTESTP4")
-PROGRAMS += (*MENUS, "LGASTAT1")
+PROGRAMS += (*MENUS, "LGASTAT1", "LGICVS01")
 
 
 def inquiry_cases():
@@ -491,6 +491,55 @@ def statistics_cases(rng):
     yield case("queue-other-read-error", "01UCUS", "00", 90, "01UCUS", startReadError=True)
 
 
+def customer_lookup_cases(rng):
+    def low(value):
+        return f"LOW CUSTOMER={value:010d}"
+
+    def high(value):
+        return f"HIGH CUSTOMER={value:010d}"
+
+    def case(name, *, low_value=None, high_value=None, fraction=5000, keys=(), link="", start="", control=None):
+        if control is None:
+            control = [[1, "**** GENAPP CNTL    "]] if low_value is not None or high_value is not None else []
+            for value, make in ((low_value, low), (high_value, high)):
+                if value is not None:
+                    control.append([len(control) + 1, make(value)])
+        lo = low_value if low_value is not None else 1000001
+        hi = high_value if high_value is not None else 1000001
+        guess = abs((10000 * lo + fraction * (hi - lo)) // 10000) % 100000000
+        observed = min((key for key in keys if key >= guess), default=guess)
+        row = fixture(name, rng, 0, 84, [], 77, "LGICVS01", request="      ",
+                      customerControl=control, sampleFraction=fraction, invokingProgram=link, startCode=start)
+        row["ksdsCustomer"] = [[f"{key:010d}", base64.b64encode((f"{key:010d}" + " " * 215).encode()).decode()]
+                               for key in keys]
+        row["expectedLookup"] = high(observed)
+        row["linkedLookup"] = bool(link or start.startswith("D"))
+        expected_control = [*control]
+        if not expected_control:
+            expected_control.append([1, "**** GENAPP CNTL    "])
+        if low_value is None:
+            expected_control.append([len(expected_control) + 1, low(lo)])
+        if high_value is None:
+            expected_control.append([len(expected_control) + 1, high(hi)])
+        row["expectedControl"] = [[str(number), text] for number, text in expected_control]
+        return row
+
+    for index in range(24):
+        shift = rng.randrange(1000)
+        lo = 1200000 + shift
+        yield case(f"generated-{index:02}", low_value=lo, high_value=lo + 300, fraction=rng.randrange(10000),
+                   keys=[lo, lo + 150, lo + 250, lo + 400], link="CALLER" if index % 2 else "")
+    yield case("default-missing-queue", start="D")
+    yield case("missing-low-appends-default", high_value=1000101, keys=[1000099], link="CALLER")
+    yield case("missing-high-appends-default", low_value=1000000, keys=[1000001])
+    yield case("range-descending", low_value=1200100, high_value=1200000, fraction=12, link="CALLER")
+    yield case("eight-digit-truncation", low_value=9901234567, high_value=9901234567, start="D")
+    yield case("item-one-ignored", control=[[1, low(900)]], link="CALLER")
+    yield case("last-matching-record-wins", low_value=14, high_value=18, link="CALLER",
+               control=[[1, "HEADER"], [2, low(2)], [3, high(20)], [4, high(18)], [5, low(14)]])
+    yield case("no-exact-or-greater-key", low_value=100, high_value=100, keys=[1, 22, 99])
+
+
 def cases(program):
     rng = random.Random(20261204)
     if program == "LGICUS01":
@@ -511,6 +560,8 @@ def cases(program):
         return commercial_menu_cases(rng)
     if program == "LGASTAT1":
         return statistics_cases(rng)
+    if program == "LGICVS01":
+        return customer_lookup_cases(rng)
     return policy_cases(program, rng)
 
 
@@ -642,7 +693,18 @@ def describe(case, legacy, spp):
         if key != "commarea" and legacy.get(key) != spp.get(key):
             difference[key] = {"legacy": legacy.get(key), "spp": spp.get(key)}
     expected = case["expected"]
-    if expected is None:
+    if "expectedLookup" in case:
+        record = case["expectedLookup"].encode()
+        original = base64.b64decode(case["commarea"])
+        if case["linkedLookup"]:
+            valid = left == record.ljust(84) + original[84:]
+        else:
+            valid = left == original and legacy.get("lookup") == record.decode()
+        if not valid or legacy["GENACNTL"] != case["expectedControl"] or legacy["abend"]:
+            difference["lookupExpectation"] = {
+                "expected": case["expectedLookup"], "control": legacy["GENACNTL"],
+            }
+    elif expected is None:
         if legacy["abend"] != "LGCA" or left != base64.b64decode(case["commarea"]):
             difference["fixtureExpectation"] = {"legacy": {"abend": legacy["abend"]},
                                                 "expected": "LGCA and unchanged COMMAREA"}
@@ -703,7 +765,7 @@ def describe(case, legacy, spp):
         facts.update(option=case["menu"]["option"], responseCount=len(case["expectedMessages"]))
     observations = []
     for result, area in ((legacy, left), (spp, right)):
-        db = {key: value for key, value in result.items() if key not in ("commarea", "abend", "menu")}
+        db = {key: value for key, value in result.items() if key not in ("commarea", "abend", "menu", "lookup")}
         if not case.get("observeHouse") and case["program"] != "LGTESTP3" and not db["HOUSE"]:
             db.pop("HOUSE")
         if case["program"] != "LGTESTP2" and not db["ENDOWMENT"]:
@@ -715,6 +777,8 @@ def describe(case, legacy, spp):
             "abend": result["abend"], "dbSha256": digest(json.dumps(db, sort_keys=True).encode()),
             "rowCounts": {key: len(value) for key, value in db.items()},
         })
+        if "lookup" in result:
+            observations[-1]["lookup"] = result["lookup"]
         if "menu" in result:
             observations[-1].update(
                 menuSha256=digest(json.dumps(result["menu"], sort_keys=True).encode()),

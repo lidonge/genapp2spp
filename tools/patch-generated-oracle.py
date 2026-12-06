@@ -134,6 +134,32 @@ def patch(path):
         source = source.replace("writeTs( wsQname, wsQarea, 16", 'writeTs( wsQname, wsQarea.wsAreaD + "  " + wsQarea.wsAreaT, 16')
         # Successful READQ does not use the returned group anywhere.
         source = source.replace("wsQarea.copy(cicsQueueValue);", "")
+    if path.name == "Lgicvs01.java":
+        source = source.replace("    class Lgicvs01Handler{",
+                                "    OracleCustomerLookup lookup;\n    String response() { return cicsReturnMsg; }\n    class Lgicvs01Handler{")
+        source = source.replace('System.getProperty("cics.startcode", "")', "lookup.startCode()")
+        source = source.replace('CobolString.fixed("LINK",8)', "lookup.invokingProgram()")
+        source = source.replace("CobolNumeric.toInteger(CobolNumeric.toInteger(Function.integer()))",
+                                "(int) (Math.abs((long) Math.floor(wsCustLow + lookup.sample() * (wsCustHigh - wsCustLow))) % 100000000L)")
+        source = source.replace('readRecord("KSDSCUST", writeMsg.writeMsgHigh, false, accessStatus)',
+                                "readAtOrAbove(writeMsg.writeMsgHigh, accessStatus)")
+        source = source.replace("Util.writeBackReference(cicsVsamRecord, caArea);",
+                                "caArea.caCustomerNum = ((String) cicsVsamRecord).substring(0, 10);")
+        source = source.replace("readMsg.copy(cicsQueueValue);",
+                                "readMsg.characters(0, 80, (String) cicsQueueValue, false);")
+        for suffix, value in (("L", "pilot.PilotFixture.digits(wsCustLow, 10)"),
+                              ("H", "pilot.PilotFixture.digits(writeMsg.writeMsgHigh, 10)")):
+            source = source.replace(f"writeTs( stsq.stsqName, writeMsg.writeMsg{suffix},",
+                                    f"writeTs( stsq.stsqName, writeMsg.writeMsg{suffix} + {value},")
+        source = source.replace("var cicsFromValue = writeMsg.getWriteMsgH();",
+                                "var cicsFromValue = writeMsg.getWriteMsgH() + pilot.PilotFixture.digits(writeMsg.writeMsgHigh, 10);")
+        source = source.replace('CobolUtf8Codec.write(" ".repeat(14), cicsFromValue, 0, 14)',
+                                'CobolUtf8Codec.write(" ".repeat(24), cicsFromValue, 0, 24)')
+        source = source.replace("stsq.stsqName", "stsq.state(0, 8)")
+        # The link reply subsequently overwrites both named fields. Clear
+        # the group without decoding all spaces as an unsigned number.
+        source = re.sub(r"GroupAccessCodec\.write\(dfhcommarea\.commaData, [^\n]+;",
+                        "dfhcommarea.commaData.initializeCobolData();", source)
     if path.name == "Lgacvs01.java":
         source = source.replace("write(dfhcommarea.caCustomerNum, dfhcommarea.caCustomerNum)",
                                 "write(dfhcommarea.caCustomerNum, dfhcommarea)")

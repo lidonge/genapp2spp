@@ -27,6 +27,6 @@ java -Djava.io.tmpdir="$work" -jar "$cli" generate --source spp \
 mkdir -p "$generated/classes"
 find "$generated/src/main/java/pilot/spp" -type f -name '*.java' \
     ! -name ApiUtil.java ! -name '*Api.java' ! -name '*ApiController.java' | sort > "$generated/sources"
-printf '%s\n' "$PWD/runner/"{ScenarioRunner,CandidateRunner,PilotFixture,PolicyArea,CustomerMenuArea,PolicyMenuArea}.java >> "$generated/sources"
+printf '%s\n' "$PWD/runner/"{ScenarioRunner,CandidateRunner,PilotFixture,LookupHarness,PolicyArea,CustomerMenuArea,PolicyMenuArea}.java >> "$generated/sources"
 javac -cp "$classpath" -d "$generated/classes" @"$generated/sources"
 printf '%s\n' "$generated/classes:$generated/src/main/resources:$classpath" > "$generated/classpath"

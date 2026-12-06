@@ -47,6 +47,23 @@ final class KsdscustRepository {
         return null;
     }
 
+    Object readAtOrAbove(long number, AccessStatusSink status) {
+        try (var sql = database.prepareStatement(
+                "SELECT RECORD_BYTES FROM KSDSCUST WHERE RECORD_KEY >= ? ORDER BY RECORD_KEY FETCH FIRST ROW ONLY")) {
+            sql.setString(1, PilotFixture.digits(number, 10));
+            try (var rows = sql.executeQuery()) {
+                if (rows.next()) {
+                    status.publish(0, 0);
+                    return new String(rows.getBytes(1), StandardCharsets.ISO_8859_1);
+                }
+                status.publish(13, 1);
+            }
+        } catch (SQLException failure) {
+            status.publish(16, 9);
+        }
+        return null;
+    }
+
     void rewriteRecord(Lgcmarea area, AccessStatusSink status) {
         String key = PilotFixture.digits(area.caCustomerNum, 10);
         try (var sql = database.prepareStatement("UPDATE KSDSCUST SET RECORD_BYTES = ? WHERE RECORD_KEY = ?")) {

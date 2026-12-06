@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGICVS01/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgicvs01.cbl"
+  },
+  "purpose": "Choose an existing customer at or above a sampled starting key and return the selected customer number.",
+  "inputs": [
+    {
+      "name": "Invocation metadata",
+      "type_or_field": "Start code and invoking program identify a linked call."
+    },
+    {
+      "name": "Customer control queue",
+      "type_or_field": "A header followed by optional LOW CUSTOMER and HIGH CUSTOMER records. The last matching record wins."
+    },
+    {
+      "name": "Sample fraction",
+      "type_or_field": "Deterministic test boundary in [0,1) replacing the environment RANDOM(EIBTASKN) sample."
+    }
+  ],
+  "outputs": [],
+  "rules": [
+    {
+      "when": "Queue item one does not exist",
+      "then": "Initialize header, low and high records. Use customer 1000001 for both defaults."
+    },
+    {
+      "when": "Queue item one exists",
+      "then": "Scan from the second record onward. Read matching low and high entries and append defaults only for missing kinds."
+    },
+    {
+      "when": "Range is available",
+      "then": "Take floor(low + sample fraction times (high minus low)). The eight-digit arithmetic receiver keeps the low eight digits."
+    },
+    {
+      "when": "KSDS READ GTEQ succeeds",
+      "then": "Return the customer digits at the start of the returned record."
+    },
+    {
+      "when": "KSDS READ GTEQ misses",
+      "then": "Return the sampled customer digits."
+    },
+    {
+      "when": "Invocation is linked",
+      "then": "Clear the 84-byte linked record and write a semantic customer-high result and the selected digits."
+    },
+    {
+      "when": "Invocation uses a plain terminal-equivalent request",
+      "then": "Return the same high-customer result as response data."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "All text labels and record widths belong to the APP boundary.",
+    "No quantum transfers."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgicvs01.cbl:95",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "A-EXIT",
+        "at": "lgicvs01.cbl:227",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  }
+}

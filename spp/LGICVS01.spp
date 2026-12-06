@@ -1,0 +1,67 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+const long DefaultCustomerKey = 1000001;
+const long RandomFractionScale = 10000;
+const long CustomerSampleModulo = 100000000;
+
+Role CustomerRangeFacts {
+    boolean queueMissing;
+    boolean lowFound;
+    boolean highFound;
+    long low;
+    long high;
+    long fraction;
+}
+
+Role CustomerRangeDecision {
+    boolean addHeader;
+    boolean addLow;
+    boolean addHigh;
+    long low;
+    long high;
+    long start;
+}
+
+Role CustomerKeyFacts { boolean found; long requested; long observed; }
+Role CustomerKeyDecision { long selected; }
+
+readonly Scenario serial chooseCustomerRange(CustomerRangeFacts, CustomerRangeDecision) {
+    sampleCustomerRange;
+}
+
+readonly Scenario serial finishCustomerKey(CustomerKeyFacts, CustomerKeyDecision) {
+    chooseCustomerKey;
+}
+
+atomic calculate sampleCustomerRange(CustomerRangeFacts, CustomerRangeDecision) {
+    CustomerRangeDecision.addHeader = CustomerRangeFacts.queueMissing;
+    CustomerRangeDecision.addLow = !CustomerRangeFacts.lowFound;
+    CustomerRangeDecision.addHigh = !CustomerRangeFacts.highFound;
+    CustomerRangeDecision.low = DefaultCustomerKey;
+    CustomerRangeDecision.high = DefaultCustomerKey;
+    if (CustomerRangeFacts.lowFound) {
+        CustomerRangeDecision.low = CustomerRangeFacts.low;
+    }
+    if (CustomerRangeFacts.highFound) {
+        CustomerRangeDecision.high = CustomerRangeFacts.high;
+    }
+    long scaled = RandomFractionScale * CustomerRangeDecision.low +
+                  CustomerRangeFacts.fraction * (CustomerRangeDecision.high - CustomerRangeDecision.low);
+    long selected = scaled / RandomFractionScale;
+    if (scaled < 0 && scaled % RandomFractionScale != 0) {
+        selected = selected - 1;
+    }
+    CustomerRangeDecision.start = selected % CustomerSampleModulo;
+    if (CustomerRangeDecision.start < 0) {
+        CustomerRangeDecision.start = -CustomerRangeDecision.start;
+    }
+}
+
+atomic calculate chooseCustomerKey(CustomerKeyFacts, CustomerKeyDecision) {
+    CustomerKeyDecision.selected = CustomerKeyFacts.requested;
+    if (CustomerKeyFacts.found) {
+        CustomerKeyDecision.selected = CustomerKeyFacts.observed;
+    }
+}

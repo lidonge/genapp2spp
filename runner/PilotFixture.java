@@ -211,10 +211,14 @@ public final class PilotFixture {
         if (response.has("menu")) {
             result.put("menu", response.required("menu"));
         }
-        if (request.required("program").asText().equals("LGTESTC1")) {
+        String name = request.required("program").asText();
+        if (name.equals("LGTESTC1") || name.equals("LGICVS01")) {
             result.put("GENACNTL", rows(database, "SELECT * FROM GENACNTL ORDER BY ITEM_NUMBER"));
         }
-        if (request.required("program").asText().equals("LGASTAT1")) {
+        if (response.has("lookup")) {
+            result.put("lookup", response.required("lookup"));
+        }
+        if (name.equals("LGASTAT1")) {
             result.put("GENASTRT", rows(database, "SELECT * FROM GENASTRT ORDER BY ITEM_NUMBER"));
             result.put("GENACOUNT", rows(database, "SELECT * FROM GENACOUNT ORDER BY COUNTER_KEY"));
         }

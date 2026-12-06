@@ -21,6 +21,7 @@ import java.util.Properties;
 import pilot.CustomerMenuArea;
 import pilot.PolicyMenuArea;
 import pilot.PilotFixture;
+import pilot.LookupHarness;
 
 public final class CandidateRunner {
     private static final Map<String, Integer> RETURN_CODES = Map.of(
@@ -51,6 +52,7 @@ public final class CandidateRunner {
         int length = input.required("length").intValue();
         database.setAutoCommit(false);
         String abend = switch (program) {
+            case "LGICVS01" -> customerKeyLookup(input, image, database, response);
             case "LGASTAT1" -> countTransaction(input, image, database, length);
             case "LGTESTC1" -> customerMenu(input, image, database, response.putArray("menu"));
             case "LGTESTP1" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.MOTOR);
@@ -111,6 +113,69 @@ public final class CandidateRunner {
             }
             default -> throw new IllegalArgumentException("Unsupported S++ program " + program);
         };
+    }
+
+    private String customerKeyLookup(JsonNode input, byte[] image, Connection database, ObjectNode reply) throws Exception {
+        var labels = menuMessages("customer");
+        String lowLabel = labels.getProperty("ControlLow");
+        String highLabel = labels.getProperty("ControlHigh");
+        var controls = PilotFixture.rows(database, "SELECT ITEM_NUMBER, RECORD_TEXT FROM GENACNTL ORDER BY ITEM_NUMBER");
+        var request = PilotFixture.JSON.createObjectNode();
+        var facts = request.putObject("customerRangeFacts")
+            .put("queueMissing", controls.isEmpty() || !controls.getFirst().getFirst().equals("1"))
+            .put("lowFound", false).put("highFound", false).put("low", 0).put("high", 0)
+            .put("fraction", LookupHarness.fraction(input));
+        request.putObject("customerRangeDecision");
+        int expectedItem = 1;
+        for (var record : controls) {
+            if (Integer.parseInt(record.getFirst()) != expectedItem++) {
+                break;
+            }
+            if (expectedItem == 2) {
+                continue;
+            }
+            String text = record.get(1);
+            if (text.startsWith("LOW CUSTOMER")) {
+                facts.put("lowFound", true).put("low", Long.parseLong(text.substring(13, 23)));
+            } else if (text.startsWith("HIGH CUSTOMER")) {
+                facts.put("highFound", true).put("high", Long.parseLong(text.substring(14, 24)));
+            }
+        }
+        var plan = scenarios.invoke("chooseCustomerRange", request).required("customerRangeDecision");
+        int next = controls.isEmpty() ? 1 : Integer.parseInt(controls.getLast().getFirst()) + 1;
+        if (plan.required("addHeader").asBoolean()) {
+            writeControlItem(database, next++, PilotFixture.fixed(labels.getProperty("ControlHeader"), 20));
+        }
+        if (plan.required("addLow").asBoolean()) {
+            writeControlItem(database, next++, lowLabel + PilotFixture.digits(plan.required("low").asLong(), 10));
+        }
+        if (plan.required("addHigh").asBoolean()) {
+            writeControlItem(database, next, highLabel + PilotFixture.digits(plan.required("high").asLong(), 10));
+        }
+        long selected = plan.required("start").asLong();
+        var resultRequest = PilotFixture.JSON.createObjectNode();
+        var read = resultRequest.putObject("customerKeyFacts").put("requested", selected).put("observed", 0);
+        resultRequest.putObject("customerKeyDecision");
+        try (var query = database.prepareStatement(
+                "SELECT RECORD_BYTES FROM KSDSCUST WHERE RECORD_KEY >= ? ORDER BY RECORD_KEY FETCH FIRST ROW ONLY")) {
+            query.setString(1, PilotFixture.digits(selected, 10));
+            try (var rows = query.executeQuery()) {
+                boolean found = rows.next();
+                read.put("found", found);
+                if (found) {
+                    read.put("observed", Long.parseLong(PilotFixture.read(rows.getBytes(1), 0, 10)));
+                }
+            }
+        }
+        long number = scenarios.invoke("finishCustomerKey", resultRequest)
+            .required("customerKeyDecision").required("selected").asLong();
+        String result = highLabel + PilotFixture.digits(number, 10);
+        if (LookupHarness.linked(input)) {
+            PilotFixture.put(image, 0, 84, result);
+        } else {
+            reply.put("lookup", result);
+        }
+        return "";
     }
 
     private String countTransaction(JsonNode input, byte[] image, Connection database, int length) throws Exception {
