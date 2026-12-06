@@ -12,6 +12,7 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -50,6 +51,7 @@ public final class CandidateRunner {
         int length = input.required("length").intValue();
         database.setAutoCommit(false);
         String abend = switch (program) {
+            case "LGASTAT1" -> countTransaction(input, image, database, length);
             case "LGTESTC1" -> customerMenu(input, image, database, response.putArray("menu"));
             case "LGTESTP1" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.MOTOR);
             case "LGTESTP2" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.ENDOWMENT);
@@ -109,6 +111,31 @@ public final class CandidateRunner {
             }
             default -> throw new IllegalArgumentException("Unsupported S++ program " + program);
         };
+    }
+
+    private String countTransaction(JsonNode input, byte[] image, Connection database, int length) throws Exception {
+        boolean missing = !input.path("startReadError").asBoolean()
+            && PilotFixture.rows(database, "SELECT 1 FROM GENASTRT WHERE ITEM_NUMBER = 1").isEmpty();
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("statisticsFacts")
+            .put("eventAvailable", input.hasNonNull("eventCode"))
+            .put("queueMissing", missing)
+            .put("areaLength", length)
+            .put("eventRequest", PilotFixture.fixed(input.path("eventRequest").asText(""), 6))
+            .put("eventCode", PilotFixture.fixed(input.path("eventCode").asText(""), 2))
+            .put("areaRequest", PilotFixture.read(image, 0, 6))
+            .put("areaCode", PilotFixture.read(image, 6, 2));
+        request.putObject("statisticsDecision");
+        var decision = scenarios.invoke("countTransaction", request).required("statisticsDecision");
+        if (decision.required("initializeQueue").asBoolean()) {
+            String record = clock(input).format(DateTimeFormatter.ofPattern("ddMMuuuu  HHmmss", Locale.ROOT));
+            update(database, "INSERT INTO GENASTRT VALUES (1, ?)", record);
+        }
+        if (decision.required("count").asBoolean() && input.path("counterAvailable").asBoolean(true)) {
+            String key = "GENA" + decision.required("request").asText() + decision.required("code").asText() + "    ";
+            update(database, "UPDATE GENACOUNT SET TALLY = TALLY + 1 WHERE COUNTER_KEY = ?", key);
+        }
+        return "";
     }
 
     private String customerMenu(JsonNode input, byte[] image, Connection database, ArrayNode replies) throws Exception {

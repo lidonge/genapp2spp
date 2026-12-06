@@ -45,6 +45,8 @@ public final class PilotFixture {
             seed(connection, "KSDSCUST", input.path("ksdsCustomer"), 2);
             seed(connection, "KSDSPOLY", input.path("ksdsPolicy"), 2);
             seed(connection, "GENACNTL", input.path("customerControl"), 2);
+            seed(connection, "GENASTRT", input.path("startQueue"), 2);
+            seed(connection, "GENACOUNT", input.path("counters"), 2);
             if (input.path("rejectCustomerRewrite").asBoolean()) {
                 try (var statement = connection.createStatement()) {
                     statement.executeUpdate("ALTER TABLE KSDSCUST ADD CHECK (SUBSTRING(RECORD_BYTES FROM 1 FOR 1) = X'20')");
@@ -211,6 +213,10 @@ public final class PilotFixture {
         }
         if (request.required("program").asText().equals("LGTESTC1")) {
             result.put("GENACNTL", rows(database, "SELECT * FROM GENACNTL ORDER BY ITEM_NUMBER"));
+        }
+        if (request.required("program").asText().equals("LGASTAT1")) {
+            result.put("GENASTRT", rows(database, "SELECT * FROM GENASTRT ORDER BY ITEM_NUMBER"));
+            result.put("GENACOUNT", rows(database, "SELECT * FROM GENACOUNT ORDER BY COUNTER_KEY"));
         }
         return result;
     }

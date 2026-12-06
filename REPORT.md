@@ -1,6 +1,6 @@
 # IBM CICS GENAPP → S++ pilot
 
-在本地 `feat/pilot` 完成客户新增、查询和更新，以及 Motor、House 和 Endowment 保单 CRUD，以及 Commercial 的新增、查询和删除，并提供 headless 前台 `LGTESTC1`、`LGTESTP1`、`LGTESTP3`、`LGTESTP2`、`LGTESTP4`。**522 个独立用例加四条各 8 步的连续生命周期，共 554 次操作，零差异。** Oracle 运行由 cobol2java 生成的 Java。候选侧运行由 Basic SDK 生成的 S++ 服务，由 Java APP 适配器执行 COMMAREA 编解码、H2 存取和 VSAM 记录操作。每次比较完整的 32,500-byte COMMAREA、abend code，以及 H2 中七张业务表和两张 VSAM 镜像表。五个前台另比较响应字段，客户前台还比较控制队列。 [运行复现](README.md) · [Motor 生命周期](evidence/motor-lifecycle.json) · [House 生命周期](evidence/house-lifecycle.json) · [Endowment 生命周期](evidence/endowment-lifecycle.json) · [Commercial 生命周期](evidence/commercial-lifecycle.json)
+在本地 `feat/pilot` 完成客户新增、查询和更新，以及 Motor、House 和 Endowment 保单 CRUD，以及 Commercial 的新增、查询和删除，并提供 headless 前台 `LGTESTC1`、`LGTESTP1`、`LGTESTP3`、`LGTESTP2`、`LGTESTP4`。**554 个独立用例加四条各 8 步的连续生命周期，共 586 次操作，零差异。** Oracle 运行由 cobol2java 生成的 Java。候选侧运行由 Basic SDK 生成的 S++ 服务，由 Java APP 适配器执行 COMMAREA 编解码、H2 存取和 VSAM 记录操作。每次比较完整的 32,500-byte COMMAREA、abend code，以及 H2 中七张业务表和两张 VSAM 镜像表。五个前台另比较响应字段，客户前台还比较控制队列。`LGASTAT1` 比较启动队列和计数器。 [运行复现](README.md) · [Motor 生命周期](evidence/motor-lifecycle.json) · [House 生命周期](evidence/house-lifecycle.json) · [Endowment 生命周期](evidence/endowment-lifecycle.json) · [Commercial 生命周期](evidence/commercial-lifecycle.json)
 
 ## 范围、来源和许可
 
@@ -26,6 +26,7 @@ IBM 公开源码固定在 `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`。按固定
 | LGTESTP3 | 32 | 10 | 0 | [Headless House 前台](evidence/LGTESTP3-difftest.json) |
 | LGTESTP2 | 32 | 10 | 0 | [Headless Endowment 前台](evidence/LGTESTP2-difftest.json) |
 | LGTESTP4 | 32 | 10 | 0 | [Headless Commercial 前台](evidence/LGTESTP4-difftest.json) |
+| LGASTAT1 | 24 | 8 | 0 | [交易统计](evidence/LGASTAT1-difftest.json) |
 
 生命周期将客户与保单真实生成的 ID 传到后续步骤，正常出单后以查询得到的 revision 更新，复查后删除并确认后续查询返回 01。独立用例覆盖零长度、短缓冲区、非法日期、无客户外键、NULL host 无 indicator、过期 revision、VSAM 缺失和 child-insert backout。CICS 屏幕、生产 Db2 并发语义及外部 named counter 留在 pilot 范围外。 [工具链与范围](evidence/toolchain.md)
 
@@ -38,6 +39,7 @@ IBM 公开源码固定在 `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`。按固定
 - **House 前台**。新增失败会回滚，原代码将错误文本写到 Motor 字段，House 回复中的消息为空。删除成功清除选项与 House 请求字段，仅发送一次回复。Db2 持久化全部 House 属性。64-byte KSDSPOLY 镜像保存 postcode 和房名的前 9 字节。 [House 前台差分](evidence/LGTESTP3-difftest.json)
 - **Endowment 前台**。新增失败也把文本写到 Motor 字段，House 与 Endowment 回复均保留各自空消息。更新保留 Db2 VARCHAR padding。32,500-byte LINK 计算的 32,348 在 IBM 默认 TRUNC(STD) 的 S9(4) COMP 接收字段截为 2,348，SQL 绑定保留这些空格。Inquiry 重新读出 padding 后再写 FINAL。 [Endowment 前台差分](evidence/LGTESTP2-difftest.json) · [IBM TRUNC](https://www.ibm.com/docs/en/cobol-zos/6.4.0?topic=ecco-trunc)
 - **Commercial 前台**。根据双键、保单号、客户号、邮编顺序选择查询。客户游标最多处理 21 行，邮编游标读至末尾。两个游标仅返回最后一行，空游标保持成功。删除保留 issue date 并清除其他指定字段及选项。Option 4 返回无效选项。 [Commercial 前台差分](evidence/LGTESTP4-difftest.json)
+- **交易统计**。第二个 event container 成功即选择事件路径。失败时，只有正长度 COMMAREA 才触发统计。S++ 合并客户新增和 Commercial 查询的别名，将返回码归入 00 或 99。APP 模拟 CICS start queue 和预置 named counters。 [差分](evidence/LGASTAT1-difftest.json)
 - **转换器**。捕获九位 COMP 接收字段上的十位号码溢出，以及数字状态 0 对文本 `00` 的比较错误。修补后的 oracle 使用 COMP 接收宽度和数值状态比较。生成 Java 还需补齐 CICS 长度、copybook overlay 及 cursor 锁定与回填。
 - **H2 适配**。缺父行时将 H2 SQLSTATE 23506 映射为 Db2 SQLCODE -530。客户新增以 named counter 不可用的路径执行。时间戳通过 H2 存储后读回。
 - **诊断边界**。LGSTSQ 的 FILLER-X 绑定未能转换，薄 stub 只收诊断调用。包括 no-COMMAREA、SQL、VSAM、日期和时间的 CSMT/GENAERRS 文本均留在上游诊断路径。应用内的 `FINAL` 是 COMMAREA 协议标记，由 APP 写出。Premium 和 payment 是保单属性，按原逻辑持久化。
@@ -46,4 +48,4 @@ IBM 公开源码固定在 `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`。按固定
 
 ## Handoff
 
-后续按清单顺序处理 `LGASTAT1`、`LGICVS01`、`LGIPVS01`、`LGSETUP`、`LGSTSQ` 和 `LGWEBST5`。BMS 字段转为普通请求和响应字段。Leadkit native binding 补齐后可起草 `.spptest`。Master 合入后运行 `leadkit harvest`。训练对在 `~/sppj/lora-data/genapp-pairs/`，保留 EPL 归属和 Qwen review。 [工具链及 gate 记录](evidence/toolchain.md)
+后续按清单顺序处理 `LGICVS01`、`LGIPVS01`、`LGSETUP`、`LGSTSQ` 和 `LGWEBST5`。BMS 字段转为普通请求和响应字段。Leadkit native binding 补齐后可起草 `.spptest`。Master 合入后运行 `leadkit harvest`。训练对在 `~/sppj/lora-data/genapp-pairs/`，保留 EPL 归属和 Qwen review。 [工具链及 gate 记录](evidence/toolchain.md)

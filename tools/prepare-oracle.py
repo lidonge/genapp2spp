@@ -89,6 +89,18 @@ def normalize(source, name):
         output = output.replace("LENGTH(PADDINGDATA)", "PADDINGLENGTH")
     if name == "lgapdb01.cbl":
         output = output.replace(":WS-VARY-FIELD )", ":WS-VARY-CHAR )")
+    if name == "lgastat1.cbl":
+        for index in (1, 2):
+            output, replaced = re.subn(
+                rf"(?im)^ +EXEC CICS GET CONTAINER\(WS-CHANNAME{index}\)[\s\S]*?^ +END-EXEC\.",
+                f"           MOVE {90 + index} TO WS-RESP.", output)
+            assert replaced == 1
+            counter += replaced
+        output, replaced = re.subn(
+            r"(?im)^ +EXEC CICS GET COUNTER\(GENACOUNT\)[\s\S]*?^ +END-EXEC",
+            "               MOVE 93 TO WS-RESP", output)
+        assert replaced == 1
+        counter += replaced
     if name == "lgtestc1.cbl":
         # The pinned CICS grammar accepts ITEM but cannot parse NEXT or
         # NOSUSPEND. This fixture has sequential access and no contention.

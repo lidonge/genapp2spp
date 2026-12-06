@@ -123,6 +123,17 @@ def patch(path):
             lambda match: f'(!CobolString.equalsPadded({match[1]},0) && '
                           f'!CobolString.equalsPadded({match[1]},"{"0" * int(match[2])}"))',
             source)
+    if path.name == "Lgastat1.java":
+        source = source.replace("    class Lgastat1Handler{", "    OracleStatistics statistics;\n    class Lgastat1Handler{")
+        source = source.replace("wsResp=91;", 'wsDataReq = statistics.container("eventRequest", 6); wsResp = statistics.status("eventRequest");')
+        source = source.replace("wsResp=92;", 'wsDataRc = statistics.container("eventCode", 2); wsResp = statistics.status("eventCode");')
+        source = source.replace("wsResp=93;", "wsResp = statistics.increment(genacount.gENAcounter, genacount.gENAtype);")
+        source = source.replace("CobolString.fixed(CobolString.value(dfhcommarea.getCaReturnCode()),2)",
+                                "pilot.PilotFixture.digits(dfhcommarea.getCaReturnCode(), 2)")
+        source = source.replace("java.time.Instant.ofEpochSecond((long) wsAbstime).atZone(java.time.ZoneId.systemDefault()).toLocalDateTime()", "statistics.clock()")
+        source = source.replace("writeTs( wsQname, wsQarea, 16", 'writeTs( wsQname, wsQarea.wsAreaD + "  " + wsQarea.wsAreaT, 16')
+        # Successful READQ does not use the returned group anywhere.
+        source = source.replace("wsQarea.copy(cicsQueueValue);", "")
     if path.name == "Lgacvs01.java":
         source = source.replace("write(dfhcommarea.caCustomerNum, dfhcommarea.caCustomerNum)",
                                 "write(dfhcommarea.caCustomerNum, dfhcommarea)")

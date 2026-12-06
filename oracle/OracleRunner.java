@@ -115,6 +115,10 @@ public final class OracleRunner {
                 beans.put(QueueAccessService.class, customerMenu.headless);
                 beans.put(ResourceLockAccessService.class, customerMenu.headless);
             }
+            var statistics = new OracleStatistics(request, database);
+            if (program.equals("LGASTAT1")) {
+                beans.put(QueueAccessService.class, statistics);
+            }
             beans.put(CicsTransactionService.class, new CicsTransactionService() {
                 @Override
                 public CicsCommandStatus rollback() {
@@ -167,6 +171,11 @@ public final class OracleRunner {
             });
             try {
                 switch (program) {
+                    case "LGASTAT1" -> {
+                        var stats = new Lgastat1();
+                        stats.statistics = statistics;
+                        stats.procedure(area);
+                    }
                     case "LGTESTC1" -> customerMenu.procedure(null, null);
                     case "LGTESTP1" -> motorMenu.procedure(null, null);
                     case "LGTESTP3" -> houseMenu.procedure(null, null);

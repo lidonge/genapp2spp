@@ -1,0 +1,103 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGASTAT1/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgastat1.cbl"
+  },
+  "purpose": "Count a GENAPP transaction outcome and initialize the start-time queue when absent.",
+  "inputs": [
+    {
+      "name": "Second event container result",
+      "type_or_field": "Status from reading the return-code container; a success selects the event payload."
+    },
+    {
+      "name": "Event outcome",
+      "type_or_field": "Six-character event request and two-character event status."
+    },
+    {
+      "name": "Fallback outcome",
+      "type_or_field": "COMMAREA length, request and return code."
+    },
+    {
+      "name": "Start queue state",
+      "type_or_field": "Queue read success, missing queue, or another queue error."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Counter key",
+      "type_or_field": "Normalized request and success/nonzero buckets."
+    },
+    {
+      "name": "Start queue side effect",
+      "type_or_field": "Create timestamp item only when queue is missing."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Return-code container GET is normal",
+      "then": "Use both event fields, even if the first GET failed and left its initial blank value."
+    },
+    {
+      "when": "Return-code container GET fails and COMMAREA length is zero",
+      "then": "Return without touching the queue or counter."
+    },
+    {
+      "when": "Return-code container GET fails and COMMAREA length is positive",
+      "then": "Use the COMMAREA request and return code."
+    },
+    {
+      "when": "Request alias is 02ACUS",
+      "then": "Count under 01ACUS."
+    },
+    {
+      "when": "Request alias is 02ICOM, 03ICOM or 05ICOM",
+      "then": "Count under 01ICOM."
+    },
+    {
+      "when": "Selected result is exactly 00",
+      "then": "Use counter outcome 00. Use 99 for any other result."
+    },
+    {
+      "when": "Queue read returns QIDERR",
+      "then": "Create the GENASTRT item with eight date digits, two spaces and six time digits before attempting the named counter."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "Preserve all COMMAREA bytes.",
+    "Counter and queue mechanism are APP effects. No amount moves."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgastat1.cbl:72",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "MAINLINE-EXIT",
+        "at": "lgastat1.cbl:137",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate classifyTransactionStatistics(StatisticsFacts, StatisticsDecision)"
+  }
+}

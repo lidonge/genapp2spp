@@ -18,7 +18,7 @@ CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
 PROGRAMS += CUSTOMER_UPDATE
 REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
 MENUS = ("LGTESTC1", "LGTESTP1", "LGTESTP3", "LGTESTP2", "LGTESTP4")
-PROGRAMS += MENUS
+PROGRAMS += (*MENUS, "LGASTAT1")
 
 
 def inquiry_cases():
@@ -449,6 +449,48 @@ def policy_cases(program, rng):
         yield motor_input(rng, program, "bad-request", 32500, 99, request="01DXXX")
 
 
+def statistics_cases(rng):
+    aliases = (("02ACUS", "01ACUS"), ("02ICOM", "01ICOM"), ("03ICOM", "01ICOM"),
+               ("05ICOM", "01ICOM"), ("01IMOT", "01IMOT"), ("OTHER ", "OTHER "))
+
+    def case(name, area_request, area_code, length, selected, code="00", **options):
+        seed = options.pop("seed", True)
+        prior = options.get("startQueue", [])
+        frozen = "2024-02-29T03:04:05.123456"
+        key = f"GENA{selected}{code}    "
+        row = fixture(name, rng, 0, length, [], int(area_code), "LGASTAT1", request=area_request,
+                      clock=frozen, counters=[[key, 7]] if seed else [], **options)
+        image = bytearray(base64.b64decode(row["commarea"]))
+        put(image, 6, area_code, 2)
+        row["commarea"] = base64.b64encode(image).decode()
+        count = length > 0 or options.get("eventCode") is not None
+        if not prior and count and not options.get("startReadError", False):
+            prior = [[1, "29022024  030405"]]
+        row["expectedStats"] = {
+            "GENACOUNT": [[key, str(7 + int(count and options.get("counterAvailable", True)))]] if seed else [],
+            "GENASTRT": [[str(item), text] for item, text in prior],
+        }
+        return row
+
+    for index in range(24):
+        request, canonical = aliases[index % len(aliases)]
+        status = "00" if index % 2 else "01"
+        if index % 4 < 2:
+            yield case(f"generated-{index:02}", "01UCUS", "77", 0, canonical,
+                       "00" if status == "00" else "99", eventRequest=request, eventCode=status)
+        else:
+            yield case(f"generated-{index:02}", request, status, 1 + index, canonical,
+                       "00" if status == "00" else "99")
+    yield case("no-area-or-return-container", "01UCUS", "00", 0, "01UCUS")
+    yield case("first-event-container-only", "01UCUS", "00", 90, "01UCUS", eventRequest="01ACUS")
+    yield case("second-event-container-only", "01UCUS", "00", 0, "      ", eventCode="00")
+    yield case("event-spaces-code", "01UCUS", "00", 0, "01ACUS", "99", eventRequest="01ACUS", eventCode="  ")
+    yield case("counter-pool-unavailable", "01UCUS", "00", 90, "01UCUS", counterAvailable=False)
+    yield case("undefined-counter", "01UCUS", "00", 90, "01UCUS", seed=False)
+    yield case("queue-already-started", "01UCUS", "00", 90, "01UCUS", startQueue=[[1, "06052010  001234"]])
+    yield case("queue-other-read-error", "01UCUS", "00", 90, "01UCUS", startReadError=True)
+
+
 def cases(program):
     rng = random.Random(20261204)
     if program == "LGICUS01":
@@ -467,6 +509,8 @@ def cases(program):
         return endowment_menu_cases(rng)
     if program == "LGTESTP4":
         return commercial_menu_cases(rng)
+    if program == "LGASTAT1":
+        return statistics_cases(rng)
     return policy_cases(program, rng)
 
 
@@ -634,6 +678,10 @@ def describe(case, legacy, spp):
             difference["customerWriteExpectation"] = {
                 "expected": {"customer": case["writeCustomer"], "ksdscust": case["writeVsam"]},
             }
+    if "expectedStats" in case:
+        actual = {key: legacy[key] for key in case["expectedStats"]}
+        if actual != case["expectedStats"] or left != base64.b64decode(case["commarea"]):
+            difference["statisticsExpectation"] = {"expected": case["expectedStats"], "legacy": actual}
     if "expectedReplyPolicy" in case and [reply["policyNumber"] for reply in legacy["menu"]] != [case["expectedReplyPolicy"]]:
         difference["commercialScanExpectation"] = {"expected": case["expectedReplyPolicy"]}
     if "expectedCommercialRows" in case and len(legacy["COMMERCIAL"]) != case["expectedCommercialRows"]:

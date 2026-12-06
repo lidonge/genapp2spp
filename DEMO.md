@@ -1,6 +1,6 @@
 # IBM CICS GENAPP / before → after
 
-客户新增、查询和更新，以及 Motor、House 和 Endowment 出单、查询、更新和删除，以及 Commercial 出单、查询和删除均可通过 headless 请求完成。每一步比较完整 32,500-byte COMMAREA、abend 与 H2/VSAM 状态。前台另比较普通响应字段，客户前台还比较 `GENACNTL` 队列。 **522 个独立用例和四条各 8 步的连续生命周期，554 次操作均匹配。** [生命周期](evidence/motor-lifecycle.json) · [独立差分](REPORT.md#差分成绩)
+客户新增、查询和更新，以及 Motor、House 和 Endowment 出单、查询、更新和删除，以及 Commercial 出单、查询和删除均可通过 headless 请求完成。每一步比较完整 32,500-byte COMMAREA、abend 与 H2/VSAM 状态。前台另比较普通响应字段，客户前台还比较 `GENACNTL` 队列。 **554 个独立用例和四条各 8 步的连续生命周期，586 次操作均匹配。** [生命周期](evidence/motor-lifecycle.json) · [独立差分](REPORT.md#差分成绩)
 
 | Program | COBOL 物理行 | S++ 物理行 |
 | --- | ---: | ---: |
@@ -29,9 +29,10 @@
 | LGTESTP3 | 299 | 16 |
 | LGTESTP2 | 300 | 12 |
 | LGTESTP4 | 318 | 52 |
-| **合计** | **7,002** | **593** |
+| LGASTAT1 | 140 | 57 |
+| **合计** | **7,142** | **650** |
 
-另有 73 行共享 S++、7 行 APP 声明和 54 行前台 locale resources。候选侧 Java adapter 与 harness 共 1,442 行，用于迁移期绑定 COMMAREA、模拟 VSAM 和 Db2 并运行对照。Oracle 侧 Java adapter 另计 610 行。COBOL 按完整文件计，包含 pilot 范围外的险种分支和 BMS 终端控制。S++ 按对应文件计。 [范围与工具链](evidence/toolchain.md)
+另有 73 行共享 S++、7 行 APP 声明和 54 行前台 locale resources。候选侧 Java adapter 与 harness 共 1,475 行，用于迁移期绑定 COMMAREA、模拟 VSAM 和 Db2 并运行对照。Oracle 侧 Java adapter 另计 711 行。COBOL 按完整文件计，包含 pilot 范围外的险种分支和 BMS 终端控制。S++ 按对应文件计。 [范围与工具链](evidence/toolchain.md)
 
 **兼容边界**　客户 Db2 无匹配行时返回 01，KSDSCUST 仍可写入。客户 VSAM REWRITE 失败时产生 82 / LGV2，并回滚已经成功的 Db2 UPDATE。Motor 的陈旧 revision 仍阻止 Db2 更新，成功 CLOSE 将返回码改为 00，随后 VSAM 镜像被改写。 [客户更新](evidence/LGUCUS01-difftest.json) · [Motor 更新](evidence/LGUPOL01-difftest.json)
 
@@ -44,3 +45,5 @@
 **Endowment 前台**　新增和查询保留 2,348 字节的 VARCHAR padding，更新仅写固定业务字段，随后回查验证 padding 和新 fund name。 [Endowment 生命周期](evidence/endowment-lifecycle.json)
 
 **Commercial 前台**　按双键、保单号、客户号或邮编查询。25 行 fixture 中，客户游标返回第 21 行，邮编游标返回第 25 行。 [Commercial 差分](evidence/LGTESTP4-difftest.json)
+
+**交易统计**　按事件或 COMMAREA 归类，不改变 COMMAREA。差分确认缺失的启动队列初始化，并且只有已配置的 counter 增量。 [交易统计差分](evidence/LGASTAT1-difftest.json)

@@ -1,0 +1,57 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+const String CustomerAddAlias = "02ACUS";
+const String CustomerAddRequest = "01ACUS";
+const String CommercialPolicyLookup = "02ICOM";
+const String CommercialCustomerLookup = "03ICOM";
+const String CommercialPostcodeLookup = "05ICOM";
+const String CommercialInquiryRequest = "01ICOM";
+const String StatisticsOk = "00";
+const String StatisticsOther = "99";
+
+Role StatisticsFacts {
+    boolean eventAvailable;
+    boolean queueMissing;
+    int areaLength;
+    String eventRequest;
+    String eventCode;
+    String areaRequest;
+    String areaCode;
+}
+
+Role StatisticsDecision {
+    boolean count;
+    boolean initializeQueue;
+    String request;
+    String code;
+}
+
+readonly Scenario serial countTransaction(StatisticsFacts, StatisticsDecision) {
+    classifyTransactionStatistics;
+}
+
+atomic calculate classifyTransactionStatistics(StatisticsFacts, StatisticsDecision) {
+    StatisticsDecision.count = StatisticsFacts.eventAvailable || StatisticsFacts.areaLength > 0;
+    StatisticsDecision.initializeQueue = StatisticsDecision.count && StatisticsFacts.queueMissing;
+    if (StatisticsDecision.count) {
+        if (StatisticsFacts.eventAvailable) {
+            StatisticsDecision.request = StatisticsFacts.eventRequest;
+            StatisticsDecision.code = StatisticsFacts.eventCode;
+        } else {
+            StatisticsDecision.request = StatisticsFacts.areaRequest;
+            StatisticsDecision.code = StatisticsFacts.areaCode;
+        }
+        if (StatisticsDecision.request == CustomerAddAlias) {
+            StatisticsDecision.request = CustomerAddRequest;
+        } else if (StatisticsDecision.request == CommercialPolicyLookup ||
+                   StatisticsDecision.request == CommercialCustomerLookup ||
+                   StatisticsDecision.request == CommercialPostcodeLookup) {
+            StatisticsDecision.request = CommercialInquiryRequest;
+        }
+        if (StatisticsDecision.code != StatisticsOk) {
+            StatisticsDecision.code = StatisticsOther;
+        }
+    }
+}
