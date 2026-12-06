@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGTESTP4/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgtestp4.cbl"
+  },
+  "purpose": "Inquire on, add or delete a Commercial policy using plain request and response fields.",
+  "inputs": [
+    {
+      "name": "Option",
+      "type_or_field": "One-character business option. 1 inquiry, 2 add, 3 delete."
+    },
+    {
+      "name": "Inquiry criteria",
+      "type_or_field": "Present customer number, policy number and postcode. Blanks, low values and zero count as absent."
+    },
+    {
+      "name": "Commercial fields",
+      "type_or_field": "Dates, property location and description, customer, peril codes, premiums, status and rejection reason."
+    },
+    {
+      "name": "Linked result",
+      "type_or_field": "Return code or abend from the selected policy backend."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Decision",
+      "type_or_field": "Action, inquiry route and semantic reply message, rollback and reset flags."
+    }
+  ],
+  "rules": [
+    {
+      "when": "Inquiry and both numeric keys are present",
+      "then": "Use the matching customer and policy key. A missing row produces PolicyMissing."
+    },
+    {
+      "when": "Inquiry with a policy key alone",
+      "then": "Use the unique policy key and project the registered customer number."
+    },
+    {
+      "when": "Inquiry with only customer key",
+      "then": "Scan matching commercial policies and project the last row fetched, with up to 21 rows processed."
+    },
+    {
+      "when": "Inquiry with postcode alone",
+      "then": "Scan all matching rows and project the last row fetched."
+    },
+    {
+      "when": "Inquiry with no criteria",
+      "then": "Call the inquiry entry with an empty request ID, then emit PolicyMissing and reset."
+    },
+    {
+      "when": "Add",
+      "then": "Insert parent and Commercial row plus VSAM record. On ordinary failure roll back, reset and use the add error or customer missing message. On success reply with the assigned policy number."
+    },
+    {
+      "when": "Delete",
+      "then": "Delete the policy and its dependent row and VSAM record. On failure roll back and reset. On success clear the option and all product fields except the issue date, and send one reply."
+    },
+    {
+      "when": "Any other option",
+      "then": "Emit InvalidPolicyOption. Do not invoke a backend."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [
+    {
+      "callee": "LGIPOL01",
+      "when": "Inquiry",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "32500-byte shared image"
+        }
+      ],
+      "reply": []
+    },
+    {
+      "callee": "LGAPOL01",
+      "when": "Add",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "32500-byte shared image"
+        }
+      ],
+      "reply": []
+    },
+    {
+      "callee": "LGDPOL01",
+      "when": "Delete",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "32500-byte shared image"
+        }
+      ],
+      "reply": []
+    }
+  ],
+  "invariants": [
+    "Amounts and peril codes are persisted facts. No quantum transfer.",
+    "A cursor scan with no rows preserves success and the incoming keys; it does not write a FINAL marker.",
+    "A successful single-row inquiry writes FINAL. Cursor paths do not write this marker.",
+    "The source does not specify cursor ordering. The test adapter can choose a shared deterministic database ordering for fixture comparison."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgtestp4.cbl:32",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "A-GAIN",
+        "at": "lgtestp4.cbl:57",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ENDIT-STARTIT",
+        "at": "lgtestp4.cbl:257",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ENDIT",
+        "at": "lgtestp4.cbl:263",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "CLEARIT",
+        "at": "lgtestp4.cbl:273",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-ADD",
+        "at": "lgtestp4.cbl:286",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-UPD",
+        "at": "lgtestp4.cbl:296",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-DELETE",
+        "at": "lgtestp4.cbl:300",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-DATA",
+        "at": "lgtestp4.cbl:304",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ERROR-OUT",
+        "at": "lgtestp4.cbl:308",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate dispatchCommercialPolicyMenu(PolicyMenuRequest, PolicyMenuDecision); atomic calculate chooseCommercialInquiry(CommercialCriteria, CommercialDecision)"
+  }
+}

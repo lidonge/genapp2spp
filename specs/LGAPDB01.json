@@ -71,6 +71,10 @@
     {
       "when": "Endowment route",
       "then": "The original varying host has 3,900 bytes but the menu supplies 32,500 bytes total. Record separately how the oracle treats the source overflow."
+    },
+    {
+      "when": "Commercial route",
+      "then": "Accept Commercial add with the 1,202-byte minimum. Persist the type C parent and the Commercial row, including the common request timestamp and all Commercial attributes. LGSQ backs out on child SQL failure."
     }
   ],
   "branches": [

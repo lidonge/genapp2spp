@@ -13,6 +13,11 @@ final class OracleEnvironment implements ProgramControlService {
             .format(java.sql.Timestamp.valueOf(value).toLocalDateTime());
     }
 
+    static String sqlRevision(String display) {
+        var format = java.time.format.DateTimeFormatter.ofPattern("uuuu-MM-dd-HH.mm.ss.SSSSSS");
+        return java.sql.Timestamp.valueOf(java.time.LocalDateTime.parse(display, format)).toString();
+    }
+
     static free.cobol2java.java.SqlExecution policyInsertFailure(RuntimeException failure) {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
             if (cause instanceof java.sql.SQLException sql && "23506".equals(sql.getSQLState())) {

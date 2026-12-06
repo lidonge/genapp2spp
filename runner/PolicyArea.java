@@ -28,7 +28,25 @@ final class PolicyArea {
             new Column("MANAGEDFUND", 102, 1), new Column("FUNDNAME", 103, 10),
             new Column("TERM", 113, 2, true), new Column("SUMASSURED", 115, 6, true),
             new Column("LIFEASSURED", 121, 31)
-        }, 152);
+        }, 152),
+        COMMERCIAL("C", "COMMERCIAL", new Column[] {
+            new Column("ADDRESS", 100, 255),
+            new Column("ZIPCODE", 355, 8),
+            new Column("LATITUDEN", 363, 11),
+            new Column("LONGITUDEW", 374, 11),
+            new Column("CUSTOMER", 385, 255),
+            new Column("PROPERTYTYPE", 640, 255),
+            new Column("FIREPERIL", 895, 4, true),
+            new Column("FIREPREMIUM", 899, 8, true),
+            new Column("CRIMEPERIL", 907, 4, true),
+            new Column("CRIMEPREMIUM", 911, 8, true),
+            new Column("FLOODPERIL", 919, 4, true),
+            new Column("FLOODPREMIUM", 923, 8, true),
+            new Column("WEATHERPERIL", 931, 4, true),
+            new Column("WEATHERPREMIUM", 935, 8, true),
+            new Column("STATUS", 943, 4, true),
+            new Column("REJECTIONREASON", 947, 255)
+        }, 1202);
 
         final String code;
         final String table;
@@ -62,7 +80,8 @@ final class PolicyArea {
     }
 
     int number(int offset, int width) {
-        long number = Long.parseLong(get(offset, width));
+        String value = get(offset, width);
+        long number = value.isBlank() ? 0 : Long.parseLong(value);
         return (int) (number % 1_000_000_000L);
     }
 
@@ -95,7 +114,7 @@ final class PolicyArea {
         return fields;
     }
 
-    void project(ResultSet row, String padding) throws SQLException {
+    void project(ResultSet row, String padding, boolean writeFinal) throws SQLException {
         PilotFixture.put(image, 28, 10, row.getString("ISSUEDATE"));
         PilotFixture.put(image, 38, 10, row.getString("EXPIRYDATE"));
         revision(row.getObject("LASTCHANGED", LocalDateTime.class));
@@ -108,7 +127,9 @@ final class PolicyArea {
             PilotFixture.put(image, column.offset, column.width, value);
         }
         PilotFixture.put(image, layout.end, padding.length(), padding);
-        PilotFixture.put(image, layout.end + padding.length(), 5, "FINAL");
+        if (writeFinal) {
+            PilotFixture.put(image, layout.end + padding.length(), 5, "FINAL");
+        }
     }
 
     String key() {
@@ -120,6 +141,7 @@ final class PolicyArea {
             case HOUSE -> get(100, 26) + get(150, 8) + get(126, 9);
             case ENDOWMENT -> get(100, 13) + get(121, 30);
             case MOTOR -> get(100, 43);
+            case COMMERCIAL -> get(355, 8) + get(943, 4) + get(385, 31);
         };
         String data = key() + payload;
         return data.getBytes(StandardCharsets.US_ASCII);

@@ -57,6 +57,31 @@ public final class PolicyMenuArea {
         new Field("message", 126, 40, 0, 0, false)
     ), 11);
 
+    public static final PolicyMenuArea COMMERCIAL = new PolicyMenuArea(List.of(
+        new Field("policyNumber", 3, 10, 18, 10, true),
+        new Field("customerNumber", 16, 10, 8, 10, true),
+        new Field("issueDate", 29, 10, 28, 10, false),
+        new Field("expiryDate", 42, 10, 38, 10, false),
+        new Field("address", 55, 25, 100, 255, false),
+        new Field("postcode", 83, 8, 355, 8, false),
+        new Field("latitude", 94, 11, 363, 11, false),
+        new Field("longitude", 108, 11, 374, 11, false),
+        new Field("insuredCustomer", 122, 25, 385, 255, false),
+        new Field("propertyType", 150, 25, 640, 255, false),
+        new Field("firePeril", 178, 4, 895, 4, true),
+        new Field("firePremium", 185, 8, 899, 8, true),
+        new Field("crimePeril", 196, 4, 907, 4, true),
+        new Field("crimePremium", 203, 8, 911, 8, true),
+        new Field("floodPeril", 214, 4, 919, 4, true),
+        new Field("floodPremium", 221, 8, 923, 8, true),
+        new Field("weatherPeril", 232, 4, 931, 4, true),
+        new Field("weatherPremium", 239, 8, 935, 8, true),
+        new Field("status", 250, 4, 943, 4, true),
+        new Field("rejectionReason", 257, 25, 947, 255, false),
+        new Field("option", 285, 1, 0, 0, false),
+        new Field("message", 289, 40, 0, 0, false)
+    ), 20);
+
     public record Field(String name, int mapOffset, int mapWidth, int areaOffset, int areaWidth,
                         boolean displayNumber) {
         void toArea(byte[] image, ObjectNode request) {
@@ -70,7 +95,11 @@ public final class PolicyMenuArea {
         }
 
         void fromArea(byte[] image, ObjectNode response) {
-            response.put(name, PilotFixture.fixed(PilotFixture.read(image, areaOffset, areaWidth), mapWidth));
+            String value = PilotFixture.read(image, areaOffset, areaWidth);
+            if (displayNumber && value.isBlank()) {
+                value = PilotFixture.digits(0, areaWidth);
+            }
+            response.put(name, PilotFixture.fixed(value, mapWidth));
         }
     }
 
@@ -109,17 +138,35 @@ public final class PolicyMenuArea {
         fields.get(0).toArea(image, request);
     }
 
+    public void selectCommercial(byte[] image, ObjectNode request, String inquiry) {
+        if (inquiry.equals("BothKeys") || inquiry.equals("CustomerKey")) {
+            fields.get(1).toArea(image, request);
+        }
+        if (inquiry.equals("BothKeys") || inquiry.equals("PolicyKey")) {
+            fields.get(0).toArea(image, request);
+        }
+        if (inquiry.equals("Postcode")) {
+            fields.get(5).toArea(image, request);
+        }
+    }
+
     public void prepareWrite(byte[] image, ObjectNode request) {
         fields.get(1).toArea(image, request);
-        PilotFixture.put(image, 74, 10, "0000000000");
-        PilotFixture.put(image, 84, 10, "");
-        PilotFixture.put(image, 94, 6, "000000");
+        if (this != COMMERCIAL) {
+            PilotFixture.put(image, 74, 10, "0000000000");
+            PilotFixture.put(image, 84, 10, "");
+            PilotFixture.put(image, 94, 6, "000000");
+        }
         for (Field field : fields.subList(2, fields.size() - 2)) {
             field.toArea(image, request);
         }
     }
 
     public void project(byte[] image, ObjectNode response) {
+        if (this == COMMERCIAL) {
+            fields.get(0).fromArea(image, response);
+            fields.get(1).fromArea(image, response);
+        }
         for (Field field : fields.subList(2, fields.size() - 2)) {
             field.fromArea(image, response);
         }
@@ -135,7 +182,8 @@ public final class PolicyMenuArea {
     }
 
     public void clearDeletedFacts(ObjectNode response) {
-        for (Field field : fields.subList(2, clearUntil)) {
+        int first = this == COMMERCIAL ? 3 : 2;
+        for (Field field : fields.subList(first, clearUntil)) {
             response.put(field.name, " ".repeat(field.mapWidth));
         }
     }

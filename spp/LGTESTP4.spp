@@ -1,0 +1,52 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+Enum CommercialInquiry { BothKeys, PolicyKey, CustomerKey, Postcode, NoCriteria }
+
+Role CommercialCriteria {
+    boolean customerKey;
+    boolean policyKey;
+    boolean postcode;
+}
+
+Role CommercialDecision { CommercialInquiry inquiry; }
+
+readonly Scenario serial chooseCommercialPolicyAction(PolicyMenuRequest, PolicyMenuDecision) {
+    dispatchCommercialPolicyMenu;
+}
+
+readonly Scenario serial finishCommercialPolicyAction(PolicyMenuReply, PolicyMenuDecision) {
+    classifyCommercialPolicyMenu;
+}
+
+readonly Scenario serial selectCommercialInquiry(CommercialCriteria, CommercialDecision) {
+    chooseCommercialInquiry;
+}
+
+atomic calculate dispatchCommercialPolicyMenu(PolicyMenuRequest, PolicyMenuDecision) {
+    dispatchPolicyMenu(PolicyMenuRequest, PolicyMenuDecision);
+    if (PolicyMenuDecision.action == PolicyMenuAction.Update) {
+        PolicyMenuDecision.action = PolicyMenuAction.Invalid;
+    }
+}
+
+atomic calculate classifyCommercialPolicyMenu(PolicyMenuReply, PolicyMenuDecision) {
+    classifyPolicyMenu(PolicyMenuReply, PolicyMenuDecision);
+    PolicyMenuDecision.repeatReply = false;
+    PolicyMenuDecision.clearOption = PolicyMenuDecision.clearDeletedFacts;
+}
+
+atomic calculate chooseCommercialInquiry(CommercialCriteria, CommercialDecision) {
+    if (CommercialCriteria.customerKey && CommercialCriteria.policyKey) {
+        CommercialDecision.inquiry = CommercialInquiry.BothKeys;
+    } else if (CommercialCriteria.policyKey) {
+        CommercialDecision.inquiry = CommercialInquiry.PolicyKey;
+    } else if (CommercialCriteria.customerKey) {
+        CommercialDecision.inquiry = CommercialInquiry.CustomerKey;
+    } else if (CommercialCriteria.postcode) {
+        CommercialDecision.inquiry = CommercialInquiry.Postcode;
+    } else {
+        CommercialDecision.inquiry = CommercialInquiry.NoCriteria;
+    }
+}

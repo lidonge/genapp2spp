@@ -17,7 +17,7 @@ REQUESTS = dict(zip(PROGRAMS, ("01ACUS", "01ICUS", "01AMOT", "01IMOT", "01UMOT",
 CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
 PROGRAMS += CUSTOMER_UPDATE
 REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
-MENUS = ("LGTESTC1", "LGTESTP1", "LGTESTP3", "LGTESTP2")
+MENUS = ("LGTESTC1", "LGTESTP1", "LGTESTP3", "LGTESTP2", "LGTESTP4")
 PROGRAMS += MENUS
 
 
@@ -352,6 +352,75 @@ def endowment_menu_cases(rng):
     yield endowment_menu_case(rng, "inquiry-padding-trailing-spaces", "1", [""], padding="X" + " " * 3899)
 
 
+def commercial_menu_case(rng, name, option, messages, *, index=0, length=32500,
+                         seed=True, indexed=True, owner=True):
+    row = motor_input(rng, "LGAPOL01", name, length, 0, seeded=False, indexed=False, owner=owner)
+    if owner and seed:
+        row["policies"] = [[2020001, 1234567, "2025-01-01", "2027-01-01", "C",
+                            "2025-01-02 03:04:05.123456", 345, "BROKER", 111, 12]]
+        row["commercials"] = [[2020001, "2024-01-02 03:04:05.123456", "2024-01-01", "2028-01-01", "OLD STREET",
+                               "AB12CD", "+51.123456", "-00.654321", "OLD COMPANY", "OFFICE",
+                               1, 500, 2, 600, 3, 700, 4, 800, 3, "NONE"]]
+    if indexed:
+        key = "C00012345670002020001"
+        data = key + "AB12CD".ljust(8) + "0003" + "OLD COMPANY".ljust(31)
+        row["ksdsPolicy"] = [[key, base64.b64encode(data.encode()).decode()]]
+    fields = dict(option=option, customerNumber="0001234567", policyNumber="0002020001",
+                  issueDate="2026-12-04", expiryDate="2027-12-04", address=f"DAVENPORT STREET {index:03}",
+                  postcode="AB12CD", latitude="+52.000000", longitude="-03.000000", insuredCustomer="NEXT COMPANY",
+                  propertyType="WAREHOUSE", firePeril="0005", firePremium="10800000", crimePeril="0006",
+                  crimePremium="12000000", floodPeril="0007", floodPremium="14000000", weatherPeril="0008",
+                  weatherPremium="16000000", status="0001", rejectionReason="REVIEW COMPLETE")
+    row.update(program="LGTESTP4", menu=fields, expectedMessages=messages)
+    return row
+
+
+def commercial_menu_cases(rng):
+    operations = (("1", [""]), ("2", ["New Commercial Policy Inserted"]),
+                  ("3", ["Commercial Policy Deleted"]), ("4", ["Please enter a valid option"]))
+    for index in range(32):
+        option, messages = operations[index % 4]
+        seeded = option != "2"
+        case = commercial_menu_case(rng, f"generated-{index:02}", option, messages, index=index,
+                                    length=(0, 1, 1202, 32500)[index // 4 % 4], seed=seeded, indexed=seeded)
+        if option == "1":
+            mode = (index // 4) % 4
+            if mode in (1, 3):
+                case["menu"]["customerNumber"] = "0000000000"
+            if mode in (2, 3):
+                case["menu"]["policyNumber"] = "0000000000"
+        yield case
+    yield commercial_menu_case(rng, "option-empty", "", ["Please enter a valid option"])
+    yield commercial_menu_case(rng, "both-keys-miss", "1", ["No data was returned."], seed=False, indexed=False)
+    no_keys = commercial_menu_case(rng, "no-criteria", "1", ["No data was returned."])
+    no_keys["menu"].update(customerNumber="", policyNumber="0000000000", postcode="00000000")
+    yield no_keys
+    for by_postcode in (False, True):
+        route = "postcode" if by_postcode else "customer"
+        empty = commercial_menu_case(rng, f"{route}-scan-empty", "1", [""], seed=False, indexed=False)
+        empty["menu"]["policyNumber"] = ""
+        if by_postcode:
+            empty["menu"]["customerNumber"] = ""
+        yield empty
+        limit = commercial_menu_case(rng, f"{route}-scan-25-rows", "1", [""])
+        limit["menu"].update(empty["menu"])
+        for count in range(1, 25):
+            policy = [2020001 + count, *limit["policies"][0][1:]]
+            child = [2020001 + count, *limit["commercials"][0][1:]]
+            limit["policies"].append(policy)
+            limit["commercials"].append(child)
+        limit["expectedReplyPolicy"] = "0002020025" if by_postcode else "0002020021"
+        yield limit
+    yield commercial_menu_case(rng, "add-missing-customer", "2", ["Customer does not exist"],
+                               seed=False, indexed=False, owner=False)
+    bad_date = commercial_menu_case(rng, "add-invalid-date", "2", ["Error Adding Commercial Policy"],
+                                    seed=False, indexed=False)
+    bad_date["menu"]["issueDate"] = "2001-02-29"
+    yield bad_date
+    yield commercial_menu_case(rng, "delete-missing-vsam-backout", "3", ["Error Deleting Commercial Policy"],
+                               indexed=False)
+
+
 def policy_cases(program, rng):
     for index in range(24):
         options = {"seeded": program != "LGAPOL01", "indexed": program != "LGAPOL01"}
@@ -396,6 +465,8 @@ def cases(program):
         return house_menu_cases(rng)
     if program == "LGTESTP2":
         return endowment_menu_cases(rng)
+    if program == "LGTESTP4":
+        return commercial_menu_cases(rng)
     return policy_cases(program, rng)
 
 
@@ -450,6 +521,34 @@ def menu_lifecycle(product):
                 step["expectedEndowmentFund"] = "EDIT FUND"
         steps.append(step)
     return {"case": f"{product}-lifecycle", "steps": steps}
+
+
+def commercial_lifecycle():
+    rng = random.Random(20261204)
+    customer = customer_input(rng, "01-customer-add", 32500, "1980-02-29", 1, 0)
+    inquire = fixture("02-customer-inquiry", rng, 0, 32500, [], 0, customerFrom=0)
+    operations = (
+        ("03-commercial-add", "2", ["New Commercial Policy Inserted"]),
+        ("04-commercial-both-keys", "1", [""]),
+        ("05-commercial-policy-only", "1", [""]),
+        ("06-commercial-postcode", "1", [""]),
+        ("07-commercial-delete", "3", ["Commercial Policy Deleted"]),
+        ("08-deleted-inquiry", "1", ["No data was returned."]),
+    )
+    steps = [customer, inquire]
+    for index, (name, option, messages) in enumerate(operations):
+        step = commercial_menu_case(rng, name, option, messages, seed=False, indexed=False)
+        step["expectedCommercialRows"] = int(index < 4)
+        if index not in (2, 3):
+            step["customerFrom"] = 0
+        else:
+            step["menu"]["customerNumber"] = ""
+        if index == 3:
+            step["menu"]["policyNumber"] = ""
+        elif index:
+            step["policyFrom"] = 2
+        steps.append(step)
+    return {"case": "commercial-lifecycle", "steps": steps}
 
 
 def describe_lifecycle(case, legacy, candidate):
@@ -535,6 +634,10 @@ def describe(case, legacy, spp):
             difference["customerWriteExpectation"] = {
                 "expected": {"customer": case["writeCustomer"], "ksdscust": case["writeVsam"]},
             }
+    if "expectedReplyPolicy" in case and [reply["policyNumber"] for reply in legacy["menu"]] != [case["expectedReplyPolicy"]]:
+        difference["commercialScanExpectation"] = {"expected": case["expectedReplyPolicy"]}
+    if "expectedCommercialRows" in case and len(legacy["COMMERCIAL"]) != case["expectedCommercialRows"]:
+        difference["commercialStateExpectation"] = {"expectedRows": case["expectedCommercialRows"]}
     if "expectedPaddingLength" in case:
         actual = [len(row[-1]) for row in legacy["ENDOWMENT"]]
         if actual != [case["expectedPaddingLength"]]:
@@ -557,6 +660,8 @@ def describe(case, legacy, spp):
             db.pop("HOUSE")
         if case["program"] != "LGTESTP2" and not db["ENDOWMENT"]:
             db.pop("ENDOWMENT")
+        if case["program"] != "LGTESTP4" and not db["COMMERCIAL"]:
+            db.pop("COMMERCIAL")
         observations.append({
             "sha256": digest(area), "bytes": len(area), "returnCode": area[6:8].decode(),
             "abend": result["abend"], "dbSha256": digest(json.dumps(db, sort_keys=True).encode()),
@@ -576,9 +681,10 @@ def main():
     parser.add_argument("--program", choices=PROGRAMS, default="LGICUS01")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--case", help="run one named case")
-    parser.add_argument("--lifecycle", nargs="?", const="motor", choices=("motor", "house", "endowment"))
+    parser.add_argument("--lifecycle", nargs="?", const="motor", choices=("motor", "house", "endowment", "commercial"))
     args = parser.parse_args()
-    fixtures = ([lifecycle_case() if args.lifecycle == "motor" else menu_lifecycle(args.lifecycle)] if args.lifecycle else
+    lifecycle = {"motor": lifecycle_case, "commercial": commercial_lifecycle}
+    fixtures = ([(lifecycle[args.lifecycle]() if args.lifecycle in lifecycle else menu_lifecycle(args.lifecycle))] if args.lifecycle else
                 [case for case in cases(args.program) if not args.case or case["case"] == args.case])
     if not fixtures:
         parser.error("unknown case")

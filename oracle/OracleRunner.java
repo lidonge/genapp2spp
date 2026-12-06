@@ -36,8 +36,8 @@ public final class OracleRunner {
         "lgacdb01", List.of("Customer", "SysibmSysdummy1"),
         "lgacdb02", List.of("CustomerSecure"),
         "lgdpdb01", List.of("Policy"),
-        "lgapdb01", List.of("Policy", "Motor", "House", "Endowment", "SysibmSysdummy1"),
-        "lgipdb01", List.of("GenappMotor", "GenappHouse", "GenappEndowment"),
+        "lgapdb01", List.of("Policy", "Motor", "House", "Endowment", "Commercial", "SysibmSysdummy1"),
+        "lgipdb01", List.of("GenappMotor", "GenappHouse", "GenappEndowment", "GenappCommercial"),
         "lgupdb01", List.of("Policy", "Motor", "House", "Endowment"));
     private static final Map<Class<?>, Class<?>> MAPPERS = new HashMap<>();
     private static final SqlSessionFactory SESSIONS = configure();
@@ -79,6 +79,7 @@ public final class OracleRunner {
         var motorMenu = program.equals("LGTESTP1") ? new Lgtestp1() : null;
         var houseMenu = program.equals("LGTESTP3") ? new Lgtestp3() : null;
         var endowmentMenu = program.equals("LGTESTP2") ? new Lgtestp2() : null;
+        var commercialMenu = program.equals("LGTESTP4") ? new Lgtestp4() : null;
         Lgcmarea area;
         if (customerMenu != null) {
             customerMenu.headless = new OracleCustomerMenu(request, response.putArray("menu"), database);
@@ -92,6 +93,9 @@ public final class OracleRunner {
         } else if (endowmentMenu != null) {
             endowmentMenu.headless = new OraclePolicyMenu(request, response.putArray("menu"), PolicyMenuArea.ENDOWMENT);
             area = endowmentMenu.workingArea();
+        } else if (commercialMenu != null) {
+            commercialMenu.headless = new OraclePolicyMenu(request, response.putArray("menu"), PolicyMenuArea.COMMERCIAL);
+            area = commercialMenu.workingArea();
         } else {
             area = new Lgcmarea();
             area.caRequestId = PilotFixture.read(image, 0, 6);
@@ -167,6 +171,7 @@ public final class OracleRunner {
                     case "LGTESTP1" -> motorMenu.procedure(null, null);
                     case "LGTESTP3" -> houseMenu.procedure(null, null);
                     case "LGTESTP2" -> endowmentMenu.procedure(null, null);
+                    case "LGTESTP4" -> commercialMenu.procedure(null, null);
                     case "LGICUS01" -> new Lgicus01().procedure(area);
                     case "LGACUS01" -> new Lgacus01().procedure(area);
                     case "LGUCUS01" -> new Lgucus01().procedure(area);
@@ -195,7 +200,7 @@ public final class OracleRunner {
                 database.rollback();
             }
         }
-        if (length > 0 || customerMenu != null || motorMenu != null || houseMenu != null || endowmentMenu != null) {
+        if (length > 0 || customerMenu != null || motorMenu != null || houseMenu != null || endowmentMenu != null || commercialMenu != null) {
             PilotFixture.put(image, 0, 6, area.caRequestId);
             PilotFixture.put(image, 6, 2, PilotFixture.digits(area.caReturnCode, 2));
             PilotFixture.put(image, 8, 10, PilotFixture.digits(area.caCustomerNum, 10));

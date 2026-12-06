@@ -71,6 +71,14 @@
     {
       "when": "Endowment route",
       "then": "Endowment inquiry returns the fixed 52 bytes and optional stored variable padding, followed by FINAL. Preserve the SQL null indicators and the length guard (157 plus the padding length)."
+    },
+    {
+      "when": "Commercial route",
+      "then": "Commercial supports both keys, policy key alone, customer-key cursor and postcode cursor. Single-row lookup appends FINAL; scans do not."
+    },
+    {
+      "when": "Commercial route",
+      "then": "Customer-key scan processes at most 21 successful rows. Postcode scan runs until end of rows. Each successful fetch replaces the output with the current row, while an empty scan leaves the request and initial success status intact."
     }
   ],
   "branches": [

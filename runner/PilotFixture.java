@@ -41,6 +41,7 @@ public final class PilotFixture {
             seed(connection, "MOTOR", input.path("motors"), 10);
             seed(connection, "HOUSE", input.path("houses"), 7);
             seed(connection, "ENDOWMENT", input.path("endowments"), 9);
+            seed(connection, "COMMERCIAL", input.path("commercials"), 20);
             seed(connection, "KSDSCUST", input.path("ksdsCustomer"), 2);
             seed(connection, "KSDSPOLY", input.path("ksdsPolicy"), 2);
             seed(connection, "GENACNTL", input.path("customerControl"), 2);
@@ -204,6 +205,7 @@ public final class PilotFixture {
         }
         result.put("HOUSE", rows(database, "SELECT * FROM HOUSE ORDER BY 1"));
         result.put("ENDOWMENT", rows(database, "SELECT * FROM ENDOWMENT ORDER BY 1"));
+        result.put("COMMERCIAL", rows(database, "SELECT * FROM COMMERCIAL ORDER BY 1"));
         if (response.has("menu")) {
             result.put("menu", response.required("menu"));
         }

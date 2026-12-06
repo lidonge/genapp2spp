@@ -13,6 +13,7 @@ import java.sql.Statement;
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
@@ -52,6 +53,7 @@ public final class CandidateRunner {
             case "LGTESTC1" -> customerMenu(input, image, database, response.putArray("menu"));
             case "LGTESTP1" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.MOTOR);
             case "LGTESTP2" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.ENDOWMENT);
+            case "LGTESTP4" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.COMMERCIAL);
             case "LGTESTP3" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.HOUSE);
             case "LGUCDB01" -> updateCustomer(image, database, length);
             case "LGUCVS01" -> rewriteCustomer(image, database);
@@ -85,6 +87,7 @@ public final class CandidateRunner {
         var policy = new PolicyArea(image, switch (kind) {
             case "House" -> PolicyArea.Layout.HOUSE;
             case "Endowment" -> PolicyArea.Layout.ENDOWMENT;
+            case "Commercial" -> PolicyArea.Layout.COMMERCIAL;
             default -> PolicyArea.Layout.MOTOR;
         });
         return switch (program) {
@@ -171,20 +174,25 @@ public final class CandidateRunner {
                               PolicyMenuArea layout) throws Exception {
         boolean house = layout == PolicyMenuArea.HOUSE;
         boolean endowment = layout == PolicyMenuArea.ENDOWMENT;
-        String suffix = endowment ? "END" : house ? "HOU" : "MOT";
-        String finishScenario = endowment ? "finishEndowmentPolicyAction"
-                                          : house ? "finishHousePolicyAction" : "finishPolicyAction";
+        boolean commercial = layout == PolicyMenuArea.COMMERCIAL;
+        String suffix = commercial ? "COM" : endowment ? "END" : house ? "HOU" : "MOT";
+        String finishScenario = commercial ? "finishCommercialPolicyAction"
+            : endowment ? "finishEndowmentPolicyAction" : house ? "finishHousePolicyAction" : "finishPolicyAction";
         PilotFixture.initializeLocalArea(image);
         var fields = layout.request(input.required("menu"));
         var request = PilotFixture.JSON.createObjectNode();
         request.putObject("policyMenuRequest").set("option", fields.required("option"));
         request.putObject("policyMenuDecision");
-        String action = scenarios.invoke("choosePolicyAction", request)
+        String action = scenarios.invoke(commercial ? "chooseCommercialPolicyAction" : "choosePolicyAction", request)
             .required("policyMenuDecision").required("action").asText();
-        Properties messages = menuMessages(endowment ? "endowment" : house ? "house" : "motor");
+        Properties messages = menuMessages(commercial ? "commercial" : endowment ? "endowment" : house ? "house" : "motor");
         if (action.equals("Inquire") || action.equals("Update")) {
-            PilotFixture.put(image, 0, 6, "01I" + suffix);
-            layout.select(image, fields);
+            if (commercial) {
+                prepareCommercialInquiry(image, fields);
+            } else {
+                PilotFixture.put(image, 0, 6, "01I" + suffix);
+                layout.select(image, fields);
+            }
             String abend = runEntry("LGIPOL01", image, database, PilotFixture.BUFFER_LENGTH, input);
             if (!abend.isEmpty()) {
                 return abend;
@@ -227,6 +235,31 @@ public final class CandidateRunner {
             replyToPolicy(action, image, database, replies, fields, messages, layout, finishScenario);
         }
         return abend;
+    }
+
+    private static boolean hasCommercialCriterion(JsonNode field) {
+        String value = field.asText().strip();
+        return !value.isEmpty() && value.chars().anyMatch(character -> character != '0' && character != 0);
+    }
+
+    private void prepareCommercialInquiry(byte[] image, ObjectNode fields) throws Exception {
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("commercialCriteria")
+            .put("customerKey", hasCommercialCriterion(fields.required("customerNumber")))
+            .put("policyKey", hasCommercialCriterion(fields.required("policyNumber")))
+            .put("postcode", hasCommercialCriterion(fields.required("postcode")));
+        request.putObject("commercialDecision");
+        String selection = scenarios.invoke("selectCommercialInquiry", request)
+            .required("commercialDecision").required("inquiry").asText();
+        String identifier = switch (selection) {
+            case "BothKeys" -> "01ICOM";
+            case "PolicyKey" -> "02ICOM";
+            case "CustomerKey" -> "03ICOM";
+            case "Postcode" -> "05ICOM";
+            default -> "";
+        };
+        PilotFixture.put(image, 0, 6, identifier);
+        PolicyMenuArea.COMMERCIAL.selectCommercial(image, fields, selection);
     }
 
     private void replyToPolicy(String action, byte[] image, Connection database, ArrayNode replies,
@@ -335,6 +368,9 @@ public final class CandidateRunner {
         };
         String request = (program.equals("LGDPOL01") || program.equals("LGIPOL01"))
             ? identifier.toUpperCase(Locale.ROOT) : identifier;
+        if (program.equals("LGIPOL01") && List.of("02ICOM", "03ICOM", "05ICOM").contains(request)) {
+            return "Commercial";
+        }
         if (!request.startsWith(prefix) || prefix.isEmpty()) {
             return "Other";
         }
@@ -472,9 +508,16 @@ public final class CandidateRunner {
         policy.revision(time);
         Object[] values = policy.childFields();
         boolean endowment = policy.layout == PolicyArea.Layout.ENDOWMENT;
-        Object[] child = new Object[values.length + (endowment ? 2 : 1)];
+        boolean commercial = policy.layout == PolicyArea.Layout.COMMERCIAL;
+        int leadingColumns = commercial ? 4 : 1;
+        Object[] child = new Object[leadingColumns + values.length + (endowment ? 1 : 0)];
         child[0] = id;
-        System.arraycopy(values, 0, child, 1, values.length);
+        if (commercial) {
+            child[1] = Timestamp.valueOf(time);
+            child[2] = policy.get(28, 10);
+            child[3] = policy.get(38, 10);
+        }
+        System.arraycopy(values, 0, child, leadingColumns, values.length);
         if (endowment) {
             // WS-VARY-LEN is a signed four-decimal-digit COMP receiver under TRUNC(STD).
             int paddingLength = (PilotFixture.BUFFER_LENGTH - policy.layout.end) % 10_000;
@@ -492,6 +535,10 @@ public final class CandidateRunner {
     }
 
     private void inquirePolicy(byte[] image, PolicyArea policy, Connection database, String kind) throws Exception {
+        if (policy.layout == PolicyArea.Layout.COMMERCIAL) {
+            inquireCommercial(image, policy, database);
+            return;
+        }
         try (var sql = database.prepareStatement(
                 "SELECT * FROM GENAPP_" + policy.layout.table + " WHERE CUSTOMERNUMBER = ? AND POLICYNUMBER = ?")) {
             sql.setInt(1, policy.customerNumber());
@@ -509,12 +556,61 @@ public final class CandidateRunner {
                     if (policy.layout.end + padding.length() + 5 > PilotFixture.BUFFER_LENGTH) {
                         PilotFixture.put(image, 6, 2, "98");
                     } else {
-                        policy.project(rows, padding);
+                        policy.project(rows, padding, true);
                     }
                 }
             }
         } catch (SQLException failure) {
             writeStatus(image, store("policyInquiryResult", "Error", "Success", kind, PilotFixture.BUFFER_LENGTH, false));
+        }
+    }
+
+    private void inquireCommercial(byte[] image, PolicyArea policy, Connection database) throws Exception {
+        String identifier = PilotFixture.read(image, 0, 6).toUpperCase(Locale.ROOT);
+        boolean customerScan = identifier.equals("03ICOM");
+        boolean postcodeScan = identifier.equals("05ICOM");
+        boolean scan = customerScan || postcodeScan;
+        String predicate = switch (identifier) {
+            case "01ICOM" -> "CUSTOMERNUMBER = ? AND POLICYNUMBER = ?";
+            case "02ICOM" -> "POLICYNUMBER = ?";
+            case "03ICOM" -> "CUSTOMERNUMBER = ?";
+            case "05ICOM" -> "ZIPCODE = ?";
+            default -> throw new IllegalArgumentException("Unknown Commercial inquiry " + identifier);
+        };
+        String query = "SELECT * FROM GENAPP_COMMERCIAL WHERE " + predicate + " ORDER BY POLICYNUMBER";
+        try (var sql = database.prepareStatement(query)) {
+            switch (identifier) {
+                case "01ICOM" -> {
+                    sql.setInt(1, policy.customerNumber());
+                    sql.setInt(2, policy.policyNumber());
+                }
+                case "02ICOM" -> sql.setInt(1, policy.policyNumber());
+                case "03ICOM" -> sql.setInt(1, policy.customerNumber());
+                case "05ICOM" -> sql.setString(1, policy.get(355, 8));
+            }
+            if (scan) {
+                var request = PilotFixture.JSON.createObjectNode();
+                request.putObject("commercialScan").put("customerScan", customerScan);
+                int limit = scenarios.invoke("commercialScanLimit", request)
+                    .required("commercialScan").required("maximumRows").asInt();
+                sql.setMaxRows(limit);
+            }
+            try (var rows = sql.executeQuery()) {
+                boolean found = rows.next();
+                var decision = store("policyInquiryResult", found || scan ? "Success" : "NoRow", "Success",
+                                     "Commercial", PilotFixture.BUFFER_LENGTH, false);
+                writeStatus(image, decision);
+                if (found && decision.required("applyChanges").asBoolean()) {
+                    do {
+                        PilotFixture.put(image, 8, 10, PilotFixture.digits(rows.getLong("CUSTOMERNUMBER"), 10));
+                        PilotFixture.put(image, 18, 10, PilotFixture.digits(rows.getLong("POLICYNUMBER"), 10));
+                        policy.project(rows, "", !scan);
+                    } while (scan && rows.next());
+                }
+            }
+        } catch (SQLException failure) {
+            writeStatus(image, store("policyInquiryResult", "Error", "Success", "Commercial",
+                                     PilotFixture.BUFFER_LENGTH, false));
         }
     }
 

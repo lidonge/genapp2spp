@@ -47,6 +47,10 @@
     {
       "when": "Endowment route",
       "then": "Endowment VSAM writes three flags, a ten-byte fund name and the leading thirty bytes of the life-assured name."
+    },
+    {
+      "when": "Commercial route",
+      "then": "Commercial VSAM data contains the postcode, four-digit status and the first 31 bytes of the customer field."
     }
   ],
   "branches": [],

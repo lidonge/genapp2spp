@@ -14,6 +14,9 @@ POLICY_TEXT = {
     "caHHouseNumber": (128, 4), "caHPostcode": (132, 8),
     "caEWithProfits": (82, 1), "caEEquities": (83, 1), "caEManagedFund": (84, 1),
     "caEFundName": (85, 10), "caELifeAssured": (103, 31),
+    "caBAddress": (82, 255), "caBPostcode": (337, 8), "caBLatitude": (345, 11),
+    "caBLongitude": (356, 11), "caBCustomer": (367, 255), "caBProptype": (622, 255),
+    "caBRejectreason": (929, 255),
 }
 
 CONTACT = {
@@ -23,7 +26,7 @@ CONTACT = {
 }
 
 
-def headless_menu(source, handler, adapter, field, extent, transaction, expected_sends):
+def headless_menu(source, handler, adapter, field, extent, transaction, expected_sends, expected_receives=2):
     # Inject the two receives and capture business sends before COBOL resets
     # the map. Keep the generated option dispatch, contact MOVEs and TSQ loop.
     source = source.replace(
@@ -43,7 +46,7 @@ def headless_menu(source, handler, adapter, field, extent, transaction, expected
         rf"(?m)^( +)var cicsFromValue = {re.escape(field)}\.state\(0, {extent}\);$",
         rf"\1headless.send({field});\n\g<0>", business,
     )
-    if (receives, sends) != (2, expected_sends):
+    if (receives, sends) != (expected_receives, expected_sends):
         raise ValueError(f"Unexpected {handler} SEND/RECEIVE lowering")
     source = first + "        public void aGain(){" + business
     # Preserve the unwind at pseudo-conversational RETURN.
@@ -110,6 +113,16 @@ def patch(path):
     if path.name == "Lgtestp3.java":
         source = headless_menu(source, "Lgtestp3Handler", "OraclePolicyMenu",
                                "ssmap.ssmapp3i.ssmapp3i", 175, "SSP3", 7)
+    if path.name == "Lgtestp4.java":
+        source = headless_menu(source, "Lgtestp4Handler", "OraclePolicyMenu",
+                               "ssmap.ssmapp4i.ssmapp4i", 329, "SSP4", 5, expected_receives=1)
+        # The generated comparison collapses the two numeric literals
+        # (0 and the full-width string of zeros) into a single Integer.
+        source = re.sub(
+            r"!CobolString\.equalsPadded\((ssmap\.ssmapp4i\.ssmapp4i\.state\(\d+, (8|10)\)),0\)",
+            lambda match: f'(!CobolString.equalsPadded({match[1]},0) && '
+                          f'!CobolString.equalsPadded({match[1]},"{"0" * int(match[2])}"))',
+            source)
     if path.name == "Lgacvs01.java":
         source = source.replace("write(dfhcommarea.caCustomerNum, dfhcommarea.caCustomerNum)",
                                 "write(dfhcommarea.caCustomerNum, dfhcommarea)")
@@ -150,6 +163,8 @@ def patch(path):
             "wsVaryField.wsVaryLen=(cics_eibCalen()-wsCommareaLengths.wsRequiredCaLen) % 10000;")
         source = source.replace("String.valueOf(wsVaryField.wsVaryChar)",
                                 "wsVaryField.getWsVaryChar(1, wsVaryField.wsVaryLen)")
+        source = source.replace("String.valueOf(caLastchanged)",
+                                "OracleEnvironment.sqlRevision(dfhcommarea.caRequestSpecific.state(30, 26))")
         source = source.replace("SqlExecution.fromFailure(sqlRuntimeException)",
                                 "OracleEnvironment.policyInsertFailure(sqlRuntimeException)", 1)
         source = re.sub(r"lgpolicy\.wsPolicyLengthsWs(Full\w+Len)\(\)",
@@ -169,6 +184,10 @@ def patch(path):
     if path.name == "Lgipdb01.java":
         source = re.sub(r"= (genapp(?:Motor|House|Endowment)Row.getLastchanged\(\));",
                         r"= OracleEnvironment.formatRevision(\1);", source)
+        source = re.sub(r"= (genappCommercialRow(?:Fetch)?\.getRequestdate\(\));",
+                        r"= OracleEnvironment.formatRevision(\1);", source)
+        source = re.sub(r"(selectCursor\w+\()caBPostcode\)",
+                        r"\1dfhcommarea.caRequestSpecific.state(337, 8))", source)
     if path.name == "Lgicdb01.java":
         old = "db2CustomernumberInt=CobolNumeric.toInteger(dfhcommarea.caCustomerNum);"
         assert source.count(old) == 1
@@ -206,6 +225,12 @@ def main():
         source = source.replace('" AND POLICYNUMBER = #{policynumber1}", "</script>"',
                                 '" AND POLICYNUMBER = #{policynumber1} FOR UPDATE", "</script>"')
         update_mapper.write_text(source)
+    commercial_mapper = root / "pilot/oracle/sql/lgipdb01/GenappCommercialMapper.java"
+    if commercial_mapper.exists():
+        source = commercial_mapper.read_text()
+        source = re.sub(r'(AND (?:CUSTOMERNUMBER|ZIPCODE) = #\{\w+0\})", "</script>"',
+                        r'\1 ORDER BY POLICYNUMBER", "</script>"', source)
+        commercial_mapper.write_text(source)
     for path in sorted(root.rglob("SysibmSysdummy1Mapper.java")):
         path.write_text(path.read_text().replace("IDENTITY_VAL_LOCAL()", "SCOPE_IDENTITY()"))
 

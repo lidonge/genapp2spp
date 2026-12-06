@@ -1,0 +1,2186 @@
+[
+  {
+    "case": "generated-00",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "5657a32efc6710e1b9bd15744a23868d6cd77c3c4c3f6a1ca8873d3279a9348a",
+      "length": 0,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "29a36cda87fd1185aad3a025a21441c51e68126e82ac42441f477abb677d91a8"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "29a36cda87fd1185aad3a025a21441c51e68126e82ac42441f477abb677d91a8"
+    }
+  },
+  {
+    "case": "generated-01",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "e07062b8e0346df3d0a5e7e3bfeb8ecdb4d39f02d26fb57a93e0b54daead5f93",
+      "length": 0,
+      "option": "2",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "daf4dfa26169309a43b10e7ef69ed3291acf82855c11c880ef5a8d729d4d25a7",
+      "menuSha256": "b8d9362f986696e7c638f9cb7e71f05627d551bab94a0faeb5efe644f8612526",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "3537b5e6264726d6e38da1730e5c12e0b1b11efd482ef2056a2ff170ed2746be"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "daf4dfa26169309a43b10e7ef69ed3291acf82855c11c880ef5a8d729d4d25a7",
+      "menuSha256": "b8d9362f986696e7c638f9cb7e71f05627d551bab94a0faeb5efe644f8612526",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "3537b5e6264726d6e38da1730e5c12e0b1b11efd482ef2056a2ff170ed2746be"
+    }
+  },
+  {
+    "case": "generated-02",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "50a3d20716c37b2ff4fbfecd2b170a901644e3f435bd84a97910295152799311",
+      "length": 0,
+      "option": "3",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    }
+  },
+  {
+    "case": "generated-03",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "c0c89066497bbb2ef5a32e4aff5b8b3fabaec3ede09e9fe96c65712b423dce47",
+      "length": 0,
+      "option": "4",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "8bf36f1c6b6e8c8cc4ff16510f254efe9f39b1a179305f3e4311df9e73a159de",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "8bf36f1c6b6e8c8cc4ff16510f254efe9f39b1a179305f3e4311df9e73a159de",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "generated-04",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "cd35ae2de55f6211ed20cfd4083cc37f33fa7a89226f33cc3e15b7e47b6b8f6d",
+      "length": 1,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "42f3d79727f821eeedfc86e16765bd403c0ec3e2ca257f16a3561e3436c3f3d1"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "42f3d79727f821eeedfc86e16765bd403c0ec3e2ca257f16a3561e3436c3f3d1"
+    }
+  },
+  {
+    "case": "generated-05",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "4d00364f7c3e2377a45e54d73289dbe093ac781ca805978c7ac0f35cbcf8e6c1",
+      "length": 1,
+      "option": "2",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "ca35e67082c7bff665b370f1fc716dcc44afd1966d187ef83db13618e67cffd6",
+      "menuSha256": "f0cbfbef997c7f0431e574bc26a2108e51751b114b4d25fca8116138a192133a",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "2ee68a4d7afc2f08b5b89079b025560875b588935921faccc82ca8ffad31be03"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "ca35e67082c7bff665b370f1fc716dcc44afd1966d187ef83db13618e67cffd6",
+      "menuSha256": "f0cbfbef997c7f0431e574bc26a2108e51751b114b4d25fca8116138a192133a",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "2ee68a4d7afc2f08b5b89079b025560875b588935921faccc82ca8ffad31be03"
+    }
+  },
+  {
+    "case": "generated-06",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "2016275c5af581778b28621fec08208b96125fde720e8dad061d57118492566b",
+      "length": 1,
+      "option": "3",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    }
+  },
+  {
+    "case": "generated-07",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "5fabead79d876909ece5229092d0703d37fce943762396b859b0d7444e67f1b4",
+      "length": 1,
+      "option": "4",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "a3b8f00887fbee9204ae243d8df9967e9c036d0c7b8508475418fbd4620ca33c",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "a3b8f00887fbee9204ae243d8df9967e9c036d0c7b8508475418fbd4620ca33c",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "generated-08",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "8407fa43062beff0d46f686781c02019f5c747a92bfe24b05d1a1d5f140705bf",
+      "length": 1202,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "84bef2fa792056a996ee599d7a950c09399b355953df89bf820487b35dd53819"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "84bef2fa792056a996ee599d7a950c09399b355953df89bf820487b35dd53819"
+    }
+  },
+  {
+    "case": "generated-09",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "2ca919848beaa8f84b3be888120c623b4bd2f181aa27b3cbb4182073622b8ff1",
+      "length": 1202,
+      "option": "2",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "f19dcc7d6ef11ede5d9ae805c0186027d47ff775a680f56f3d7f63cf7bd72726",
+      "menuSha256": "fa01d9129c5c96ee3431fc016dd771093577f0db9ecb982bb0634d6985a1229f",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "ae8e24fb8c5af0503ba687632a60b8af7b80a3a3dc1997f8270c7f6f4a648ac7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "f19dcc7d6ef11ede5d9ae805c0186027d47ff775a680f56f3d7f63cf7bd72726",
+      "menuSha256": "fa01d9129c5c96ee3431fc016dd771093577f0db9ecb982bb0634d6985a1229f",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "ae8e24fb8c5af0503ba687632a60b8af7b80a3a3dc1997f8270c7f6f4a648ac7"
+    }
+  },
+  {
+    "case": "generated-10",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "1a94d84ca9e56d224723e093d46f70700583cb26011a7d575869de4817590610",
+      "length": 1202,
+      "option": "3",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    }
+  },
+  {
+    "case": "generated-11",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "d74e0729cfe19b473c37bcaf17f48c5aa1b3b6f0008d112015311891c0297176",
+      "length": 1202,
+      "option": "4",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "f0e7585b074f5411a962751aeb6f75de26ab9900fc68b4faac8495ff13500bf1",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "f0e7585b074f5411a962751aeb6f75de26ab9900fc68b4faac8495ff13500bf1",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "generated-12",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "2ee1de8fafd41dfdf3d8df0ae6bbb1755e865598e7cfc2dce89308f4ad3c62bf",
+      "length": 32500,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "3f593282548a2c3ef882f2ea07a105ff1d20a9d7cb7831bce455478cc83b4975"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "3f593282548a2c3ef882f2ea07a105ff1d20a9d7cb7831bce455478cc83b4975"
+    }
+  },
+  {
+    "case": "generated-13",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "d553c8944c56455175b1ecd0890e9201584db4b44e73a904d3fd6ae73b8eae0a",
+      "length": 32500,
+      "option": "2",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c2aeed82d7f2b08ec72eca6f9c23d8ed222cb7cac22046c1d9847a2924ec9c93",
+      "menuSha256": "0c62962071db6a4149d22cfd8a85e0bd8820faa068ccef536babdd192df158fe",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "908d4bfd2cbb19b692cccbe31ba47295e9cc25ca1069d7fd2024495156fcefbd"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c2aeed82d7f2b08ec72eca6f9c23d8ed222cb7cac22046c1d9847a2924ec9c93",
+      "menuSha256": "0c62962071db6a4149d22cfd8a85e0bd8820faa068ccef536babdd192df158fe",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "908d4bfd2cbb19b692cccbe31ba47295e9cc25ca1069d7fd2024495156fcefbd"
+    }
+  },
+  {
+    "case": "generated-14",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "8550e2e421bcfc419205213fb079940d8646712e282852d2d37c26b971280836",
+      "length": 32500,
+      "option": "3",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    }
+  },
+  {
+    "case": "generated-15",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "551a094eac73e45b76f60077dabe9e46a4e78032be1577129a0736569dba1519",
+      "length": 32500,
+      "option": "4",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "f570a89b7587810882ed28e67c017433d381044627a316912cf447a7dc358c29",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "f570a89b7587810882ed28e67c017433d381044627a316912cf447a7dc358c29",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "generated-16",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "b8c9527aab08711ccbacfdfcfca1c825b935b47659f3f244ea37196ed56bedd9",
+      "length": 0,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "29a36cda87fd1185aad3a025a21441c51e68126e82ac42441f477abb677d91a8"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "29a36cda87fd1185aad3a025a21441c51e68126e82ac42441f477abb677d91a8"
+    }
+  },
+  {
+    "case": "generated-17",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "5d0fb4ce4a4ba446243fbc0d9b92980ff5a311557037a1b0f5e340d956b3c03e",
+      "length": 0,
+      "option": "2",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "265c89ca7bc7c5300d18a0c48b7f93e390797940de1fd5e356c2d33c97d23943",
+      "menuSha256": "2e3f5f74f38e0bb84a29a61c48c07516a292cd1ff50699a7715be2c9146fcedd",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "f7dbc13329a1bb8eaf5e946ddfc018c80f8b6f42b3836c6ad73aa592ce69e5ba"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "265c89ca7bc7c5300d18a0c48b7f93e390797940de1fd5e356c2d33c97d23943",
+      "menuSha256": "2e3f5f74f38e0bb84a29a61c48c07516a292cd1ff50699a7715be2c9146fcedd",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "f7dbc13329a1bb8eaf5e946ddfc018c80f8b6f42b3836c6ad73aa592ce69e5ba"
+    }
+  },
+  {
+    "case": "generated-18",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "35963809d0cb5e8d49629eb40a8ec1fc5de56e8f2fa41318add48cd13676cb0c",
+      "length": 0,
+      "option": "3",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    }
+  },
+  {
+    "case": "generated-19",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "4b5fa7489d9cb96265ed9eb7c8c7edd6e308f3261024efd93a8058eaa2fc62a3",
+      "length": 0,
+      "option": "4",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "3db13a0f0f2a2b3d3497f3ca86904f98ca38ac62b58e140063643fb4b2b51dc1",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "3db13a0f0f2a2b3d3497f3ca86904f98ca38ac62b58e140063643fb4b2b51dc1",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "generated-20",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "b93fadc75eea7d46d307f5714b4ebfd50d1724de0ce34d6370c86224ffc7887a",
+      "length": 1,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "42f3d79727f821eeedfc86e16765bd403c0ec3e2ca257f16a3561e3436c3f3d1"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "42f3d79727f821eeedfc86e16765bd403c0ec3e2ca257f16a3561e3436c3f3d1"
+    }
+  },
+  {
+    "case": "generated-21",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "a91a43f5e445f5dc7d680f724da5b3ce0976afa7228b69af3e65d584473057d1",
+      "length": 1,
+      "option": "2",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "dec5c3339616254de5d41c443cb9ed45625c0f1586559caffa1b84e64542d2be",
+      "menuSha256": "0c808e74e30f7756fa2b6dbe411399d82c13d3940c0ab7aeba214963f6391005",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "b9c0f60eff4f85bea42d8f5eea23e7d344b8f2788baa140b07933e1cf0f3dc34"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "dec5c3339616254de5d41c443cb9ed45625c0f1586559caffa1b84e64542d2be",
+      "menuSha256": "0c808e74e30f7756fa2b6dbe411399d82c13d3940c0ab7aeba214963f6391005",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "b9c0f60eff4f85bea42d8f5eea23e7d344b8f2788baa140b07933e1cf0f3dc34"
+    }
+  },
+  {
+    "case": "generated-22",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "8f5bfaf04c6e1bba5d1c2dbff2070c23a6142908061ce880d16397c46a833dd7",
+      "length": 1,
+      "option": "3",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    }
+  },
+  {
+    "case": "generated-23",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "2a8890716d709a56d6620d224d55b508842b88595e55aa23b4f0827ebd0cf1fb",
+      "length": 1,
+      "option": "4",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "4c1d673535721244810ff7529d97c4bf08001df2bd8a4b785048375745abbedd",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "4c1d673535721244810ff7529d97c4bf08001df2bd8a4b785048375745abbedd",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "generated-24",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "7e5a7a74a711903f38acd861be21881868c6e90b23f10bab4370af8522398eca",
+      "length": 1202,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "84bef2fa792056a996ee599d7a950c09399b355953df89bf820487b35dd53819"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "84bef2fa792056a996ee599d7a950c09399b355953df89bf820487b35dd53819"
+    }
+  },
+  {
+    "case": "generated-25",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "5808571e32cd95773389cdf493c507440ddeadabbc754f5ca6657bbfc00a739d",
+      "length": 1202,
+      "option": "2",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "a237b672e5e8a3fe326f7d2cc603b8d5234b71b05eaf030ad52c00e89fb3a583",
+      "menuSha256": "51c818d47d569165477354ae904f218dbba1f81ee815624f8cb888236bafa1b4",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "d7045ba5a95721ffa4128b37a5849290fff1f4bab447996184ac7a1dd6788f68"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "a237b672e5e8a3fe326f7d2cc603b8d5234b71b05eaf030ad52c00e89fb3a583",
+      "menuSha256": "51c818d47d569165477354ae904f218dbba1f81ee815624f8cb888236bafa1b4",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "d7045ba5a95721ffa4128b37a5849290fff1f4bab447996184ac7a1dd6788f68"
+    }
+  },
+  {
+    "case": "generated-26",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "6f2d9300786759c4fada05413fd181fe5c17756722a630aff10f1e511a68402d",
+      "length": 1202,
+      "option": "3",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    }
+  },
+  {
+    "case": "generated-27",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "4a7ca163110cc2380e0aaba672395fb9c05b4d6ee53ae6052b3f8f9e22e5f6f7",
+      "length": 1202,
+      "option": "4",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "e7cedac5cdb1ad9c688643f3cfe651679536df08ed571491a0ddae1d123c0ad8",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "e7cedac5cdb1ad9c688643f3cfe651679536df08ed571491a0ddae1d123c0ad8",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "generated-28",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "3a233e154de1aaf8577db7b6cb42d0659dbbcf815adb8609b77a8ac887ac0777",
+      "length": 32500,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "3f593282548a2c3ef882f2ea07a105ff1d20a9d7cb7831bce455478cc83b4975"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "7d68c2fa0fc3329c29b6659803d97ce6da56e5aa064dbfc698616c658b74842a",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "3f593282548a2c3ef882f2ea07a105ff1d20a9d7cb7831bce455478cc83b4975"
+    }
+  },
+  {
+    "case": "generated-29",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "bc423ff5a8f6001c4bf3b3b7545436c180cd6a6900c64c89e95065c57479804d",
+      "length": 32500,
+      "option": "2",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "4143c20f1ee1e510d1c6a1df7ac6906fcf07a16b5dc00073d6f2357a1ba81ed6",
+      "menuSha256": "e190c005bf2fec6ec5132277e08e41eabdbc31b7ea3dddea49cc5a0aca8bd1a4",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "42493a30f36591e133ab0cf4e8800a776f9e671099091160f8a59eaa0d48f157"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "4143c20f1ee1e510d1c6a1df7ac6906fcf07a16b5dc00073d6f2357a1ba81ed6",
+      "menuSha256": "e190c005bf2fec6ec5132277e08e41eabdbc31b7ea3dddea49cc5a0aca8bd1a4",
+      "messages": [
+        "New Commercial Policy Inserted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "42493a30f36591e133ab0cf4e8800a776f9e671099091160f8a59eaa0d48f157"
+    }
+  },
+  {
+    "case": "generated-30",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "08d85a762ccd6faec992d5424dc427637ddaeadd1c979aeacaa7591fc04773c5",
+      "length": 32500,
+      "option": "3",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "7251081338aec1f75cf9f0bd94924436ff630ba9852eb65b6de696f66344fbdf",
+      "messages": [
+        "Commercial Policy Deleted"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a71947b3b91b31525ad643e4105a30095523e7498086792113491a30e928bb92"
+    }
+  },
+  {
+    "case": "generated-31",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "74514d958d16b4ef7c8d960752089291aaa6bb9f03eae29344b6cb860cd46660",
+      "length": 32500,
+      "option": "4",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "691522faa359f6b68b1e6a0193efdb1c694413dd9ab8d408b6a69b097261693b",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "691522faa359f6b68b1e6a0193efdb1c694413dd9ab8d408b6a69b097261693b",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "option-empty",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "baf0dda43895814de5f52169d3d8474e84b96fd381c693672677b3f5aa9d4e04",
+      "length": 32500,
+      "option": "",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "ff06adfc5c0ee41324315b7eb0a89b87999760ebb1d9e33e000f40b86b7c3d20",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "ff06adfc5c0ee41324315b7eb0a89b87999760ebb1d9e33e000f40b86b7c3d20",
+      "messages": [
+        "Please enter a valid option"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "both-keys-miss",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "d75f869ce5106c760813486e463b543ce6c2bbd96888e11fd00009149320eb22",
+      "length": 32500,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "61c2c567e2c3e65d192f31933b7ed7e837cb220214d95c048c779d104dd6f7be",
+      "messages": [
+        "No data was returned."
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "61c2c567e2c3e65d192f31933b7ed7e837cb220214d95c048c779d104dd6f7be",
+      "messages": [
+        "No data was returned."
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "no-criteria",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "3b3bace45b645c14978d0324b06cfb29cfba815c7ed971e6733f58ea33e3b8e9",
+      "length": 32500,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "c9c91314ce61e4fdc34485d859773c63fc70e9280b8eb9ab476fd23fafaee76a",
+      "messages": [
+        "No data was returned."
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "368e89a4a46fd86b202142331b729ab2a9b81a02faffab29aa722d1e3caa78b9",
+      "menuSha256": "c9c91314ce61e4fdc34485d859773c63fc70e9280b8eb9ab476fd23fafaee76a",
+      "messages": [
+        "No data was returned."
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "customer-scan-empty",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "6236c9242d7c558cf10cd14c2b7dceb434691023bf096633d8e1b3c34b92ac3e",
+      "length": 32500,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "f623a0f4746600957ce4dc16c39aa4fa38637963fbb8f0962f091c32101b47f0",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a5bdad283d521c56f4b00fcf535f9d29cfa9a0838c9df277c7931d24aebab969"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "f623a0f4746600957ce4dc16c39aa4fa38637963fbb8f0962f091c32101b47f0",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a5bdad283d521c56f4b00fcf535f9d29cfa9a0838c9df277c7931d24aebab969"
+    }
+  },
+  {
+    "case": "customer-scan-25-rows",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "624d5a3ed06daf6d3304bfeabec34ed2386a01a5300701de9f54cc13b1d6a7a5",
+      "length": 32500,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "90bbd1e04f31a10da98e9940b8b24a2cfd03e043cc7f092ab37e7968143adbed",
+      "menuSha256": "87d0dbdca646981199b59c02cd6cacf34211d4d4b0a9d107c6347fbb1a31ae9f",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 25,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 25
+      },
+      "sha256": "bf32c0c06cf608be09332a4f63d6d49af09701e8bdef5998244819e0db58f368"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "90bbd1e04f31a10da98e9940b8b24a2cfd03e043cc7f092ab37e7968143adbed",
+      "menuSha256": "87d0dbdca646981199b59c02cd6cacf34211d4d4b0a9d107c6347fbb1a31ae9f",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 25,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 25
+      },
+      "sha256": "bf32c0c06cf608be09332a4f63d6d49af09701e8bdef5998244819e0db58f368"
+    }
+  },
+  {
+    "case": "postcode-scan-empty",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "c200a3abe8470fc27810dc3b6aa0ac52ec9c54491d26f65516ea98c58975b9c0",
+      "length": 32500,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "8cab5b5b48a63b17d3c5a3895af56a363a1c412e5cff5acf75382c1bdfe029d1",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "0ac85e16ec4418f59defab1e3317d25eb8d1630b5e0b289654e57bf5150ddc78"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "8cab5b5b48a63b17d3c5a3895af56a363a1c412e5cff5acf75382c1bdfe029d1",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "0ac85e16ec4418f59defab1e3317d25eb8d1630b5e0b289654e57bf5150ddc78"
+    }
+  },
+  {
+    "case": "postcode-scan-25-rows",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "565b663f28c1fe1af351f9b05c0840ea04bf88287824f74031acdacd5a363171",
+      "length": 32500,
+      "option": "1",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "90bbd1e04f31a10da98e9940b8b24a2cfd03e043cc7f092ab37e7968143adbed",
+      "menuSha256": "994287f01616a75f423c03195f55391e13af534fffcd24583d73f8f50cc2eda1",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 25,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 25
+      },
+      "sha256": "7e4ab882520418aa2a90bf8c879e00d9efd6a5b5a383e0f3c2fb99c0343a235d"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "90bbd1e04f31a10da98e9940b8b24a2cfd03e043cc7f092ab37e7968143adbed",
+      "menuSha256": "994287f01616a75f423c03195f55391e13af534fffcd24583d73f8f50cc2eda1",
+      "messages": [
+        ""
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 25,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 1,
+        "MOTOR": 0,
+        "POLICY": 25
+      },
+      "sha256": "7e4ab882520418aa2a90bf8c879e00d9efd6a5b5a383e0f3c2fb99c0343a235d"
+    }
+  },
+  {
+    "case": "add-missing-customer",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "ab1d56df79582c81634acea8abc622aa7af549fe5bf6a49fabd6513b97c8fa98",
+      "length": 32500,
+      "option": "2",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "71c0bddd1a4267245ddd919c955efeda6e8e09426e75195cd47994769cb326bc",
+      "menuSha256": "fef4f9f3bb75f89b0a67c1670af612745f0806198e5557cd39bf6f455e68b6a3",
+      "messages": [
+        "Customer does not exist"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "71c0bddd1a4267245ddd919c955efeda6e8e09426e75195cd47994769cb326bc",
+      "menuSha256": "fef4f9f3bb75f89b0a67c1670af612745f0806198e5557cd39bf6f455e68b6a3",
+      "messages": [
+        "Customer does not exist"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "add-invalid-date",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "6814471e39ab97cf76727676dfc77f01bdf0ed8f2820efd55ae862abcf908d5d",
+      "length": 32500,
+      "option": "2",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "63d7f646b66b2dba43f21e21e82b9216fe9054e4a54f43198595ad6ef89ec6bd",
+      "messages": [
+        "Error Adding Commercial Policy"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c5b5a6c55b0bf84b09262e484119d206b7ab9807cbe3f04c67fdb231fb74ba20",
+      "menuSha256": "63d7f646b66b2dba43f21e21e82b9216fe9054e4a54f43198595ad6ef89ec6bd",
+      "messages": [
+        "Error Adding Commercial Policy"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 0,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  },
+  {
+    "case": "delete-missing-vsam-backout",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 1,
+      "inputSha256": "7c4fc5f68d12d077422701234a1d02d5cb5654d787b2df6c5fb28d0c491d6192",
+      "length": 32500,
+      "option": "3",
+      "program": "LGTESTP4",
+      "responseCount": 1
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "728788d627ae67b86ce6a84045a0553d6d05c4a74cc81b676aef85629f698074",
+      "menuSha256": "df0faa11e06d4b19611b7cf5fd8209a61100cfe1594c5650436c770dd3ef995d",
+      "messages": [
+        "Error Deleting Commercial Policy"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "728788d627ae67b86ce6a84045a0553d6d05c4a74cc81b676aef85629f698074",
+      "menuSha256": "df0faa11e06d4b19611b7cf5fd8209a61100cfe1594c5650436c770dd3ef995d",
+      "messages": [
+        "Error Deleting Commercial Policy"
+      ],
+      "returnCode": "00",
+      "rowCounts": {
+        "COMMERCIAL": 1,
+        "CUSTOMER": 1,
+        "CUSTOMER_SECURE": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 1
+      },
+      "sha256": "7b52b6782bfdc375aa4820c1c712fdf7621c2f1b9476ee4c708c55de164e4cb7"
+    }
+  }
+]

@@ -23,6 +23,7 @@ const int PolicyHeaderLength = 28;
 const int MotorLength = 165;
 const int EndowmentLength = 152;
 const int HouseLength = 158;
+const int CommercialLength = 1202;
 
 atomic calculate initializeEntry(EntryFacts, EntryDecision) {
     EntryDecision.decision = Decision.Continue;
