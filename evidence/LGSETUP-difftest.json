@@ -1,0 +1,1666 @@
+[
+  {
+    "case": "generated-00",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "97c25b0503945f12f016b897b0b6700f8b02e0f1a0f4b0e748b4028a743979cd",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "511baa26f37446a24134bee83617cd7f9d4b59a36eff56c2d0ad96b0294e6b8a",
+      "lookup": "HIGH CUSTOMER=0098059910",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "97c25b0503945f12f016b897b0b6700f8b02e0f1a0f4b0e748b4028a743979cd"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "511baa26f37446a24134bee83617cd7f9d4b59a36eff56c2d0ad96b0294e6b8a",
+      "lookup": "HIGH CUSTOMER=0098059910",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "97c25b0503945f12f016b897b0b6700f8b02e0f1a0f4b0e748b4028a743979cd"
+    }
+  },
+  {
+    "case": "generated-01",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "4a237ba061253f1e99393781207cdf4988796ece845bb4835fabff789df0981d",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "ce77329b224c9777ff495fbf9647277c4089635bff5f8d6e9f81268b76203cd7",
+      "lookup": "HIGH CUSTOMER=0042666906",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "4a237ba061253f1e99393781207cdf4988796ece845bb4835fabff789df0981d"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "ce77329b224c9777ff495fbf9647277c4089635bff5f8d6e9f81268b76203cd7",
+      "lookup": "HIGH CUSTOMER=0042666906",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "4a237ba061253f1e99393781207cdf4988796ece845bb4835fabff789df0981d"
+    }
+  },
+  {
+    "case": "generated-02",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "aea6d2d44635675e027274d7f60de716ff8e459ffd4f244d0be4d48b38a2053a",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "5d51eee360e44b128468ab527fa09bc0d5b0e2676027bd4fd84cc24186447a91",
+      "lookup": "HIGH CUSTOMER=0082842054",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "aea6d2d44635675e027274d7f60de716ff8e459ffd4f244d0be4d48b38a2053a"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "5d51eee360e44b128468ab527fa09bc0d5b0e2676027bd4fd84cc24186447a91",
+      "lookup": "HIGH CUSTOMER=0082842054",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "aea6d2d44635675e027274d7f60de716ff8e459ffd4f244d0be4d48b38a2053a"
+    }
+  },
+  {
+    "case": "generated-03",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "bee7d37aa61339cc307223f4044fc85254e8192da75e706cbc29342aaaa01f30",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "3446407e1b14c4a8fbfcb77e9b91f35de9d51a103f0e2d0a4ebcbea6bb2f9ecf",
+      "lookup": "HIGH CUSTOMER=0046371516",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "bee7d37aa61339cc307223f4044fc85254e8192da75e706cbc29342aaaa01f30"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "3446407e1b14c4a8fbfcb77e9b91f35de9d51a103f0e2d0a4ebcbea6bb2f9ecf",
+      "lookup": "HIGH CUSTOMER=0046371516",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "bee7d37aa61339cc307223f4044fc85254e8192da75e706cbc29342aaaa01f30"
+    }
+  },
+  {
+    "case": "generated-04",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "57b68dd7a129a72565ac36d7d8c3085ed14602e611ed90a0ffccad907e434d1d",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "e3dc0cea39ca752e5eedb9b2ef7ae93ed8ccfb283f583d21802af7375de20623",
+      "lookup": "HIGH CUSTOMER=0033021212",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "57b68dd7a129a72565ac36d7d8c3085ed14602e611ed90a0ffccad907e434d1d"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "e3dc0cea39ca752e5eedb9b2ef7ae93ed8ccfb283f583d21802af7375de20623",
+      "lookup": "HIGH CUSTOMER=0033021212",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "57b68dd7a129a72565ac36d7d8c3085ed14602e611ed90a0ffccad907e434d1d"
+    }
+  },
+  {
+    "case": "generated-05",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "ce7ad80e4048bcdac8366151d98b42dc5b8a811ef1274be9f8bb30bcb28d6f74",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "a521e1a6c02a2fd6d7e911a8a0479643dc7acf972aede05c85d67e15d21d8a88",
+      "lookup": "HIGH CUSTOMER=0055465461",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "ce7ad80e4048bcdac8366151d98b42dc5b8a811ef1274be9f8bb30bcb28d6f74"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "a521e1a6c02a2fd6d7e911a8a0479643dc7acf972aede05c85d67e15d21d8a88",
+      "lookup": "HIGH CUSTOMER=0055465461",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "ce7ad80e4048bcdac8366151d98b42dc5b8a811ef1274be9f8bb30bcb28d6f74"
+    }
+  },
+  {
+    "case": "generated-06",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "bf5ff71421aeb9a82e26de28d548c94e9cf4d7e77026d3305e35533668fe7c8e",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "b33b163f4687375b73b37bd166ea56eedef709c75c931f0d17de16198d3b95d6",
+      "lookup": "HIGH CUSTOMER=0085862894",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "bf5ff71421aeb9a82e26de28d548c94e9cf4d7e77026d3305e35533668fe7c8e"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "b33b163f4687375b73b37bd166ea56eedef709c75c931f0d17de16198d3b95d6",
+      "lookup": "HIGH CUSTOMER=0085862894",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "bf5ff71421aeb9a82e26de28d548c94e9cf4d7e77026d3305e35533668fe7c8e"
+    }
+  },
+  {
+    "case": "generated-07",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "192690aada3ffc02fa88325f83b80eff31925d571bdd0302f0f7700aba24f850",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "2ce82a0a6b45b6766dd1ef3f6c71f4b2a6d68c8d5e413aefa538d3cbcf8338e7",
+      "lookup": "HIGH CUSTOMER=0008076889",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "192690aada3ffc02fa88325f83b80eff31925d571bdd0302f0f7700aba24f850"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "2ce82a0a6b45b6766dd1ef3f6c71f4b2a6d68c8d5e413aefa538d3cbcf8338e7",
+      "lookup": "HIGH CUSTOMER=0008076889",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "192690aada3ffc02fa88325f83b80eff31925d571bdd0302f0f7700aba24f850"
+    }
+  },
+  {
+    "case": "generated-08",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "7534a0a72c5909e699c66b23468d8337e99dab97eb4de5612d68cc368255984a",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "aa47c6623954b4daee37182c75cb467195b9092e8e93deaf2091913ef9067d32",
+      "lookup": "HIGH CUSTOMER=0020708581",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "7534a0a72c5909e699c66b23468d8337e99dab97eb4de5612d68cc368255984a"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "aa47c6623954b4daee37182c75cb467195b9092e8e93deaf2091913ef9067d32",
+      "lookup": "HIGH CUSTOMER=0020708581",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "7534a0a72c5909e699c66b23468d8337e99dab97eb4de5612d68cc368255984a"
+    }
+  },
+  {
+    "case": "generated-09",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "e71f4d4750b95e1db1f37670742fc945e1998bc90d1014128e73e8634a013d5d",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "d23641b1f9e4c5aa084e6b908cc532ee954d9a7b8a92e26f5fa77d864be40153",
+      "lookup": "HIGH CUSTOMER=0059278309",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "e71f4d4750b95e1db1f37670742fc945e1998bc90d1014128e73e8634a013d5d"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "d23641b1f9e4c5aa084e6b908cc532ee954d9a7b8a92e26f5fa77d864be40153",
+      "lookup": "HIGH CUSTOMER=0059278309",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "e71f4d4750b95e1db1f37670742fc945e1998bc90d1014128e73e8634a013d5d"
+    }
+  },
+  {
+    "case": "generated-10",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "91d0d99c6e1e44d82769e2754e83af7cef1a4290c2c11b3a6a3ba6039f4c086e",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "a7f4c32736e52f1d0d00485eb83bc9f418f8c9d993f2feef05678ebd5711b9ed",
+      "lookup": "HIGH CUSTOMER=0039899619",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "91d0d99c6e1e44d82769e2754e83af7cef1a4290c2c11b3a6a3ba6039f4c086e"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "a7f4c32736e52f1d0d00485eb83bc9f418f8c9d993f2feef05678ebd5711b9ed",
+      "lookup": "HIGH CUSTOMER=0039899619",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "91d0d99c6e1e44d82769e2754e83af7cef1a4290c2c11b3a6a3ba6039f4c086e"
+    }
+  },
+  {
+    "case": "generated-11",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "a5cc56be67e3dc689ed54b2dbd5d22147182a1b99e9a0e53101c5e9b18dd1943",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "17934096a1ab9578a35fb87ffb6d99e184af4d9fb435bd12bc141c519ab1adcf",
+      "lookup": "HIGH CUSTOMER=0092962863",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a5cc56be67e3dc689ed54b2dbd5d22147182a1b99e9a0e53101c5e9b18dd1943"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "17934096a1ab9578a35fb87ffb6d99e184af4d9fb435bd12bc141c519ab1adcf",
+      "lookup": "HIGH CUSTOMER=0092962863",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a5cc56be67e3dc689ed54b2dbd5d22147182a1b99e9a0e53101c5e9b18dd1943"
+    }
+  },
+  {
+    "case": "generated-12",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "e6fa2a3d801a311cc04cbc4951ccb84345dd672c3a284505558186f279439cec",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "2bdf9376d1e97eb1894d2e5d76f25af2ecd2868d0045e5f082d82ef3a513274e",
+      "lookup": "HIGH CUSTOMER=0087084592",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "e6fa2a3d801a311cc04cbc4951ccb84345dd672c3a284505558186f279439cec"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "2bdf9376d1e97eb1894d2e5d76f25af2ecd2868d0045e5f082d82ef3a513274e",
+      "lookup": "HIGH CUSTOMER=0087084592",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "e6fa2a3d801a311cc04cbc4951ccb84345dd672c3a284505558186f279439cec"
+    }
+  },
+  {
+    "case": "generated-13",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "9c536fe62b027bb4346967c3d2b2420a2498ccaa01f10c55179c8314e61f4c8f",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "13507d40a51a59fd26be7cf0a32d962d59d3df7a3fc331037b7c35d9bd932315",
+      "lookup": "HIGH CUSTOMER=0089018133",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "9c536fe62b027bb4346967c3d2b2420a2498ccaa01f10c55179c8314e61f4c8f"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "13507d40a51a59fd26be7cf0a32d962d59d3df7a3fc331037b7c35d9bd932315",
+      "lookup": "HIGH CUSTOMER=0089018133",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "9c536fe62b027bb4346967c3d2b2420a2498ccaa01f10c55179c8314e61f4c8f"
+    }
+  },
+  {
+    "case": "generated-14",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "b1e6205ea56e93f8fb7fd81732e18a1477f4f4eebd5ab7a2435048098af9f8cd",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "4ae80a772958a67073529d591335b6d89ce10b7a2edc71ad32d18b85b1a78ef3",
+      "lookup": "HIGH CUSTOMER=0043646010",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "b1e6205ea56e93f8fb7fd81732e18a1477f4f4eebd5ab7a2435048098af9f8cd"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "4ae80a772958a67073529d591335b6d89ce10b7a2edc71ad32d18b85b1a78ef3",
+      "lookup": "HIGH CUSTOMER=0043646010",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "b1e6205ea56e93f8fb7fd81732e18a1477f4f4eebd5ab7a2435048098af9f8cd"
+    }
+  },
+  {
+    "case": "generated-15",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "142039a3c554fb359ba67ac0c05abe8837abe0389597d76a5d78569114d4479f",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "99e87f936a7ae662405ec103c3418cfdc351367a17e804282b128b608528eaab",
+      "lookup": "HIGH CUSTOMER=0044845663",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "142039a3c554fb359ba67ac0c05abe8837abe0389597d76a5d78569114d4479f"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "99e87f936a7ae662405ec103c3418cfdc351367a17e804282b128b608528eaab",
+      "lookup": "HIGH CUSTOMER=0044845663",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "142039a3c554fb359ba67ac0c05abe8837abe0389597d76a5d78569114d4479f"
+    }
+  },
+  {
+    "case": "generated-16",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "3b68b695392f26fb3592db2407b7d74dec87ac5fc7960f5f2bbc59c9d640be43",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "153c999f89d111cb3e314b6f104698ff89596b27e751e68142ca74d71587f89a",
+      "lookup": "HIGH CUSTOMER=0057417948",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "3b68b695392f26fb3592db2407b7d74dec87ac5fc7960f5f2bbc59c9d640be43"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "153c999f89d111cb3e314b6f104698ff89596b27e751e68142ca74d71587f89a",
+      "lookup": "HIGH CUSTOMER=0057417948",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "3b68b695392f26fb3592db2407b7d74dec87ac5fc7960f5f2bbc59c9d640be43"
+    }
+  },
+  {
+    "case": "generated-17",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "3c76790802cc359d36fc6ee4c1b5df0e63cad0b59cf38a1cdc2c6cb52bf7997d",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "424889229fbbfd7ec606e579867f99199d48e09b875bed6eeea510e4729d57e7",
+      "lookup": "HIGH CUSTOMER=0043330990",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "3c76790802cc359d36fc6ee4c1b5df0e63cad0b59cf38a1cdc2c6cb52bf7997d"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "424889229fbbfd7ec606e579867f99199d48e09b875bed6eeea510e4729d57e7",
+      "lookup": "HIGH CUSTOMER=0043330990",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "3c76790802cc359d36fc6ee4c1b5df0e63cad0b59cf38a1cdc2c6cb52bf7997d"
+    }
+  },
+  {
+    "case": "generated-18",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "9c4e38741289c306d0b3a1dd6b03e837c2deb0147869d4880eaf537ecafde7db",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "350dbe4e9b8d72ee430147b9c897b5f2952900aebd1820348a4850c6fc33fcb1",
+      "lookup": "HIGH CUSTOMER=0012312767",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "9c4e38741289c306d0b3a1dd6b03e837c2deb0147869d4880eaf537ecafde7db"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "350dbe4e9b8d72ee430147b9c897b5f2952900aebd1820348a4850c6fc33fcb1",
+      "lookup": "HIGH CUSTOMER=0012312767",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "9c4e38741289c306d0b3a1dd6b03e837c2deb0147869d4880eaf537ecafde7db"
+    }
+  },
+  {
+    "case": "generated-19",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "9a4defe6a0adb5b4bf9888b85710471bd91a0ddd10918669c6f6f0b0eddbe204",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "dab748b5704fa6f8326a520b36664777ac9d25998deedd54888c6af183b00e11",
+      "lookup": "HIGH CUSTOMER=0067300891",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "9a4defe6a0adb5b4bf9888b85710471bd91a0ddd10918669c6f6f0b0eddbe204"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "dab748b5704fa6f8326a520b36664777ac9d25998deedd54888c6af183b00e11",
+      "lookup": "HIGH CUSTOMER=0067300891",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "9a4defe6a0adb5b4bf9888b85710471bd91a0ddd10918669c6f6f0b0eddbe204"
+    }
+  },
+  {
+    "case": "generated-20",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "370dcf5479d9e45a5182933862fb7b43641fb2c34ae5026f30f60dbfa6327d46",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c0c05dbd3c6cd0b79b6aaf34be38ee172285654d96362faa2fc826266a25d325",
+      "lookup": "HIGH CUSTOMER=0047909111",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "370dcf5479d9e45a5182933862fb7b43641fb2c34ae5026f30f60dbfa6327d46"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c0c05dbd3c6cd0b79b6aaf34be38ee172285654d96362faa2fc826266a25d325",
+      "lookup": "HIGH CUSTOMER=0047909111",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "370dcf5479d9e45a5182933862fb7b43641fb2c34ae5026f30f60dbfa6327d46"
+    }
+  },
+  {
+    "case": "generated-21",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "a585538ef62fc1f68d45792a80522cb7f90d0ca2057f89a9cbc6671659ab8cdd",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "20140b5ea971550dbb2d842c1745e7b47e936cc9c21184238f391d309cbe6149",
+      "lookup": "HIGH CUSTOMER=0005130849",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a585538ef62fc1f68d45792a80522cb7f90d0ca2057f89a9cbc6671659ab8cdd"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "20140b5ea971550dbb2d842c1745e7b47e936cc9c21184238f391d309cbe6149",
+      "lookup": "HIGH CUSTOMER=0005130849",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "a585538ef62fc1f68d45792a80522cb7f90d0ca2057f89a9cbc6671659ab8cdd"
+    }
+  },
+  {
+    "case": "generated-22",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "27c93840358366b79b64a5c3f34d341dfc270ad5ec3d0096af717ba2dbbdedc0",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "6500d16b58a5175bd7f13e05fd192e5ab0cefd7a44d7d63a345d4234b95b36b4",
+      "lookup": "HIGH CUSTOMER=0007846401",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "27c93840358366b79b64a5c3f34d341dfc270ad5ec3d0096af717ba2dbbdedc0"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "6500d16b58a5175bd7f13e05fd192e5ab0cefd7a44d7d63a345d4234b95b36b4",
+      "lookup": "HIGH CUSTOMER=0007846401",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "27c93840358366b79b64a5c3f34d341dfc270ad5ec3d0096af717ba2dbbdedc0"
+    }
+  },
+  {
+    "case": "generated-23",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "895cbc5a2b8a51ffb65bf5c9bee2c5133b179af8a7e9ead8750617a41f8aaa7f",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "7a29a27d9085980e3fe32a9101bc2042867ec4cae155a4e57db506563653c5da",
+      "lookup": "HIGH CUSTOMER=0024752964",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "895cbc5a2b8a51ffb65bf5c9bee2c5133b179af8a7e9ead8750617a41f8aaa7f"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "7a29a27d9085980e3fe32a9101bc2042867ec4cae155a4e57db506563653c5da",
+      "lookup": "HIGH CUSTOMER=0024752964",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "895cbc5a2b8a51ffb65bf5c9bee2c5133b179af8a7e9ead8750617a41f8aaa7f"
+    }
+  },
+  {
+    "case": "no-argument-empty-state",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "ab3e52e0e5a0bc77ae6adb3a2a3cc0520453b29f73eea0215f65f989d9d296c1",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "8316a72062cefb9cd61e026a405b25a6017f16c9dc8626c8ed8a333b122b1b19",
+      "lookup": "HIGH CUSTOMER=0000000011",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "ab3e52e0e5a0bc77ae6adb3a2a3cc0520453b29f73eea0215f65f989d9d296c1"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "8316a72062cefb9cd61e026a405b25a6017f16c9dc8626c8ed8a333b122b1b19",
+      "lookup": "HIGH CUSTOMER=0000000011",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 37,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "ab3e52e0e5a0bc77ae6adb3a2a3cc0520453b29f73eea0215f65f989d9d296c1"
+    }
+  },
+  {
+    "case": "no-argument-existing-state",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "0f975e6a521478bd43cf30c7826896ad2a2271a7e15b8c65eeb4c54b48c9ccc7",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "cd344eaa3e5eeba1c2de5df74ba3eed1e0c33d043cf3863b7bc4902d13a21e8d",
+      "lookup": "HIGH CUSTOMER=0000000011",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "0f975e6a521478bd43cf30c7826896ad2a2271a7e15b8c65eeb4c54b48c9ccc7"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "cd344eaa3e5eeba1c2de5df74ba3eed1e0c33d043cf3863b7bc4902d13a21e8d",
+      "lookup": "HIGH CUSTOMER=0000000011",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "0f975e6a521478bd43cf30c7826896ad2a2271a7e15b8c65eeb4c54b48c9ccc7"
+    }
+  },
+  {
+    "case": "counter-pool-unavailable",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "d0e352c25b29b225c675ba05f04cc4c66ba8320c36188f9c3f0407c489fe1d62",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c2063ca9f36be920a9d3d5129e59d9efa4ea8fae0a8980a524c51312644b35d9",
+      "lookup": "HIGH CUSTOMER=0000000042",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 3,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "d0e352c25b29b225c675ba05f04cc4c66ba8320c36188f9c3f0407c489fe1d62"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "c2063ca9f36be920a9d3d5129e59d9efa4ea8fae0a8980a524c51312644b35d9",
+      "lookup": "HIGH CUSTOMER=0000000042",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 3,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "d0e352c25b29b225c675ba05f04cc4c66ba8320c36188f9c3f0407c489fe1d62"
+    }
+  },
+  {
+    "case": "counter-pool-unavailable-empty-state",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "3564ae1f6da56fee319bb320cae8e66309a1e03ba3244f1a2325c0d790cc8541",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "72ea90abd4f44cc9267d6c681bcf0ba52fe081477289ddf0522178d380c60495",
+      "lookup": "HIGH CUSTOMER=0000000011",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 0,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "3564ae1f6da56fee319bb320cae8e66309a1e03ba3244f1a2325c0d790cc8541"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "72ea90abd4f44cc9267d6c681bcf0ba52fe081477289ddf0522178d380c60495",
+      "lookup": "HIGH CUSTOMER=0000000011",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 0,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "3564ae1f6da56fee319bb320cae8e66309a1e03ba3244f1a2325c0d790cc8541"
+    }
+  },
+  {
+    "case": "zero-input",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "dc4b8ae399b156c6ef4f2dda6eecb8e26c0917a803f4314367122f51cb958705",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "27a3a30cb2a97aa0df6037806673eb06877aebd43f984bca6213fac468c9df24",
+      "lookup": "HIGH CUSTOMER=0000000000",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "dc4b8ae399b156c6ef4f2dda6eecb8e26c0917a803f4314367122f51cb958705"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "27a3a30cb2a97aa0df6037806673eb06877aebd43f984bca6213fac468c9df24",
+      "lookup": "HIGH CUSTOMER=0000000000",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "dc4b8ae399b156c6ef4f2dda6eecb8e26c0917a803f4314367122f51cb958705"
+    }
+  },
+  {
+    "case": "leading-zero-input",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "6797a236aa7abbe664e42882ab75f361e1657980d14e411b97e669b6542a4316",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "6b490e2f808dd310d711c5ebadfc563c9e3da70b62f7e4f1b5160a07885f2775",
+      "lookup": "HIGH CUSTOMER=0000000042",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "6797a236aa7abbe664e42882ab75f361e1657980d14e411b97e669b6542a4316"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "6b490e2f808dd310d711c5ebadfc563c9e3da70b62f7e4f1b5160a07885f2775",
+      "lookup": "HIGH CUSTOMER=0000000042",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "6797a236aa7abbe664e42882ab75f361e1657980d14e411b97e669b6542a4316"
+    }
+  },
+  {
+    "case": "eight-digit-receiver",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "acfd06f1d006ead3d8a0d72062dbb598f2c1ebc5b851c74695fa1092eb7ec905",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "f9053323725873606aafae31b31e2322b563b6ac69cf4e8e8838b037a88e2879",
+      "lookup": "HIGH CUSTOMER=0076543210",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "acfd06f1d006ead3d8a0d72062dbb598f2c1ebc5b851c74695fa1092eb7ec905"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "f9053323725873606aafae31b31e2322b563b6ac69cf4e8e8838b037a88e2879",
+      "lookup": "HIGH CUSTOMER=0076543210",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "acfd06f1d006ead3d8a0d72062dbb598f2c1ebc5b851c74695fa1092eb7ec905"
+    }
+  },
+  {
+    "case": "upper-eight-digit-input",
+    "differences": {},
+    "facts": {
+      "customerSeedCount": 0,
+      "inputSha256": "d2f75cdd7568848ea2bb0796889e1f612fe3482d5b2ffd2cab700f3dc8f9666d",
+      "length": 0,
+      "program": "LGSETUP"
+    },
+    "legacy": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "dac3a59a2e1a090101a93bc34fd4992dbe21f55a2753caf0dbb065662faef659",
+      "lookup": "HIGH CUSTOMER=0099999999",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "d2f75cdd7568848ea2bb0796889e1f612fe3482d5b2ffd2cab700f3dc8f9666d"
+    },
+    "spp": {
+      "abend": "",
+      "bytes": 32500,
+      "dbSha256": "dac3a59a2e1a090101a93bc34fd4992dbe21f55a2753caf0dbb065662faef659",
+      "lookup": "HIGH CUSTOMER=0099999999",
+      "returnCode": "77",
+      "rowCounts": {
+        "CUSTOMER": 0,
+        "CUSTOMER_SECURE": 0,
+        "GENACNTL": 3,
+        "GENACOUNT": 38,
+        "GENAERRS": 0,
+        "GENASTAT": 0,
+        "GENASTRT": 0,
+        "KSDSCUST": 0,
+        "KSDSPOLY": 0,
+        "MOTOR": 0,
+        "POLICY": 0
+      },
+      "sha256": "d2f75cdd7568848ea2bb0796889e1f612fe3482d5b2ffd2cab700f3dc8f9666d"
+    }
+  }
+]

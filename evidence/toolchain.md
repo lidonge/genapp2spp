@@ -40,3 +40,5 @@ Commercial oracle 使用生成的单行查询、OPEN、FETCH 和 CLOSE。隔离�
 `LGICVS01` 保留生成程序的队列扫描、分流和 VSAM 路径。Oracle 绑定 INVOKINGPROG、STARTCODE、GENACNTL NEXT、GTEQ 及固定宽度字段，修补生成 Java 中丢失的 FUNCTION INTEGER 算式、引用字段和关联记录初始化。候选以 S++ 定点运算实现相同的 floor 与八位接收逻辑。两侧注入相同的四位小数抽样值，验证选择规则，不覆盖 z/OS RANDOM 的伪随机数流。APP review 的 0 holes 已通过 Basic CLI，Leadkit tests 缺少 descriptor。 [差分](LGICVS01-difftest.json)
 
 `LGIPVS01` 在生成 COBOL 逻辑中保留键类型校验和成功／失败分流。Oracle 通过 H2 模拟 generic GTEQ 的首个大于等于记录，绑定 partial key 和定长记录。APP 将终端输入替换为普通 partial-policy-key 字段。比较 90-byte 链接回复、80-byte 平面回复及 H2 状态。APP review 的 0 holes 通过 Basic CLI，Leadkit tests 缺少 descriptor。 [差分](LGIPVS01-difftest.json)
+
+`LGSETUP` 原始 converter probe 拒绝 WRITEQ NOSUSPEND。隔离副本去掉无竞争 fixture 中的 NOSUSPEND，绑定原有 37 对 EXEC DELETE/DEFINE COUNTER 到本地 H2。保留原 COBOL 调用顺序、名称、接收长度和默认值。比较 GENACNTL、GENASTRT、GENAERRS、GENASTAT、GENACOUNT 和业务原始 COMMAREA。APP review 为 0 accepted / 0 rejected holes，Leadkit tests 缺少 LGSETUP descriptor。 [证据](LGSETUP-difftest.json)

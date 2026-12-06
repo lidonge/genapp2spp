@@ -172,6 +172,23 @@ def patch(path):
         source = source.replace("Util.writeBackReference(cicsVsamRecord, caArea);",
                                 "String data = (String) cicsVsamRecord; caArea.caPolicyType = data.substring(0, 1); "
                                 "caArea.caCustomerNum = data.substring(1, 11); caArea.caPolicyNum = data.substring(11, 21);")
+    if path.name == "Lgsetup.java":
+        source = source.replace("    class LgsetupHandler{",
+                                "    OracleSetup setup;\n    String response() { return cicsReturnMsg; }\n    class LgsetupHandler{")
+        source = source.replace("// RECEIVE MAP uses the procedure input payload directly.",
+                                "wsRecv.wsRecvData = setup.lastCustomer(); wsRecvLen = 5 + wsRecv.wsRecvData.length();")
+        source = source.replace("lastCustNum=CobolNumeric.toInteger(getWsRecvDataSlice(1,wsRecvLen));",
+                                "lastCustNum=(int) (Long.parseLong(getWsRecvDataSlice(1,wsRecvLen)) % 100000000L);")
+        source = source.replace("wsResp=91;", "wsResp = setup.deleteCounter(pilotCounter);")
+        source = source.replace("wsResp=92;", "wsResp = setup.defineCounter(pilotCounter, pilotValue);")
+        for suffix, value in (("L", "frstCustNum"), ("H", "writeMsg.writeMsgHigh")):
+            source = source.replace(f"writeTs( stsq.stsqName, writeMsg.writeMsg{suffix},",
+                                    f"writeTs( stsq.stsqName, writeMsg.writeMsg{suffix} + pilot.PilotFixture.digits({value}, 10),")
+        source = source.replace("stsq.stsqName", "stsq.state(0, 8)")
+        source = source.replace("var cicsFromValue = writeMsg.getWriteMsgH();",
+                                "var cicsFromValue = writeMsg.getWriteMsgH() + pilot.PilotFixture.digits(writeMsg.writeMsgHigh, 10);")
+        source = source.replace('CobolUtf8Codec.write(" ".repeat(14), cicsFromValue, 0, 14)',
+                                'CobolUtf8Codec.write(" ".repeat(24), cicsFromValue, 0, 24)')
     if path.name == "Lgacvs01.java":
         source = source.replace("write(dfhcommarea.caCustomerNum, dfhcommarea.caCustomerNum)",
                                 "write(dfhcommarea.caCustomerNum, dfhcommarea)")

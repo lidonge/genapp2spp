@@ -1,0 +1,22 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+const long SetupFirstCustomer = 1;
+const long SetupDefaultLastCustomer = 11;
+const long SetupCustomerNumberModulo = 100000000;
+
+Role SetupRequest { boolean hasLastCustomer; long requestedLastCustomer; }
+Role SetupDecision { long firstCustomer; long lastCustomer; }
+
+readonly Scenario serial setupGenapp(SetupRequest, SetupDecision) {
+    planGenappSetup;
+}
+
+atomic calculate planGenappSetup(SetupRequest, SetupDecision) {
+    SetupDecision.firstCustomer = SetupFirstCustomer;
+    SetupDecision.lastCustomer = SetupDefaultLastCustomer;
+    if (SetupRequest.hasLastCustomer) {
+        SetupDecision.lastCustomer = SetupRequest.requestedLastCustomer % SetupCustomerNumberModulo;
+    }
+}

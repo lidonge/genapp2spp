@@ -116,6 +116,20 @@ def normalize(source, name):
             r"\1ADD 1 TO PILOT-ITEM\n\1\2                     ITEM(PILOT-ITEM)", output)
         output = output.replace("Function Random(EIBTASKN)", "(0.5)")
         assert (nosuspend, next_items) == (3, 1)
+    if name == "lgsetup.cbl":
+        output = output.replace("       01  STSQ.", "       01  PILOT-COUNTER PIC X(16).\n"
+                                "       01  PILOT-VALUE PIC S9(8) COMP.\n       01  STSQ.", 1)
+        output, deletes = re.subn(
+            r"(?ims)^ +EXEC CICS DELETE COUNTER\(([\w-]+)\).*?^ +END-EXEC\.",
+            r"           MOVE \1 TO PILOT-COUNTER.\n           MOVE 91 TO WS-RESP.", output)
+        output, defines = re.subn(
+            r"(?ims)^ +EXEC CICS DEFINE COUNTER\(([\w-]+)\)\n +POOL\(GENAPOOL\)\n"
+            r" +VALUE\(([\w-]+)\)\n +RESP\(WS-RESP\)\n +END-EXEC\.",
+            r"           MOVE \1 TO PILOT-COUNTER.\n           MOVE \2 TO PILOT-VALUE.\n"
+            r"           MOVE 92 TO WS-RESP.", output)
+        output, nosuspend = re.subn(r"(?im)^ +NOSUSPEND *\n", "", output)
+        assert (deletes, defines, nosuspend) == (37, 37, 3)
+        counter += deletes + defines
     if name == "lgtestc1.cbl":
         # The pinned CICS grammar accepts ITEM but cannot parse NEXT or
         # NOSUSPEND. This fixture has sequential access and no contention.

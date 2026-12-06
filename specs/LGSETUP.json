@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGSETUP/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgsetup.cbl"
+  },
+  "purpose": "Reset the GENAPP start, statistics, diagnostic and customer control queues and initialize the named counters.",
+  "inputs": [
+    {
+      "name": "Optional last customer",
+      "type_or_field": "Eight decimal digits; no business data selects default 11."
+    },
+    {
+      "name": "Technical status",
+      "type_or_field": "Named counter pool availability during delete and define operations."
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Display-free result",
+      "type_or_field": "First and last customer numbers. APP returns the fixed-width high-customer acknowledgement."
+    }
+  ],
+  "rules": [
+    {
+      "when": "No last customer input",
+      "then": "Use last customer 11. Always use first customer 1."
+    },
+    {
+      "when": "Last customer input is supplied",
+      "then": "Use the low eight decimal digits as the last customer."
+    },
+    {
+      "when": "Each invocation",
+      "then": "Delete the error, start, statistics and control queues. Recreate control with the fixed header, first customer and last customer."
+    },
+    {
+      "when": "Each configured counter",
+      "then": "Delete then define. Customer identity counter starts at the last customer number. Every other configured counter starts at zero. Missing or unavailable resources do not change the order."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [
+    {
+      "entity": "GENA named counters",
+      "operation": "delete",
+      "key": "GENACUSTNUM, GENA01ICUS00, GENA01ICUS99, GENA01ACUS00, GENA01ACUS99, GENA01IMOT00, GENA01IMOT99, GENA01AMOT00, GENA01AMOT99, GENA01DMOT00, GENA01DMOT99, GENA01UMOT00, GENA01UMOT99, GENA01IEND00, GENA01IEND99, GENA01AEND00, GENA01AEND99, GENA01DEND00, GENA01DEND99, GENA01UEND00, GENA01UEND99, GENA01IHOU00, GENA01IHOU99, GENA01AHOU00, GENA01AHOU99, GENA01DHOU00, GENA01DHOU99, GENA01UHOU00, GENA01UHOU99, GENA01ICOM00, GENA01ICOM99, GENA01ACOM00, GENA01ACOM99, GENA01DCOM00, GENA01DCOM99, GENA01UCUS00, GENA01UCUS99",
+      "lock": "Pool command",
+      "when": "Every invocation"
+    },
+    {
+      "entity": "GENA named counters",
+      "operation": "insert",
+      "key": "GENACUSTNUM, GENA01ICUS00, GENA01ICUS99, GENA01ACUS00, GENA01ACUS99, GENA01IMOT00, GENA01IMOT99, GENA01AMOT00, GENA01AMOT99, GENA01DMOT00, GENA01DMOT99, GENA01UMOT00, GENA01UMOT99, GENA01IEND00, GENA01IEND99, GENA01AEND00, GENA01AEND99, GENA01DEND00, GENA01DEND99, GENA01UEND00, GENA01UEND99, GENA01IHOU00, GENA01IHOU99, GENA01AHOU00, GENA01AHOU99, GENA01DHOU00, GENA01DHOU99, GENA01UHOU00, GENA01UHOU99, GENA01ICOM00, GENA01ICOM99, GENA01ACOM00, GENA01ACOM99, GENA01DCOM00, GENA01DCOM99, GENA01UCUS00, GENA01UCUS99",
+      "lock": "Pool command",
+      "when": "Every invocation"
+    }
+  ],
+  "calls": [],
+  "invariants": [
+    "No COMMAREA business fields change. APP owns queue text and persistence mechanics."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgsetup.cbl:128",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "A-EXIT",
+        "at": "lgsetup.cbl:530",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate planGenappSetup(SetupRequest, SetupDecision)"
+  }
+}

@@ -52,6 +52,7 @@ public final class CandidateRunner {
         int length = input.required("length").intValue();
         database.setAutoCommit(false);
         String abend = switch (program) {
+            case "LGSETUP" -> setupGenapp(input, database, response);
             case "LGIPVS01" -> policyKeyLookup(input, image, database, response);
             case "LGICVS01" -> customerKeyLookup(input, image, database, response);
             case "LGASTAT1" -> countTransaction(input, image, database, length);
@@ -114,6 +115,36 @@ public final class CandidateRunner {
             }
             default -> throw new IllegalArgumentException("Unsupported S++ program " + program);
         };
+    }
+
+    private String setupGenapp(JsonNode input, Connection database, ObjectNode reply) throws Exception {
+        String supplied = input.path("lastCustomer").asText("");
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("setupRequest").put("hasLastCustomer", !supplied.isEmpty())
+            .put("requestedLastCustomer", supplied.isEmpty() ? 0 : Long.parseLong(supplied));
+        request.putObject("setupDecision");
+        var decision = scenarios.invoke("setupGenapp", request).required("setupDecision");
+        long first = decision.required("firstCustomer").asLong();
+        long last = decision.required("lastCustomer").asLong();
+        var labels = menuMessages("customer");
+        for (String table : List.of("GENAERRS", "GENASTRT", "GENASTAT", "GENACNTL")) {
+            update(database, "DELETE FROM " + table);
+        }
+        String high = labels.getProperty("ControlHigh") + PilotFixture.digits(last, 10);
+        writeControlItem(database, 1, PilotFixture.fixed(labels.getProperty("ControlHeader"), 20));
+        writeControlItem(database, 2, labels.getProperty("ControlLow") + PilotFixture.digits(first, 10));
+        writeControlItem(database, 3, high);
+        if (input.path("counterAvailable").asBoolean(true)) {
+            for (String name : Files.readAllLines(Path.of("app", "GENA-counters.txt"))) {
+                if (!name.startsWith("#") && !name.isBlank()) {
+                    String key = PilotFixture.fixed(name, 16);
+                    update(database, "DELETE FROM GENACOUNT WHERE COUNTER_KEY = ?", key);
+                    update(database, "INSERT INTO GENACOUNT VALUES (?, ?)", key, name.equals("GENACUSTNUM") ? last : 0);
+                }
+            }
+        }
+        reply.put("lookup", high);
+        return "";
     }
 
     private String policyKeyLookup(JsonNode input, byte[] image, Connection database, ObjectNode reply) throws Exception {

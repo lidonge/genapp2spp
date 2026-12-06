@@ -18,7 +18,7 @@ CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
 PROGRAMS += CUSTOMER_UPDATE
 REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
 MENUS = ("LGTESTC1", "LGTESTP1", "LGTESTP3", "LGTESTP2", "LGTESTP4")
-PROGRAMS += (*MENUS, "LGASTAT1", "LGICVS01", "LGIPVS01")
+PROGRAMS += (*MENUS, "LGASTAT1", "LGICVS01", "LGIPVS01", "LGSETUP")
 
 
 def inquiry_cases():
@@ -573,6 +573,47 @@ def policy_lookup_cases(rng):
     yield case("customer-ten-digit-key", "H", 1234567890, [("H", 1234567890, 3)], linked=True)
 
 
+def setup_cases(rng):
+    spec = json.loads((ROOT / "specs/LGSETUP.json").read_text())
+    keys = [key.ljust(16) for key in spec["persistence"][0]["key"].split(", ")]
+
+    def case(name, last=None, seed=True, available=True):
+        row = fixture(name, rng, 0, 0, [], 77, "LGSETUP", request="      ",
+                      counterAvailable=available)
+        if last is not None:
+            row["lastCustomer"] = last
+        number = 11 if last is None else int(last) % 100000000
+        if seed:
+            row.update(startQueue=[[1, "04122026  120000"]], statQueue=[[1, "123"]],
+                       errorQueue=[[1, "previous error"]], customerControl=[[1, "old record"]],
+                       counters=[[keys[0], 321], [keys[7], 42], ["UNRELATED".ljust(16), 7]])
+        if available:
+            counters = [[key, str(number if key == keys[0] else 0)] for key in keys]
+            if seed:
+                counters.append(["UNRELATED".ljust(16), "7"])
+        else:
+            counters = [[key, str(value)] for key, value in row.get("counters", [])]
+        high = f"HIGH CUSTOMER={number:010d}"
+        row["expectedSetup"] = {
+            "GENACOUNT": sorted(counters),
+            "GENASTRT": [], "GENAERRS": [], "GENASTAT": [],
+            "GENACNTL": [["1", "**** GENAPP CNTL    "], ["2", "LOW CUSTOMER=0000000001"], ["3", high]],
+            "lookup": high,
+        }
+        return row
+
+    for index in range(24):
+        yield case(f"generated-{index:02}", str(rng.randrange(99999999)), seed=index % 2 == 0)
+    yield case("no-argument-empty-state", seed=False)
+    yield case("no-argument-existing-state")
+    yield case("counter-pool-unavailable", "42", available=False)
+    yield case("counter-pool-unavailable-empty-state", available=False, seed=False)
+    yield case("zero-input", "0")
+    yield case("leading-zero-input", "00000042")
+    yield case("eight-digit-receiver", "9876543210")
+    yield case("upper-eight-digit-input", "99999999")
+
+
 def cases(program):
     rng = random.Random(20261204)
     if program == "LGICUS01":
@@ -597,6 +638,8 @@ def cases(program):
         return customer_lookup_cases(rng)
     if program == "LGIPVS01":
         return policy_lookup_cases(rng)
+    if program == "LGSETUP":
+        return setup_cases(rng)
     return policy_cases(program, rng)
 
 
@@ -776,6 +819,10 @@ def describe(case, legacy, spp):
             difference["customerWriteExpectation"] = {
                 "expected": {"customer": case["writeCustomer"], "ksdscust": case["writeVsam"]},
             }
+    if "expectedSetup" in case:
+        actual = {key: legacy[key] for key in case["expectedSetup"]}
+        if actual != case["expectedSetup"] or left != base64.b64decode(case["commarea"]):
+            difference["setupExpectation"] = {"expected": case["expectedSetup"], "legacy": actual}
     if "expectedStats" in case:
         actual = {key: legacy[key] for key in case["expectedStats"]}
         if actual != case["expectedStats"] or left != base64.b64decode(case["commarea"]):

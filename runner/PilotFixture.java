@@ -47,6 +47,8 @@ public final class PilotFixture {
             seed(connection, "GENACNTL", input.path("customerControl"), 2);
             seed(connection, "GENASTRT", input.path("startQueue"), 2);
             seed(connection, "GENACOUNT", input.path("counters"), 2);
+            seed(connection, "GENAERRS", input.path("errorQueue"), 2);
+            seed(connection, "GENASTAT", input.path("statQueue"), 2);
             if (input.path("rejectCustomerRewrite").asBoolean()) {
                 try (var statement = connection.createStatement()) {
                     statement.executeUpdate("ALTER TABLE KSDSCUST ADD CHECK (SUBSTRING(RECORD_BYTES FROM 1 FOR 1) = X'20')");
@@ -212,15 +214,19 @@ public final class PilotFixture {
             result.put("menu", response.required("menu"));
         }
         String name = request.required("program").asText();
-        if (name.equals("LGTESTC1") || name.equals("LGICVS01")) {
+        if (name.equals("LGTESTC1") || name.equals("LGICVS01") || name.equals("LGSETUP")) {
             result.put("GENACNTL", rows(database, "SELECT * FROM GENACNTL ORDER BY ITEM_NUMBER"));
         }
         if (response.has("lookup")) {
             result.put("lookup", response.required("lookup"));
         }
-        if (name.equals("LGASTAT1")) {
+        if (name.equals("LGASTAT1") || name.equals("LGSETUP")) {
             result.put("GENASTRT", rows(database, "SELECT * FROM GENASTRT ORDER BY ITEM_NUMBER"));
             result.put("GENACOUNT", rows(database, "SELECT * FROM GENACOUNT ORDER BY COUNTER_KEY"));
+        }
+        if (name.equals("LGSETUP")) {
+            result.put("GENAERRS", rows(database, "SELECT * FROM GENAERRS ORDER BY ITEM_NUMBER"));
+            result.put("GENASTAT", rows(database, "SELECT * FROM GENASTAT ORDER BY ITEM_NUMBER"));
         }
         return result;
     }

@@ -87,7 +87,7 @@ final class OracleVsamLookup {
         return "";
     }
 
-    private static void install(Map<? extends Class<?>, ?> services) {
+    static void install(Map<? extends Class<?>, ?> services) {
         ServiceManager.setServiceContainer(new IServiceContainer() {
             @Override public <T> T getService(Class<T> type) { return type.cast(services.get(type)); }
             @Override public Object getService(String name) { return null; }

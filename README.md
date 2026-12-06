@@ -50,7 +50,7 @@ export JAVA_HOME=/home/lidong/sppj/jdk/current
 "$HOME/sppj/heavy.sh" -m 4 -- tools/build-oracle.sh
 "$HOME/sppj/heavy.sh" -m 4 -- tools/build-spp.sh
 mkdir -p .work/genapp-feat-pilot/replay
-for program in LGACUS01 LGICUS01 LGAPOL01 LGIPOL01 LGUPOL01 LGDPOL01 LGUCUS01 LGUCDB01 LGUCVS01 LGTESTC1 LGTESTP1 LGTESTP3 LGTESTP2 LGTESTP4 LGASTAT1 LGICVS01 LGIPVS01; do
+for program in LGACUS01 LGICUS01 LGAPOL01 LGIPOL01 LGUPOL01 LGDPOL01 LGUCUS01 LGUCDB01 LGUCVS01 LGTESTC1 LGTESTP1 LGTESTP3 LGTESTP2 LGTESTP4 LGASTAT1 LGICVS01 LGIPVS01 LGSETUP; do
     "$HOME/sppj/heavy.sh" -m 4 -- python3 tools/difftest.py \
         --program "$program" --output ".work/genapp-feat-pilot/replay/$program-difftest.json" || exit
     cmp "evidence/$program-difftest.json" ".work/genapp-feat-pilot/replay/$program-difftest.json" || exit

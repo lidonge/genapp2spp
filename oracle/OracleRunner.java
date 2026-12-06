@@ -74,6 +74,9 @@ public final class OracleRunner {
 
     private static String run(JsonNode request, byte[] image, Connection database, ObjectNode response) throws Exception {
         String program = request.required("program").asText();
+        if (program.equals("LGSETUP")) {
+            return OracleSetup.run(request, database, response);
+        }
         if (program.equals("LGICVS01")) {
             return OracleVsamLookup.runCustomer(request, image, database, response);
         }
