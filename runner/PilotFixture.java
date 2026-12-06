@@ -4,6 +4,7 @@ package pilot;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -39,6 +40,7 @@ public final class PilotFixture {
             seed(connection, "MOTOR", input.path("motors"), 10);
             seed(connection, "KSDSCUST", input.path("ksdsCustomer"), 2);
             seed(connection, "KSDSPOLY", input.path("ksdsPolicy"), 2);
+            seed(connection, "GENACNTL", input.path("customerControl"), 2);
             if (input.path("rejectCustomerRewrite").asBoolean()) {
                 try (var statement = connection.createStatement()) {
                     statement.executeUpdate("ALTER TABLE KSDSCUST ADD CHECK (SUBSTRING(RECORD_BYTES FROM 1 FOR 1) = X'20')");
@@ -113,7 +115,7 @@ public final class PilotFixture {
 
     @FunctionalInterface
     public interface Program {
-        String run(JsonNode input, byte[] image, Connection connection) throws Exception;
+        String run(JsonNode input, byte[] image, Connection connection, ObjectNode response) throws Exception;
     }
 
     public static void serve(Program program) throws Exception {
@@ -161,12 +163,17 @@ public final class PilotFixture {
 
     private static Map<String, Object> observe(Program program, JsonNode request, byte[] image,
                                                 Connection database) throws Exception {
-        String abend = program.run(request, image, database);
+        var response = JSON.createObjectNode();
+        String abend = program.run(request, image, database, response);
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("commarea", Base64.getEncoder().encodeToString(image));
         result.put("abend", abend);
         for (String table : List.of("CUSTOMER", "CUSTOMER_SECURE", "POLICY", "MOTOR", "KSDSCUST", "KSDSPOLY")) {
             result.put(table, rows(database, "SELECT * FROM " + table + " ORDER BY 1"));
+        }
+        if (response.has("menu")) {
+            result.put("menu", response.required("menu"));
+            result.put("GENACNTL", rows(database, "SELECT * FROM GENACNTL ORDER BY ITEM_NUMBER"));
         }
         return result;
     }

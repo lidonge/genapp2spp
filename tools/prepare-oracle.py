@@ -111,10 +111,39 @@ def normalize(source, name):
         output = output[:start] + output[motor:]
         return re.sub(r"(?im)^( +)PERFORM UPDATE-(?:ENDOW|HOUSE)-DB2-INFO$",
                       r"\1MOVE '99' TO CA-RETURN-CODE", output)
+    if name == "lgtestc1.cbl":
+        # The pinned CICS grammar accepts ITEM but cannot parse NEXT or
+        # NOSUSPEND. This fixture has sequential access and no contention.
+        output, read = re.subn(
+            r"(?im)^( +)(EXEC CICS READQ TS QUEUE\(STSQ-NAME\)\n"
+            r" +INTO\(READ-MSG\)\n +RESP\(WS-RESP\)\n)"
+            r" +NEXT\n( +END-EXEC)\n +ADD 1 TO WS-ITEM-COUNT",
+            r"\1ADD 1 TO WS-ITEM-COUNT\n\1\2                     ITEM(WS-ITEM-COUNT)\n\3",
+            output,
+        )
+        output, writes = re.subn(r"(?m)^ +NOSUSPEND\n", "", output)
+        if (read, writes) != (1, 3):
+            raise ValueError("Unexpected LGTESTC1 queue command layout")
     # These markers permit a quick assertion that normalization preserved command boundaries.
     assert len(START.findall(output)) + counter == len(START.findall(source))
     assert len(END.findall(output)) + counter == len(END.findall(source))
     return output
+
+
+def customer_symbolic_map(bms):
+    customer = re.search(r"(?ms)^SSMAPC1 +DFHMDI\b(.*?)(?=^\w+ +DFHMDI\b)", bms)
+    fields = re.findall(r"(?m)^(\w+) +DFHMDF .*?\bLENGTH=(\d+)", customer[1])
+    if len(fields) != 12:
+        raise ValueError("Unexpected SSMAPC1 field layout")
+    lines = ["      * Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.",
+             "      * SPDX-License-Identifier: EPL-2.0", "       01  SSMAPC1I."]
+    for field, width in fields:
+        lines += [f"           03 {field}L PIC S9(4) COMP.",
+                  f"           03 {field}F PIC X.", f"           03 {field}I PIC X({int(width)})."]
+    lines.append("       01  SSMAPC1O REDEFINES SSMAPC1I.")
+    for field, width in fields:
+        lines += ["           03 FILLER PIC X(3).", f"           03 {field}O PIC X({int(width)})."]
+    return "\n".join(lines) + "\n"
 
 
 def main():
@@ -125,6 +154,11 @@ def main():
     sha = (ROOT / "upstream.sha").read_text().strip()
     args.destination.mkdir(parents=True, exist_ok=True)
     units = sorted(spec.stem.lower() + ".cbl" for spec in (ROOT / "specs").glob("LG*.json"))
+    if "lgtestc1.cbl" in units:
+        bms = subprocess.check_output(
+            ["git", "-C", args.checkout, "show", f"{sha}:base/src/ssmap.bms"], text=True
+        )
+        (args.destination / "ssmap.cpy").write_text(customer_symbolic_map(bms), encoding="utf-8")
     for name in [*units, "lgstsq.cbl", "lgcmarea.cpy", "lgpolicy.cpy"]:
         blob = subprocess.check_output(["git", "-C", args.checkout, "show", f"{sha}:base/src/{name}"])
         source = blob.decode("utf-8")

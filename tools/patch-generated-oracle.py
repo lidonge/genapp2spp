@@ -19,6 +19,50 @@ CONTACT = {
 }
 
 
+def headless_customer_menu(source):
+    # Inject the two receives and capture business sends before COBOL resets
+    # the map. Keep the generated option dispatch, contact MOVEs and TSQ loop.
+    source = source.replace(
+        "    class Lgtestc1Handler{",
+        "    OracleCustomerMenu headless;\n"
+        "    Lgcmarea customerArea() { return commArea; }\n"
+        "    class Lgtestc1Handler{",
+    )
+    source, receives = re.subn(
+        r"(?m)^( +)// RECEIVE MAP uses the procedure input payload directly\.$",
+        r"\1headless.receive(ssmap.ssmapc1i.ssmapc1i);", source,
+    )
+    first, business = source.split("        public void aGain(){", 1)
+    first = first.replace("                aGain();\n", "                aGain();\n                return;\n", 1)
+    first = first.removesuffix("        }\n") + "            aGain();\n        }\n"
+    business, sends = re.subn(
+        r"(?m)^( +)var cicsFromValue = ssmap\.ssmapc1i\.ssmapc1i\.state\(0, 226\);$",
+        r"\1headless.send(ssmap.ssmapc1i.ssmapc1i);\n\g<0>", business,
+    )
+    if (receives, sends) != (2, 6):
+        raise ValueError("Unexpected LGTESTC1 SEND/RECEIVE lowering")
+    source = first + "        public void aGain(){" + business
+    # Fix group INSPECT and preserve the unwind at pseudo-conversational RETURN.
+    source, inspects = re.subn(
+        r"commArea = Inspector\.replacingBy\([^\n]+;",
+        "OracleCustomerMenu.replaceLowValues(commArea);", source,
+    )
+    source, returns = re.subn(
+        r'CicsRuntime\.Response<\?> cicsResponse = CicsRuntime\.returnControl\("SSC1", commArea, null\);'
+        r"[\s\S]*?if \(CicsRuntime\.dispatchHandle\(cicsRespCode\)\) \{\s+return;\s+\}",
+        "cobolProgramReturn();", source,
+    )
+    if (inspects, returns) != (2, 2):
+        raise ValueError("Unexpected LGTESTC1 INSPECT/RETURN lowering")
+    # FROM refers to the contiguous 23/24-byte labelled record, not just
+    # its leading text field. The application codec supplies signed-free PIC 9.
+    for label, number in (("L", "Low"), ("H", "High")):
+        source = source.replace(f"writeTs( stsq.stsqName, writeMsg.writeMsg{label},",
+            f"writeTs( stsq.stsqName, OracleCustomerMenu.queueRecord(writeMsg.writeMsg{label}, "
+            f"writeMsg.writeMsg{number}),")
+    return source
+
+
 def patch(path):
     source = path.read_text()
     source, count = re.subn(
@@ -34,6 +78,8 @@ def patch(path):
                     r'OracleEnvironment.abend("\1");', source)
     source = source.replace('Inspector.converting(CobolString.value(dfhcommarea.caRequestId), "abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ")',
                             'OracleEnvironment.asciiUpper(dfhcommarea.caRequestId)')
+    if path.name == "Lgtestc1.java":
+        source = headless_customer_menu(source)
     if path.name == "Lgacvs01.java":
         source = source.replace("write(dfhcommarea.caCustomerNum, dfhcommarea.caCustomerNum)",
                                 "write(dfhcommarea.caCustomerNum, dfhcommarea)")

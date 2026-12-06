@@ -19,7 +19,8 @@ public final class ScenarioRunner {
         "decodeCustomerKey", "customerInquiryResult", "customerInsertResult", "securityInsertResult",
         "updateCustomer", "customerDbUpdateEntry", "customerUpdateResult", "customerVsamRead", "customerVsamRewrite",
         "customerVsamResult", "motorInsertResult", "motorInquiryResult", "motorUpdatePlan",
-        "policyDeleteResult", "policyVsamInsert", "policyVsamUpdate", "policyVsamDelete");
+        "policyDeleteResult", "policyVsamInsert", "policyVsamUpdate", "policyVsamDelete",
+        "chooseCustomerAction", "finishCustomerAction");
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final LocalGeneratedServiceRuntime runtime;

@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGTESTC1/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgtestc1.cbl"
+  },
+  "purpose": "Handle a customer inquiry, registration or update from a headless request.",
+  "inputs": [
+    {
+      "name": "Option",
+      "type_or_field": "Exact one-character option: 1 inquiry, 2 add, 4 update, otherwise invalid"
+    },
+    {
+      "name": "Customer number",
+      "type_or_field": "Ten display digits"
+    },
+    {
+      "name": "Contact",
+      "type_or_field": "Fixed-width first name, last name, birth date, house name, house number, postcode, home phone, mobile phone and email"
+    },
+    {
+      "name": "Edited contact",
+      "type_or_field": "Second request and key for option 4 after successful lookup"
+    },
+    {
+      "name": "Status",
+      "type_or_field": "Return code of the most recent linked business program"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Action",
+      "type_or_field": "Inquire, Add, Update, or Invalid"
+    },
+    {
+      "name": "Outcome",
+      "type_or_field": "Semantic message key, returned contact or assigned ID, COMMAREA, abend and persistence effects"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Option 1",
+      "then": "Inquire with the supplied customer number and publish returned contact only on success"
+    },
+    {
+      "when": "Option 2",
+      "then": "Set the customer number to zero, copy the submitted contact, replace NUL bytes in the area with spaces, uppercase the postcode, then add"
+    },
+    {
+      "when": "Add returns zero",
+      "then": "Record the assigned customer number in GENACNTL and return CustomerAdded and the assigned key"
+    },
+    {
+      "when": "Writing GENACNTL",
+      "then": "GENACNTL serializes access by queue name. For an existing queue, begin at item one and scan subsequent items for the high-customer entry. Replace that item with the assigned customer number. If no such item is found, append header, low customer and high customer entries."
+    },
+    {
+      "when": "Add returns positive",
+      "then": "Roll back and return CustomerAddFailed, then reinitialize the COMMAREA"
+    },
+    {
+      "when": "Option 4",
+      "then": "Inquire by the initial number and publish the current contact when successful, then process the separately supplied edited contact and number"
+    },
+    {
+      "when": "Update after successful inquiry",
+      "then": "Replace NUL bytes with spaces and uppercase the postcode before linking the update"
+    },
+    {
+      "when": "Update returns zero",
+      "then": "Return CustomerUpdated and the edited key"
+    },
+    {
+      "when": "Update returns positive",
+      "then": "Return CustomerUpdateFailed then reinitialize the COMMAREA"
+    },
+    {
+      "when": "Either inquiry returns positive",
+      "then": "Return CustomerMissing and reinitialize the COMMAREA"
+    },
+    {
+      "when": "Any other option",
+      "then": "Return InvalidOption without a business call"
+    },
+    {
+      "when": "A linked program abends",
+      "then": "Stop immediately and propagate the abend to the caller"
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [
+    {
+      "operation": "read",
+      "entity": "GENACNTL",
+      "key": "Queue name and item number",
+      "lock": "exclusive ENQ",
+      "when": "Add returns zero"
+    },
+    {
+      "operation": "update",
+      "entity": "GENACNTL",
+      "key": "Queue name and item number",
+      "lock": "exclusive ENQ",
+      "when": "A high-customer item is found"
+    },
+    {
+      "operation": "insert",
+      "entity": "GENACNTL",
+      "key": "Queue name and item number",
+      "lock": "exclusive ENQ",
+      "when": "No high-customer item is found"
+    }
+  ],
+  "calls": [
+    {
+      "callee": "LGICUS01",
+      "when": "Options 1 or 4",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, 32500 bytes"
+        }
+      ],
+      "reply": []
+    },
+    {
+      "callee": "LGACUS01",
+      "when": "Option 2",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, 32500 bytes"
+        }
+      ],
+      "reply": []
+    },
+    {
+      "callee": "LGUCUS01",
+      "when": "Option 4 after successful inquiry",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, 32500 bytes"
+        }
+      ],
+      "reply": []
+    }
+  ],
+  "invariants": [
+    "BMS receive and send become ordinary request and response fields. Ignore visual controls and terminal session management. The APP owns fixed-width codecs and display message resources.",
+    "S++ dispatch and outcome calculations operate on semantic actions and message enums. Do not implement character display formatting or copy contact fields in S++."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgtestc1.cbl:55",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "A-GAIN",
+        "at": "lgtestc1.cbl:70",
+        "roles": [],
+        "performs": [
+          "WRITE-GENACNTL"
+        ],
+        "calls": []
+      },
+      {
+        "name": "ENDIT-STARTIT",
+        "at": "lgtestc1.cbl:230",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ENDIT",
+        "at": "lgtestc1.cbl:236",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "CLEARIT",
+        "at": "lgtestc1.cbl:246",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-UPD",
+        "at": "lgtestc1.cbl:259",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-ADD",
+        "at": "lgtestc1.cbl:263",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-DATA",
+        "at": "lgtestc1.cbl:267",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ERROR-OUT",
+        "at": "lgtestc1.cbl:271",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "WRITE-GENACNTL",
+        "at": "lgtestc1.cbl:283",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate chooseCustomerAction(CustomerMenuRequest, CustomerMenuDecision); atomic calculate finishCustomerAction(CustomerMenuReply, CustomerMenuDecision)"
+  }
+}

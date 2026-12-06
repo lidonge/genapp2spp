@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: EPL-2.0
 package pilot.oracle;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.servpp.sppframe.common.IServiceContainer;
 import free.cobol2java.java.CicsCommandStatus;
 import free.cobol2java.java.CicsTransactionService;
 import free.cobol2java.java.IService;
 import free.cobol2java.java.ProgramControlService;
+import free.cobol2java.java.QueueAccessService;
+import free.cobol2java.java.ResourceLockAccessService;
 import free.cobol2java.java.ServiceManager;
 import java.sql.Connection;
 import java.util.Arrays;
@@ -61,18 +65,26 @@ public final class OracleRunner {
     }
 
     public static void main(String[] args) throws Exception {
-        PilotFixture.serve((request, image, database) -> {
+        PilotFixture.serve((request, image, database, response) -> {
             OracleEnvironment.clock = request.path("clock").asText("2026-12-04T12:00:00.123456").replace('T', ' ');
-            return run(request.required("program").asText(), image, request.required("length").intValue(), database);
+            return run(request, image, database, response);
         });
     }
 
-    private static String run(String program, byte[] image, int length, Connection database) throws Exception {
+    private static String run(JsonNode request, byte[] image, Connection database, ObjectNode response) throws Exception {
+        String program = request.required("program").asText();
+        int length = request.required("length").intValue();
+        var frontEnd = program.equals("LGTESTC1") ? new Lgtestc1() : null;
         var area = new Lgcmarea();
-        area.caRequestId = PilotFixture.read(image, 0, 6);
-        area.caReturnCode = Integer.parseInt(PilotFixture.read(image, 6, 2));
-        area.caCustomerNum = Long.parseLong(PilotFixture.read(image, 8, 10));
-        area.caRequestSpecific.$cobolBytes(Arrays.copyOfRange(image, 18, image.length));
+        if (frontEnd == null) {
+            area.caRequestId = PilotFixture.read(image, 0, 6);
+            area.caReturnCode = Integer.parseInt(PilotFixture.read(image, 6, 2));
+            area.caCustomerNum = Long.parseLong(PilotFixture.read(image, 8, 10));
+            area.caRequestSpecific.$cobolBytes(Arrays.copyOfRange(image, 18, image.length));
+        } else {
+            frontEnd.headless = new OracleCustomerMenu(request, response.putArray("menu"), database);
+            area = frontEnd.customerArea();
+        }
         OracleEnvironment.commareaLength = length;
         String abend = "";
         database.setAutoCommit(false);
@@ -81,6 +93,10 @@ public final class OracleRunner {
             beans.put(ProgramControlService.class, new OracleEnvironment());
             beans.put(KsdscustRepository.class, new KsdscustRepository(database));
             beans.put(KsdspolyRepository.class, new KsdspolyRepository(database));
+            if (frontEnd != null) {
+                beans.put(QueueAccessService.class, frontEnd.headless);
+                beans.put(ResourceLockAccessService.class, frontEnd.headless);
+            }
             beans.put(CicsTransactionService.class, new CicsTransactionService() {
                 @Override
                 public CicsCommandStatus rollback() {
@@ -93,6 +109,9 @@ public final class OracleRunner {
                 }
             });
             Map<String, IService> links = Map.ofEntries(
+                Map.entry("LGICUS01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgicus01().procedure((Lgcmarea) value))),
+                Map.entry("LGACUS01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgacus01().procedure((Lgcmarea) value))),
+                Map.entry("LGUCUS01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgucus01().procedure((Lgcmarea) value))),
                 Map.entry("LGICDB01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgicdb01().procedure((Lgcmarea) value))),
                 Map.entry("LGACDB01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgacdb01().procedure((Lgcmarea) value))),
                 Map.entry("LGACDB02", link(PilotFixture.BUFFER_LENGTH, value -> security((Lgacdb01.Cdb2area) value))),
@@ -126,6 +145,7 @@ public final class OracleRunner {
             });
             try {
                 switch (program) {
+                    case "LGTESTC1" -> frontEnd.procedure(null, null);
                     case "LGICUS01" -> new Lgicus01().procedure(area);
                     case "LGACUS01" -> new Lgacus01().procedure(area);
                     case "LGUCUS01" -> new Lgucus01().procedure(area);
@@ -154,7 +174,7 @@ public final class OracleRunner {
                 database.rollback();
             }
         }
-        if (length > 0) {
+        if (length > 0 || frontEnd != null) {
             PilotFixture.put(image, 0, 6, area.caRequestId);
             PilotFixture.put(image, 6, 2, PilotFixture.digits(area.caReturnCode, 2));
             PilotFixture.put(image, 8, 10, PilotFixture.digits(area.caCustomerNum, 10));

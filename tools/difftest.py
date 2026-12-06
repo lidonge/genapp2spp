@@ -17,6 +17,7 @@ REQUESTS = dict(zip(PROGRAMS, ("01ACUS", "01ICUS", "01AMOT", "01IMOT", "01UMOT",
 CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
 PROGRAMS += CUSTOMER_UPDATE
 REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
+PROGRAMS += ("LGTESTC1",)
 
 
 def inquiry_cases():
@@ -121,6 +122,52 @@ def customer_update_cases(program, rng):
                reject_rewrite=True, write_db=False, write_vsam=False)
 
 
+def customer_menu_cases(rng):
+    key = 1234567
+    missing = "No data was returned."
+    added = "New Customer Inserted"
+    updated = "Customer details updated"
+    invalid = "Please enter a valid option"
+    row = [key, "Before", "Customer", "1980-02-29", "Ridge", "21A", "AB12CD",
+           "0123456789", "07123456789", "a-long-address-for-customer@example.test"]
+    mirror = [[f"{key:010}", base64.b64encode(b" " * 225).decode()]]
+
+    def case(name, option, messages, *, index=0, seeded=True, vsam=True, length=32500,
+             selected=key, date="2000-02-29", edit_key=key, control=(), expected_code=0, abend=""):
+        contact = dict(firstName=f"Name{index}", lastName=f"Customer{index}", birthDate=date,
+                       houseName="Oak", houseNumber="12A", postcode="q9ab", homePhone="01234567890",
+                       mobilePhone="07123456789", email="abcdefghijklmnopqrstu@example.test")
+        return fixture(
+            name, rng, 0, length, [row] if seeded else [], {"code": expected_code, "abend": abend},
+            "LGTESTC1", request="      ", ksdsCustomer=mirror if vsam else [],
+            menu=dict(option=option, customerNumber=selected, **contact),
+            edit=dict(option=option, customerNumber=edit_key, **contact),
+            customerControl=list(control), expectedMessages=messages,
+        )
+
+    for index in range(32):
+        option, messages = (("1", [""]), ("2", [added]), ("4", ["", updated]), ("3", [invalid]))[index % 4]
+        yield case(f"generated-{index:02}", option, messages, index=index,
+                   length=(0, 1, 225, 32500)[index // 4 % 4])
+    yield case("inquiry-miss", "1", [missing], selected=key + 1)
+    yield case("update-first-inquiry-miss", "4", [missing], seeded=False)
+    yield case("invalid-option-empty", "", [invalid])
+    yield case("invalid-add-date-rolls-back", "2", ["Error Adding Customer"], date="2001-02-29")
+    yield case("invalid-update-date-keeps-vsam-write", "4", ["", "Error Updating Customer"], date="2001-02-29")
+    yield case("edited-key-selected", "4", [""], edit_key=key + 1, expected_code=81, abend="LGV1")
+    yield case("update-missing-vsam-backs-out", "4", [""], vsam=False, expected_code=81, abend="LGV1")
+    duplicate = case("add-duplicate-vsam-backs-out", "2", [], seeded=False, expected_code=80, abend="LGV0")
+    duplicate["ksdsCustomer"] = [["0001000001", mirror[0][1]]]
+    yield duplicate
+    yield case("controls-rewrite-first-matching-after-header", "2", [added], control=(
+        [1, "**** GENAPP CNTL    "], [2, "LOW CUSTOMER=0000000001"], [3, "HIGH CUSTOMER=0000000300"],
+        [4, "HIGH CUSTOMER=0000000400"],
+    ))
+    yield case("controls-skip-item-one-and-append", "2", [added], control=(
+        [1, "HIGH CUSTOMER=0000000100"], [2, "OTHER"],
+    ))
+
+
 def motor_input(rng, program, name, length, expected, *, seeded=True, indexed=True, owner=True,
                 old=False, invalid=False, request=None):
     customer_id = 1234567
@@ -188,6 +235,8 @@ def cases(program):
         return customer_add_cases(rng)
     if program in CUSTOMER_UPDATE:
         return customer_update_cases(program, rng)
+    if program == "LGTESTC1":
+        return customer_menu_cases(rng)
     return policy_cases(program, rng)
 
 
@@ -293,14 +342,24 @@ def describe(case, legacy, spp):
             difference["customerWriteExpectation"] = {
                 "expected": {"customer": case["writeCustomer"], "ksdscust": case["writeVsam"]},
             }
+    if case["program"] == "LGTESTC1":
+        messages = [reply["message"] for reply in legacy["menu"]]
+        if messages != case["expectedMessages"]:
+            difference["messageExpectation"] = {"legacy": messages, "expected": case["expectedMessages"]}
+        facts.update(option=case["menu"]["option"], responseCount=len(case["expectedMessages"]))
     observations = []
     for result, area in ((legacy, left), (spp, right)):
-        db = {key: value for key, value in result.items() if key not in ("commarea", "abend")}
+        db = {key: value for key, value in result.items() if key not in ("commarea", "abend", "menu")}
         observations.append({
             "sha256": digest(area), "bytes": len(area), "returnCode": area[6:8].decode(),
             "abend": result["abend"], "dbSha256": digest(json.dumps(db, sort_keys=True).encode()),
             "rowCounts": {key: len(value) for key, value in db.items()},
         })
+        if "menu" in result:
+            observations[-1].update(
+                menuSha256=digest(json.dumps(result["menu"], sort_keys=True).encode()),
+                messages=[reply["message"] for reply in result["menu"]],
+            )
     return {"case": case["case"], "facts": facts, "legacy": observations[0],
             "spp": observations[1], "differences": difference}
 

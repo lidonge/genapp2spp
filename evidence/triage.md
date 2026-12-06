@@ -6,5 +6,6 @@
 | LGAPOL01 缺客户 | S++ bug fixed，认为客户字段写入空格 | Harness limit。第一个不同的字节是返回码中的 `9` 和 `7`。H2 SQLSTATE 23506 未映射到 Db2 SQLCODE -530。映射补齐后返回 70，三份策略记录均未写入。 |
 | LGICUS01 十位 DISPLAY 客户号 | Oracle 执行中止，转换代码抛出 NumberFormatException | Converter defect。由 JCL 默认的 TRUNC(STD) 和九位 COMP 接收字段确定取低九位。修改 generated host 赋值与 S++ 查找键。差分同时覆盖截断后命中和未命中。 |
 | LGUPOL01 陈旧 revision | 零差异，源程序缺陷验证 | Db2 的 POLICY 和 MOTOR 保持原样。CLOSE 成功将 02 改回 00，随后 VSAM 以请求中的字段重写。差分断言保留该行为。 |
+| LGTESTC1 新增碰撞 | Harness limit，推测 oracle 缺少 rollback 模拟 | 保留 harness 分类，修正原因。已播种的 Db2 customer 行推进了 identity，实际生成的键未命中预置 VSAM 键。移除这条 Db2 seed 后稳定触发 80 / LGV0，新增客户与队列副作用均未落盘。 |
 
 直接调用 `leadkit triage` 时缺 GENAPP descriptor。本地的临时 descriptor 让两个完整差异生成了上表提议。两项分类均经源程序、固定字节位置和 H2 记录复核。 [IBM Enterprise COBOL TRUNC 规则](https://www.ibm.com/docs/en/cobol-zos/6.4.0?topic=options-trunc)

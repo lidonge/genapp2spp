@@ -3,6 +3,10 @@
 package pilot.spp;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
@@ -11,6 +15,8 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Properties;
+import pilot.CustomerMenuArea;
 import pilot.PilotFixture;
 
 public final class CandidateRunner {
@@ -37,20 +43,24 @@ public final class CandidateRunner {
         PilotFixture.serve(candidate::run);
     }
 
-    private String run(JsonNode input, byte[] image, Connection database) throws Exception {
+    private String run(JsonNode input, byte[] image, Connection database, ObjectNode response) throws Exception {
         String program = input.required("program").asText();
-        if (program.equals("LGUCDB01") || program.equals("LGUCVS01")) {
-            database.setAutoCommit(false);
-            String abend = program.equals("LGUCDB01")
-                ? updateCustomer(image, database, input.required("length").intValue())
-                : rewriteCustomer(image, database);
-            return finish(database, abend);
-        }
+        int length = input.required("length").intValue();
+        database.setAutoCommit(false);
+        String abend = switch (program) {
+            case "LGTESTC1" -> customerMenu(input, image, database, response.putArray("menu"));
+            case "LGUCDB01" -> updateCustomer(image, database, length);
+            case "LGUCVS01" -> rewriteCustomer(image, database);
+            default -> runEntry(program, image, database, length, input);
+        };
+        return finish(database, abend);
+    }
+
+    private String runEntry(String program, byte[] image, Connection database, int length, JsonNode input) throws Exception {
         String scenario = ENTRY.get(program);
         if (scenario == null) {
             throw new IllegalArgumentException("Unsupported S++ program " + program);
         }
-        int length = input.required("length").intValue();
         String identifier = PilotFixture.read(image, 0, 6);
         String kind = kind(program, identifier);
         var entry = entry(scenario, length, kind);
@@ -68,9 +78,8 @@ public final class CandidateRunner {
         if (!decision.equals("Continue")) {
             return "";
         }
-        database.setAutoCommit(false);
         var motor = new MotorArea(image);
-        String abend = switch (program) {
+        return switch (program) {
             case "LGICUS01" -> {
                 inquireCustomer(image, database);
                 yield "";
@@ -89,7 +98,107 @@ public final class CandidateRunner {
             }
             default -> throw new IllegalArgumentException("Unsupported S++ program " + program);
         };
-        return finish(database, abend);
+    }
+
+    private String customerMenu(JsonNode input, byte[] image, Connection database, ArrayNode replies) throws Exception {
+        CustomerMenuArea.initialize(image);
+        var fields = CustomerMenuArea.requestFields(input.required("menu"));
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("customerMenuRequest").set("option", fields.required("option"));
+        request.putObject("customerMenuDecision");
+        String action = scenarios.invoke("chooseCustomerAction", request)
+            .required("customerMenuDecision").required("action").asText();
+        Properties messages = new Properties();
+        try (var locale = Files.newBufferedReader(Path.of("app/locale/customer-menu-en.properties"))) {
+            messages.load(locale);
+        }
+        if (action.equals("Inquire") || action.equals("Update")) {
+            PilotFixture.put(image, 0, 6, "01ICUS");
+            PilotFixture.put(image, 8, 10, fields.required("customerNumber").asText());
+            String abend = runEntry("LGICUS01", image, database, PilotFixture.BUFFER_LENGTH, input);
+            if (!abend.isEmpty()) {
+                return abend;
+            }
+            boolean missing = positiveReturnCode(image);
+            if (!missing) {
+                for (var contact : CustomerMenuArea.Contact.values()) {
+                    fields.put(contact.field, PilotFixture.read(image, contact.areaOffset, contact.width));
+                }
+            }
+            replyToCustomer("Inquire", missing, false, image, database, replies, fields, messages);
+            if (missing || action.equals("Inquire")) {
+                return "";
+            }
+            fields = CustomerMenuArea.requestFields(input.required("edit"));
+        }
+        if (action.equals("Invalid")) {
+            replyToCustomer(action, false, false, image, database, replies, fields, messages);
+            return "";
+        }
+        boolean adding = action.equals("Add");
+        PilotFixture.put(image, 0, 6, adding ? "01ACUS" : "01UCUS");
+        PilotFixture.put(image, 8, 10, adding ? "0000000000" : fields.required("customerNumber").asText());
+        CustomerMenuArea.prepareWrite(image, fields);
+        String abend = runEntry(adding ? "LGACUS01" : "LGUCUS01", image, database, PilotFixture.BUFFER_LENGTH, input);
+        if (abend.isEmpty()) {
+            boolean failed = positiveReturnCode(image);
+            if (!failed) {
+                fields.put("customerNumber", PilotFixture.read(image, 8, 10)).put("option", " ");
+            }
+            replyToCustomer(action, false, failed, image, database, replies, fields, messages);
+        }
+        return abend;
+    }
+
+    private static boolean positiveReturnCode(byte[] image) {
+        return Integer.parseInt(PilotFixture.read(image, 6, 2)) > 0;
+    }
+
+    private void replyToCustomer(String action, boolean inquiryFailed, boolean writeFailed, byte[] image,
+                                 Connection database, ArrayNode replies, ObjectNode fields, Properties messages) throws Exception {
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("customerMenuReply").put("action", action)
+            .put("inquiryFailed", inquiryFailed).put("writeFailed", writeFailed);
+        request.putObject("customerMenuDecision");
+        var decision = scenarios.invoke("finishCustomerAction", request).required("customerMenuDecision");
+        if (decision.required("rollback").asBoolean()) {
+            database.rollback();
+        }
+        if (decision.required("recordCustomer").asBoolean()) {
+            writeCustomerControl(database, PilotFixture.read(image, 8, 10), messages);
+        }
+        replies.add(fields.put("message", messages.getProperty(decision.required("message").asText())));
+        if (decision.required("resetArea").asBoolean()) {
+            CustomerMenuArea.initialize(image);
+        }
+    }
+
+    private static void writeCustomerControl(Connection database, String number, Properties messages) throws SQLException {
+        String high = messages.getProperty("ControlHigh");
+        var queue = PilotFixture.rows(database, "SELECT * FROM GENACNTL ORDER BY ITEM_NUMBER");
+        int expected = 1;
+        for (var row : queue) {
+            int item = Integer.parseInt(row.get(0));
+            if (item != expected++) {
+                break;
+            }
+            if (item > 1 && row.get(1).startsWith(high.substring(0, high.length() - 1))) {
+                writeControlItem(database, item, high + number);
+                return;
+            }
+        }
+        int nextItem = queue.isEmpty() ? 1 : Integer.parseInt(queue.getLast().get(0)) + 1;
+        writeControlItem(database, nextItem, CustomerMenuArea.fixed(messages.getProperty("ControlHeader"), 20));
+        writeControlItem(database, nextItem + 1, messages.getProperty("ControlLow") + number);
+        writeControlItem(database, nextItem + 2, high + number);
+    }
+
+    private static void writeControlItem(Connection database, int item, String text) throws SQLException {
+        try (var write = database.prepareStatement("MERGE INTO GENACNTL VALUES (?, ?)")) {
+            write.setInt(1, item);
+            write.setString(2, text);
+            write.executeUpdate();
+        }
     }
 
     private static String finish(Connection database, String abend) throws SQLException {

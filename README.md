@@ -1,6 +1,6 @@
 # IBM CICS GENAPP → S++ pilot
 
-本地试点覆盖客户新增、查询、更新以及 Motor 保单新增、查询、更新和删除。业务规则用 Basic SDK 生成和执行。Java APP 适配器连接定长 COMMAREA 与 H2，并模拟 VSAM 记录访问。CICS oracle 由固定版本 cobol2java 生成，使用独立 H2 数据库运行同一批合成用例。 [试点报告](REPORT.md) · [一页演示](DEMO.md)
+本地试点覆盖客户新增、查询、更新及其 headless 前台 `LGTESTC1`，以及 Motor 保单新增、查询、更新和删除。业务规则用 Basic SDK 生成和执行。Java APP 适配器连接定长 COMMAREA 与 H2，并模拟 VSAM 记录和客户控制队列。CICS oracle 由固定版本 cobol2java 生成，使用独立 H2 数据库运行同一批合成用例。 [试点报告](REPORT.md) · [一页演示](DEMO.md)
 
 ## 本地复现
 
@@ -33,13 +33,24 @@ cp -a --reflink=auto "$HOME/sppj/m2/c2jcompile-dev/." "$GENAPP_MAVEN/"
 export GENAPP_CONVERTER_JAR="$GENAPP_BUILD_ROOT/cobol2java/convertor/target/convertor-1.0-SNAPSHOT.jar"
 ```
 
+从 Basic Git 对象生成本轮使用的 CLI。
+
+```bash
+export GENAPP_BASIC_ROOT="$(mktemp -d "$PWD/.work/genapp-basic.XXXXXX")"
+export GENAPP_BASIC_MAVEN="$(mktemp -d "$PWD/.work/genapp-basic-maven.XXXXXX")"
+git -C "$HOME/sppj/spplang/basic" archive 051f15f | tar -x -C "$GENAPP_BASIC_ROOT"
+cp -a --reflink=auto "$HOME/sppj/m2/basic-order/." "$GENAPP_BASIC_MAVEN/"
+"$HOME/sppj/heavy.sh" -m 6 -- mvn -B -o -f "$GENAPP_BASIC_ROOT/pom.xml" \
+    -pl sdk-tools/basic-cli -am -Dmaven.repo.local="$GENAPP_BASIC_MAVEN" -Dmaven.test.skip=true package
+export BASIC_CLI_JAR="$GENAPP_BASIC_ROOT/sdk-tools/basic-cli/target/spp-basic-cli-1.0-SNAPSHOT.jar"
+```
+
 ```bash
 export JAVA_HOME=/home/lidong/sppj/jdk/current
-export BASIC_CLI_JAR="$HOME/sppj/spplang-cd2/basic/sdk-tools/basic-cli/target/spp-basic-cli-1.0-SNAPSHOT.jar"
 "$HOME/sppj/heavy.sh" -m 4 -- tools/build-oracle.sh
 "$HOME/sppj/heavy.sh" -m 4 -- tools/build-spp.sh
 mkdir -p .work/genapp-feat-pilot/replay
-for program in LGACUS01 LGICUS01 LGAPOL01 LGIPOL01 LGUPOL01 LGDPOL01 LGUCUS01 LGUCDB01 LGUCVS01; do
+for program in LGACUS01 LGICUS01 LGAPOL01 LGIPOL01 LGUPOL01 LGDPOL01 LGUCUS01 LGUCDB01 LGUCVS01 LGTESTC1; do
     "$HOME/sppj/heavy.sh" -m 4 -- python3 tools/difftest.py \
         --program "$program" --output ".work/genapp-feat-pilot/replay/$program-difftest.json" || exit
     cmp "evidence/$program-difftest.json" ".work/genapp-feat-pilot/replay/$program-difftest.json" || exit
