@@ -17,7 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import pilot.CustomerMenuArea;
-import pilot.MotorMenuArea;
+import pilot.PolicyMenuArea;
 import pilot.PilotFixture;
 
 public final class CandidateRunner {
@@ -50,7 +50,8 @@ public final class CandidateRunner {
         database.setAutoCommit(false);
         String abend = switch (program) {
             case "LGTESTC1" -> customerMenu(input, image, database, response.putArray("menu"));
-            case "LGTESTP1" -> motorMenu(input, image, database, response.putArray("menu"));
+            case "LGTESTP1" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.MOTOR);
+            case "LGTESTP3" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.HOUSE);
             case "LGUCDB01" -> updateCustomer(image, database, length);
             case "LGUCVS01" -> rewriteCustomer(image, database);
             default -> runEntry(program, image, database, length, input);
@@ -80,7 +81,7 @@ public final class CandidateRunner {
         if (!decision.equals("Continue")) {
             return "";
         }
-        var motor = new MotorArea(image);
+        var policy = new PolicyArea(image, kind.equals("House") ? PolicyArea.Layout.HOUSE : PolicyArea.Layout.MOTOR);
         return switch (program) {
             case "LGICUS01" -> {
                 inquireCustomer(image, database);
@@ -88,14 +89,14 @@ public final class CandidateRunner {
             }
             case "LGACUS01" -> addCustomer(image, database);
             case "LGUCUS01" -> updateCustomer(image, database, PilotFixture.BUFFER_LENGTH);
-            case "LGAPOL01" -> addPolicy(image, motor, database, kind, clock(input));
+            case "LGAPOL01" -> addPolicy(image, policy, database, kind, clock(input));
             case "LGIPOL01" -> {
-                inquirePolicy(image, motor, database, kind);
+                inquirePolicy(image, policy, database, kind);
                 yield "";
             }
-            case "LGUPOL01" -> updatePolicy(image, motor, database, clock(input));
+            case "LGUPOL01" -> updatePolicy(image, policy, database, kind, clock(input));
             case "LGDPOL01" -> {
-                deletePolicy(image, motor, database);
+                deletePolicy(image, policy, database);
                 yield "";
             }
             default -> throw new IllegalArgumentException("Unsupported S++ program " + program);
@@ -161,31 +162,35 @@ public final class CandidateRunner {
         return messages;
     }
 
-    private String motorMenu(JsonNode input, byte[] image, Connection database, ArrayNode replies) throws Exception {
+    private String policyMenu(JsonNode input, byte[] image, Connection database, ArrayNode replies,
+                              PolicyMenuArea layout) throws Exception {
+        boolean house = layout == PolicyMenuArea.HOUSE;
+        String suffix = house ? "HOU" : "MOT";
+        String finishScenario = house ? "finishHousePolicyAction" : "finishPolicyAction";
         PilotFixture.initializeLocalArea(image);
-        var fields = MotorMenuArea.request(input.required("menu"));
+        var fields = layout.request(input.required("menu"));
         var request = PilotFixture.JSON.createObjectNode();
         request.putObject("policyMenuRequest").set("option", fields.required("option"));
         request.putObject("policyMenuDecision");
         String action = scenarios.invoke("choosePolicyAction", request)
             .required("policyMenuDecision").required("action").asText();
-        Properties messages = menuMessages("motor");
+        Properties messages = menuMessages(house ? "house" : "motor");
         if (action.equals("Inquire") || action.equals("Update")) {
-            PilotFixture.put(image, 0, 6, "01IMOT");
-            MotorMenuArea.select(image, fields);
+            PilotFixture.put(image, 0, 6, "01I" + suffix);
+            layout.select(image, fields);
             String abend = runEntry("LGIPOL01", image, database, PilotFixture.BUFFER_LENGTH, input);
             if (!abend.isEmpty()) {
                 return abend;
             }
             boolean missing = positiveReturnCode(image);
             if (!missing) {
-                MotorMenuArea.project(image, fields);
+                layout.project(image, fields);
             }
-            replyToPolicy("Inquire", image, database, replies, fields, messages);
+            replyToPolicy("Inquire", image, database, replies, fields, messages, layout, finishScenario);
             if (missing || action.equals("Inquire")) {
                 return "";
             }
-            fields = MotorMenuArea.request(input.required("edit"));
+            fields = layout.request(input.required("edit"));
         }
         String backend = switch (action) {
             case "Add" -> "LGAPOL01";
@@ -194,41 +199,45 @@ public final class CandidateRunner {
             default -> "";
         };
         if (backend.isEmpty()) {
-            replyToPolicy(action, image, database, replies, fields, messages);
+            replyToPolicy(action, image, database, replies, fields, messages, layout, finishScenario);
             return "";
         }
-        PilotFixture.put(image, 0, 6, switch (action) {
-            case "Add" -> "01AMOT";
-            case "Delete" -> "01DMOT";
-            default -> "01UMOT";
-        });
+        PilotFixture.put(image, 0, 6, (switch (action) {
+            case "Add" -> "01A";
+            case "Delete" -> "01D";
+            default -> "01U";
+        }) + suffix);
         if (action.equals("Delete")) {
-            MotorMenuArea.select(image, fields);
+            layout.select(image, fields);
         } else {
-            MotorMenuArea.prepareWrite(image, fields);
+            layout.prepareWrite(image, fields);
         }
         String abend = runEntry(backend, image, database, PilotFixture.BUFFER_LENGTH, input);
         if (abend.isEmpty()) {
             if (!positiveReturnCode(image) && !action.equals("Delete")) {
-                MotorMenuArea.setAssignedKeys(image, fields);
+                layout.setAssignedKeys(image, fields);
             }
-            replyToPolicy(action, image, database, replies, fields, messages);
+            replyToPolicy(action, image, database, replies, fields, messages, layout, finishScenario);
         }
         return abend;
     }
 
     private void replyToPolicy(String action, byte[] image, Connection database, ArrayNode replies,
-                               ObjectNode fields, Properties messages) throws Exception {
+                               ObjectNode fields, Properties messages, PolicyMenuArea layout,
+                               String finishScenario) throws Exception {
         var request = PilotFixture.JSON.createObjectNode();
         request.putObject("policyMenuReply").put("action", action)
             .put("failed", positiveReturnCode(image)).put("missingCustomer", PilotFixture.read(image, 6, 2).equals("70"));
         request.putObject("policyMenuDecision");
-        var decision = scenarios.invoke("finishPolicyAction", request).required("policyMenuDecision");
+        var decision = scenarios.invoke(finishScenario, request).required("policyMenuDecision");
         if (decision.required("rollback").asBoolean()) {
             database.rollback();
         }
         if (decision.required("clearDeletedFacts").asBoolean()) {
-            MotorMenuArea.clearDeletedFacts(fields);
+            layout.clearDeletedFacts(fields);
+        }
+        if (decision.required("clearOption").asBoolean()) {
+            fields.put("option", " ");
         }
         replies.add(fields.put("message", messages.getProperty(decision.required("message").asText())));
         if (decision.required("repeatReply").asBoolean()) {
@@ -428,9 +437,9 @@ public final class CandidateRunner {
         return "";
     }
 
-    private String addPolicy(byte[] image, MotorArea motor, Connection database, String kind,
+    private String addPolicy(byte[] image, PolicyArea policy, Connection database, String kind,
                              LocalDateTime time) throws Exception {
-        var plan = store("motorInsertResult", "Success", "Success", kind, PilotFixture.BUFFER_LENGTH, false);
+        var plan = store("policyInsertResult", "Success", "Success", kind, PilotFixture.BUFFER_LENGTH, false);
         writeStatus(image, plan);
         if (!plan.required("applyChanges").asBoolean()) {
             return "";
@@ -440,80 +449,82 @@ public final class CandidateRunner {
         try {
             id = insertKey(database,
                 "INSERT INTO POLICY (CUSTOMERNUMBER, ISSUEDATE, EXPIRYDATE, POLICYTYPE, LASTCHANGED, BROKERID, BROKERSREFERENCE, PAYMENT) "
-                + "VALUES (?, ?, ?, 'M', ?, ?, ?, ?)", motor.customerNumber(),
-                motor.get(28, 10), motor.get(38, 10), Timestamp.valueOf(time), motor.number(74, 10),
-                motor.get(84, 10), motor.number(94, 6));
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", policy.customerNumber(),
+                policy.get(28, 10), policy.get(38, 10), policy.layout.code, Timestamp.valueOf(time), policy.number(74, 10),
+                policy.get(84, 10), policy.number(94, 6));
             status = "Success";
         } catch (SQLException failure) {
             status = "23506".equals(failure.getSQLState()) ? "ForeignKey" : "Error";
         }
-        var parent = store("motorInsertResult", status, "Success", kind, PilotFixture.BUFFER_LENGTH, false);
+        var parent = store("policyInsertResult", status, "Success", kind, PilotFixture.BUFFER_LENGTH, false);
         writeStatus(image, parent);
         if (!parent.required("applyChanges").asBoolean()) {
             return "";
         }
         PilotFixture.put(image, 18, 10, PilotFixture.digits(id, 10));
-        motor.revision(time);
-        Object[] child = Arrays.copyOf(motor.motorFields(), 10);
-        System.arraycopy(child, 0, child, 1, 9);
+        policy.revision(time);
+        Object[] values = policy.childFields();
+        Object[] child = new Object[values.length + 1];
         child[0] = id;
-        status = update(database, "INSERT INTO MOTOR VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", child);
+        System.arraycopy(values, 0, child, 1, values.length);
+        String placeholders = String.join(", ", java.util.Collections.nCopies(child.length, "?"));
+        status = update(database, "INSERT INTO " + policy.layout.table + " VALUES (" + placeholders + ")", child);
         if (!status.equals("Success")) {
             PilotFixture.put(image, 6, 2, "90");
             return "LGSQ";
         }
-        status = update(database, "INSERT INTO KSDSPOLY VALUES (?, ?)", motor.key(), motor.record());
+        status = update(database, "INSERT INTO KSDSPOLY VALUES (?, ?)", policy.key(), policy.record());
         writeStatus(image, store("policyVsamInsert", "Success", status));
         return "";
     }
 
-    private void inquirePolicy(byte[] image, MotorArea motor, Connection database, String kind) throws Exception {
+    private void inquirePolicy(byte[] image, PolicyArea policy, Connection database, String kind) throws Exception {
         try (var sql = database.prepareStatement(
-                "SELECT P.*, M.MAKE, M.MODEL, M.VALUE, M.REGNUMBER, M.COLOUR, M.CC, M.YEAROFMANUFACTURE, M.PREMIUM, M.ACCIDENTS "
-                + "FROM POLICY P INNER JOIN MOTOR M ON M.POLICYNUMBER = P.POLICYNUMBER "
-                + "WHERE P.CUSTOMERNUMBER = ? AND P.POLICYNUMBER = ?")) {
-            sql.setInt(1, motor.customerNumber());
-            sql.setInt(2, motor.policyNumber());
+                "SELECT * FROM GENAPP_" + policy.layout.table + " WHERE CUSTOMERNUMBER = ? AND POLICYNUMBER = ?")) {
+            sql.setInt(1, policy.customerNumber());
+            sql.setInt(2, policy.policyNumber());
             try (var rows = sql.executeQuery()) {
                 boolean present = rows.next();
-                var status = store("motorInquiryResult", present ? "Success" : "NoRow", "Success",
+                var status = store("policyInquiryResult", present ? "Success" : "NoRow", "Success",
                                    kind, PilotFixture.BUFFER_LENGTH, false);
                 writeStatus(image, status);
                 if (status.required("applyChanges").asBoolean()) {
-                    motor.project(rows);
+                    policy.project(rows);
                 }
             }
         } catch (SQLException failure) {
-            writeStatus(image, store("motorInquiryResult", "Error", "Success", kind, PilotFixture.BUFFER_LENGTH, false));
+            writeStatus(image, store("policyInquiryResult", "Error", "Success", kind, PilotFixture.BUFFER_LENGTH, false));
         }
     }
 
-    private String updatePolicy(byte[] image, MotorArea motor, Connection database, LocalDateTime time) throws Exception {
-        LocalDateTime revision = policyRevision(database, motor, true);
-        boolean matching = revision != null && motor.revision().equals(MotorArea.timestamp(revision));
-        var plan = store("motorUpdatePlan", revision == null ? "NoRow" : "Success", "Success",
-                         "Motor", PilotFixture.BUFFER_LENGTH, matching);
+    private String updatePolicy(byte[] image, PolicyArea policy, Connection database, String kind, LocalDateTime time) throws Exception {
+        LocalDateTime revision = policyRevision(database, policy, true);
+        boolean matching = revision != null && policy.revision().equals(PolicyArea.timestamp(revision));
+        var plan = store("policyUpdatePlan", revision == null ? "NoRow" : "Success", "Success",
+                         kind, PilotFixture.BUFFER_LENGTH, matching);
         writeStatus(image, plan);
         if (plan.required("applyChanges").asBoolean()) {
-            Object[] child = Arrays.copyOf(motor.motorFields(), 10);
-            child[9] = motor.policyNumber();
+            var values = policy.childFields();
+            var child = Arrays.copyOf(values, values.length + 1);
+            child[values.length] = policy.policyNumber();
+            String assignments = Arrays.stream(policy.layout.columns).map(column -> column.name() + "=?")
+                .collect(java.util.stream.Collectors.joining(", "));
             String result = update(database,
-                "UPDATE MOTOR SET MAKE=?, MODEL=?, VALUE=?, REGNUMBER=?, COLOUR=?, CC=?, YEAROFMANUFACTURE=?, PREMIUM=?, ACCIDENTS=? WHERE POLICYNUMBER=?",
-                child);
+                "UPDATE " + policy.layout.table + " SET " + assignments + " WHERE POLICYNUMBER=?", child);
             if (!result.equals("Success")) {
                 return "";
             }
             update(database, "UPDATE POLICY SET ISSUEDATE=?, EXPIRYDATE=?, LASTCHANGED=?, BROKERID=?, BROKERSREFERENCE=? WHERE POLICYNUMBER=?",
-                motor.get(28, 10), motor.get(38, 10), Timestamp.valueOf(time), motor.number(74, 10), motor.get(84, 10), motor.policyNumber());
-            LocalDateTime persisted = policyRevision(database, motor, false);
+                policy.get(28, 10), policy.get(38, 10), Timestamp.valueOf(time), policy.number(74, 10), policy.get(84, 10), policy.policyNumber());
+            LocalDateTime persisted = policyRevision(database, policy, false);
             if (persisted == null) {
                 database.rollback();
             } else {
-                motor.revision(persisted);
+                policy.revision(persisted);
             }
         }
         String vsam = update(database, "UPDATE KSDSPOLY SET RECORD_BYTES=? WHERE RECORD_KEY=?",
-            motor.record(), motor.key());
+            policy.record(), policy.key());
         var status = store("policyVsamUpdate", vsam.equals("NoRow") ? vsam : "Success", vsam);
         writeStatus(image, status);
         if ("Abend".equals(status.required("decision").asText())) {
@@ -522,28 +533,28 @@ public final class CandidateRunner {
         return "";
     }
 
-    private static LocalDateTime policyRevision(Connection database, MotorArea motor, boolean lock)
+    private static LocalDateTime policyRevision(Connection database, PolicyArea policy, boolean lock)
         throws SQLException {
         String query = "SELECT LASTCHANGED FROM POLICY WHERE CUSTOMERNUMBER = ? AND POLICYNUMBER = ?";
         if (lock) {
             query += " FOR UPDATE";
         }
         try (var sql = database.prepareStatement(query)) {
-            sql.setInt(1, motor.customerNumber());
-            sql.setInt(2, motor.policyNumber());
+            sql.setInt(1, policy.customerNumber());
+            sql.setInt(2, policy.policyNumber());
             try (var rows = sql.executeQuery()) {
                 return rows.next() ? rows.getObject(1, LocalDateTime.class) : null;
             }
         }
     }
 
-    private void deletePolicy(byte[] image, MotorArea motor, Connection database) throws Exception {
+    private void deletePolicy(byte[] image, PolicyArea policy, Connection database) throws Exception {
         String deleted = update(database, "DELETE FROM POLICY WHERE CUSTOMERNUMBER = ? AND POLICYNUMBER = ?",
-                                motor.customerNumber(), motor.policyNumber());
+                                policy.customerNumber(), policy.policyNumber());
         var status = store("policyDeleteResult", deleted.equals("NoRow") ? "Success" : deleted, "Success");
         writeStatus(image, status);
         if (status.required("applyChanges").asBoolean()) {
-            String vsam = update(database, "DELETE FROM KSDSPOLY WHERE RECORD_KEY = ?", motor.key());
+            String vsam = update(database, "DELETE FROM KSDSPOLY WHERE RECORD_KEY = ?", policy.key());
             writeStatus(image, store("policyVsamDelete", "Success", vsam));
         }
     }

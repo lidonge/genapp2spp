@@ -55,6 +55,10 @@
     {
       "when": "Unknown request",
       "then": "Return 99 without deleting."
+    },
+    {
+      "when": "House route",
+      "then": "House deletion reuses the type-independent parent delete with a cascade to the House child."
     }
   ],
   "branches": [

@@ -1,0 +1,16 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+readonly Scenario serial finishHousePolicyAction(PolicyMenuReply, PolicyMenuDecision) {
+    classifyHousePolicyMenu;
+}
+
+atomic calculate classifyHousePolicyMenu(PolicyMenuReply, PolicyMenuDecision) {
+    classifyPolicyMenu(PolicyMenuReply, PolicyMenuDecision);
+    PolicyMenuDecision.repeatReply = false;
+    PolicyMenuDecision.clearOption = PolicyMenuDecision.clearDeletedFacts;
+    if (PolicyMenuReply.action == PolicyMenuAction.Add && PolicyMenuReply.failed) {
+        PolicyMenuDecision.message = PolicyMenuMessage.None;
+    }
+}

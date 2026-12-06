@@ -5,26 +5,28 @@ package pilot.oracle;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import free.cobol2java.java.CellValue;
-import pilot.MotorMenuArea;
+import pilot.PolicyMenuArea;
 
-final class OracleMotorMenu {
+final class OraclePolicyMenu {
     private final JsonNode request;
     private final ArrayNode replies;
+    private final PolicyMenuArea layout;
     private int receives;
 
-    OracleMotorMenu(JsonNode request, ArrayNode replies) {
+    OraclePolicyMenu(JsonNode request, ArrayNode replies, PolicyMenuArea layout) {
         this.request = request;
         this.replies = replies;
+        this.layout = layout;
     }
 
     void receive(CellValue map) {
-        var values = MotorMenuArea.request(request.required(receives++ == 0 ? "menu" : "edit"));
-        for (var field : MotorMenuArea.Field.values()) {
-            map.characters(field.mapOffset, field.mapWidth, values.required(field.name).asText(), false);
+        var values = layout.request(request.required(receives++ == 0 ? "menu" : "edit"));
+        for (var field : layout.fields()) {
+            map.characters(field.mapOffset(), field.mapWidth(), values.required(field.name()).asText(), false);
         }
     }
 
     void send(CellValue map) {
-        replies.add(MotorMenuArea.response(map::state));
+        replies.add(layout.response(map::state));
     }
 }

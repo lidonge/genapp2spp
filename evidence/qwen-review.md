@@ -28,3 +28,5 @@
 | LGTESTP1 | 按 1、2、3、4 分流 | 草稿只生成分流。修正 Role 引用和未知选项，补充成功与失败消息、rollback、重置和重复删除响应。 |
 
 规范化后的 S++ 使用自己的角色名和语义 Enum，并将定长显示、VSAM 编解码和 SQL 绑定交由 APP 适配器。 [运行业务证据](../REPORT.md)
+
+`LGTESTP3` 的 SPEC 先通过 Leadkit render。Qwen 草稿采用成功删除需要清理字段的分支。人工复用了已验证的菜单分类，修正草稿的失败回滚范围、成功状态和响应次数。House 新增失败文本写入 Motor 字段，House 响应具有空的消息。SPEC 及 S++ 对记录为 `lead-corrected`。

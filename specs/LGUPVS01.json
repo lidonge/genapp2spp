@@ -47,6 +47,10 @@
     {
       "when": "Rewrite fails",
       "then": "Set 82 then abend LGV4."
+    },
+    {
+      "when": "House route",
+      "then": "House rewrite uses property type, bedrooms, value, postcode and the first nine bytes of house name."
     }
   ],
   "branches": [],

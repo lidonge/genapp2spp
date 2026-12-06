@@ -12,6 +12,6 @@ atomic calculate decideLGUPDB01(StoreFacts, StoreDecision) {
     }
 }
 
-readonly Scenario serial motorUpdatePlan(StoreFacts, StoreDecision) {
+readonly Scenario serial policyUpdatePlan(StoreFacts, StoreDecision) {
     decideLGUPDB01;
 }

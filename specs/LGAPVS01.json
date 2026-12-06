@@ -39,6 +39,10 @@
     {
       "when": "Non-normal write response",
       "then": "Return 80 with normal CICS return."
+    },
+    {
+      "when": "House route",
+      "then": "House payload is property type, bedrooms, value, postcode and the first nine bytes of house name."
     }
   ],
   "branches": [],

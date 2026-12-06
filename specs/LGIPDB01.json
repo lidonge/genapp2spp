@@ -59,6 +59,14 @@
     {
       "when": "Unsupported identifier",
       "then": "Return 99. Other policy types and commercial queries are separate upstream routes."
+    },
+    {
+      "when": "House route",
+      "then": "Recognize House inquiry after case folding. Join POLICY and HOUSE on policy number and filter by both keys."
+    },
+    {
+      "when": "House route",
+      "then": "Project common fields, exactly 58 House bytes and FINAL after success. A found row needs 158 bytes. SQL no-row and other faults remain distinct."
     }
   ],
   "branches": [

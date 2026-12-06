@@ -1,6 +1,6 @@
 # IBM CICS GENAPP / before → after
 
-客户新增、查询和更新，以及 Motor 出单、查询、更新和删除均可通过 headless 请求完成。每一步比较完整 32,500-byte COMMAREA、abend 与 H2/VSAM 状态。前台另比较普通响应字段，客户前台还比较 `GENACNTL` 队列。 **396 个独立用例和 8 步连续生命周期，404 次操作均匹配。** [生命周期](evidence/motor-lifecycle.json) · [独立差分](REPORT.md#差分成绩)
+客户新增、查询和更新，以及 Motor 和 House 出单、查询、更新和删除均可通过 headless 请求完成。每一步比较完整 32,500-byte COMMAREA、abend 与 H2/VSAM 状态。前台另比较普通响应字段，客户前台还比较 `GENACNTL` 队列。 **438 个独立用例和两条各 8 步的连续生命周期，454 次操作均匹配。** [生命周期](evidence/motor-lifecycle.json) · [独立差分](REPORT.md#差分成绩)
 
 | Program | COBOL 物理行 | S++ 物理行 |
 | --- | ---: | ---: |
@@ -15,7 +15,7 @@
 | LGUCVS01 | 136 | 27 |
 | LGTESTC1 | 347 | 73 |
 | LGAPOL01 | 169 | 15 |
-| LGAPDB01 | 595 | 23 |
+| LGAPDB01 | 595 | 24 |
 | LGAPVS01 | 188 | 14 |
 | LGIPOL01 | 139 | 7 |
 | LGIPDB01 | 1,030 | 21 |
@@ -25,13 +25,16 @@
 | LGDPOL01 | 186 | 23 |
 | LGDPDB01 | 245 | 7 |
 | LGDPVS01 | 132 | 14 |
-| LGTESTP1 | 318 | 83 |
-| **合计** | **6,085** | **488** |
+| LGTESTP1 | 318 | 85 |
+| LGTESTP3 | 299 | 16 |
+| **合计** | **6,384** | **507** |
 
-另有 72 行共享 S++、7 行 APP 声明和 24 行前台 locale resources。候选侧 Java adapter 与 harness 共 1,160 行，用于迁移期绑定 COMMAREA、模拟 VSAM 和 Db2 并运行对照。Oracle 侧 Java adapter 另计 587 行。COBOL 按完整文件计，包含 pilot 范围外的险种分支和 BMS 终端控制。S++ 按对应文件计。 [范围与工具链](evidence/toolchain.md)
+另有 72 行共享 S++、7 行 APP 声明和 34 行前台 locale resources。候选侧 Java adapter 与 harness 共 1,220 行，用于迁移期绑定 COMMAREA、模拟 VSAM 和 Db2 并运行对照。Oracle 侧 Java adapter 另计 595 行。COBOL 按完整文件计，包含 pilot 范围外的险种分支和 BMS 终端控制。S++ 按对应文件计。 [范围与工具链](evidence/toolchain.md)
 
 **兼容边界**　客户 Db2 无匹配行时返回 01，KSDSCUST 仍可写入。客户 VSAM REWRITE 失败时产生 82 / LGV2，并回滚已经成功的 Db2 UPDATE。Motor 的陈旧 revision 仍阻止 Db2 更新，成功 CLOSE 将返回码改为 00，随后 VSAM 镜像被改写。 [客户更新](evidence/LGUCUS01-difftest.json) · [Motor 更新](evidence/LGUPOL01-difftest.json)
 
 **客户前台**　更新先读取联系人，再提交独立的编辑字段。Email 保留 BMS 的 27 字节输入宽度，新增和更新将 postcode 转为大写。客户新增成功后更新 `GENACNTL`，保留原程序从第二条开始查找 high-customer 记录的行为。 [客户前台差分](evidence/LGTESTC1-difftest.json)
 
 **Motor 前台**　更新沿用首次查询取得的 policy number 和 revision。删除成功产生两条相同的响应，清除原程序指定的字段并保留请求中的 premium 与 accidents。 [Motor 前台差分](evidence/LGTESTP1-difftest.json)
+
+**House 前台**　同一数据库依次执行客户新增、查询及 House 出单、查询、更新、回查、删除和缺行查询。删除成功仅发送一次，House 新增失败的响应消息为空。 [House 生命周期](evidence/house-lifecycle.json)

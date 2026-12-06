@@ -5,9 +5,10 @@ domain genapp;
 atomic calculate decideLGAPDB01(StoreFacts, StoreDecision) {
     StoreDecision.returnCode = ReturnCode.Ok;
     StoreDecision.applyChanges = false;
-    if (StoreFacts.requestKind != RequestKind.Motor) {
+    if (StoreFacts.requestKind != RequestKind.Motor && StoreFacts.requestKind != RequestKind.House) {
         StoreDecision.returnCode = ReturnCode.Unsupported;
-    } else if (StoreFacts.areaLength < MotorLength) {
+    } else if ((StoreFacts.requestKind == RequestKind.Motor && StoreFacts.areaLength < MotorLength) ||
+               (StoreFacts.requestKind == RequestKind.House && StoreFacts.areaLength < HouseLength)) {
         StoreDecision.returnCode = ReturnCode.ShortArea;
     } else if (StoreFacts.sql == StoreResult.ForeignKey) {
         StoreDecision.returnCode = ReturnCode.MissingCustomer;
@@ -18,6 +19,6 @@ atomic calculate decideLGAPDB01(StoreFacts, StoreDecision) {
     }
 }
 
-readonly Scenario serial motorInsertResult(StoreFacts, StoreDecision) {
+readonly Scenario serial policyInsertResult(StoreFacts, StoreDecision) {
     decideLGAPDB01;
 }

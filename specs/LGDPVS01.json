@@ -35,6 +35,10 @@
     {
       "when": "Non-normal delete response",
       "then": "Return 81 with normal CICS return."
+    },
+    {
+      "when": "House route",
+      "then": "House deletion selects the H record key using the original display customer and policy numbers."
     }
   ],
   "branches": [],

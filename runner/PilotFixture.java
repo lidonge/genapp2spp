@@ -39,12 +39,18 @@ public final class PilotFixture {
             seed(connection, "CUSTOMER", input.path("customers"), 10);
             seed(connection, "POLICY", input.path("policies"), 10);
             seed(connection, "MOTOR", input.path("motors"), 10);
+            seed(connection, "HOUSE", input.path("houses"), 7);
             seed(connection, "KSDSCUST", input.path("ksdsCustomer"), 2);
             seed(connection, "KSDSPOLY", input.path("ksdsPolicy"), 2);
             seed(connection, "GENACNTL", input.path("customerControl"), 2);
             if (input.path("rejectCustomerRewrite").asBoolean()) {
                 try (var statement = connection.createStatement()) {
                     statement.executeUpdate("ALTER TABLE KSDSCUST ADD CHECK (SUBSTRING(RECORD_BYTES FROM 1 FOR 1) = X'20')");
+                }
+            }
+            if (input.path("rejectHouseInsert").asBoolean()) {
+                try (var statement = connection.createStatement()) {
+                    statement.executeUpdate("ALTER TABLE HOUSE ADD CHECK (BEDROOMS > 0)");
                 }
             }
             return connection;
@@ -137,11 +143,25 @@ public final class PilotFixture {
                     if (request.has("steps")) {
                         var observations = new ArrayList<Map<String, Object>>();
                         var replies = new ArrayList<byte[]>();
-                        for (JsonNode step : request.required("steps")) {
+                        for (JsonNode originalStep : request.required("steps")) {
+                            ObjectNode step = originalStep.deepCopy();
                             byte[] image = image(step);
                             carry(step, image, replies, "customerFrom", 8, 10);
                             carry(step, image, replies, "policyFrom", 18, 10);
                             carry(step, image, replies, "revisionFrom", 48, 26);
+                            if (step.has("menu")) {
+                                var menu = (ObjectNode) step.required("menu");
+                                if (step.has("customerFrom")) {
+                                    String customer = read(image, 8, 10);
+                                    menu.put("customerNumber", customer);
+                                    if (step.has("edit")) {
+                                        ((ObjectNode) step.required("edit")).put("customerNumber", customer);
+                                    }
+                                }
+                                if (step.has("policyFrom")) {
+                                    menu.put("policyNumber", read(image, 18, 10));
+                                }
+                            }
                             observations.add(observe(program, step, image, database));
                             replies.add(image);
                         }
@@ -181,6 +201,7 @@ public final class PilotFixture {
         for (String table : List.of("CUSTOMER", "CUSTOMER_SECURE", "POLICY", "MOTOR", "KSDSCUST", "KSDSPOLY")) {
             result.put(table, rows(database, "SELECT * FROM " + table + " ORDER BY 1"));
         }
+        result.put("HOUSE", rows(database, "SELECT * FROM HOUSE ORDER BY 1"));
         if (response.has("menu")) {
             result.put("menu", response.required("menu"));
         }

@@ -19,6 +19,7 @@ Role PolicyMenuDecision {
     boolean rollback;
     boolean clearDeletedFacts;
     boolean repeatReply;
+    boolean clearOption;
 }
 
 readonly Scenario serial choosePolicyAction(PolicyMenuRequest, PolicyMenuDecision) {
@@ -49,6 +50,7 @@ atomic calculate classifyPolicyMenu(PolicyMenuReply, PolicyMenuDecision) {
     PolicyMenuDecision.rollback = false;
     PolicyMenuDecision.clearDeletedFacts = false;
     PolicyMenuDecision.repeatReply = false;
+    PolicyMenuDecision.clearOption = false;
 
     if (PolicyMenuReply.action == PolicyMenuAction.Inquire && PolicyMenuReply.failed) {
         PolicyMenuDecision.message = PolicyMenuMessage.PolicyMissing;

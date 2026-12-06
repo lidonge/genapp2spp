@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGTESTP3/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgtestp3.cbl"
+  },
+  "purpose": "Run a House policy inquiry, add, delete or update from plain request and response fields.",
+  "inputs": [
+    {
+      "name": "Option",
+      "type_or_field": "Exact one-character option: 1 inquire, 2 add, 3 delete, 4 update"
+    },
+    {
+      "name": "Policy keys",
+      "type_or_field": "Customer number and policy number as ten decimal display digits"
+    },
+    {
+      "name": "House facts",
+      "type_or_field": "Issue and expiry dates, property type, bedrooms, value, house name, house number and postcode"
+    },
+    {
+      "name": "Edited facts",
+      "type_or_field": "Second request after successful inquiry for update"
+    },
+    {
+      "name": "Back-end outcome",
+      "type_or_field": "Numeric return code or abend from the most recent linked program"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Action",
+      "type_or_field": "Inquire, Add, Delete, Update, or Invalid"
+    },
+    {
+      "name": "Outcome",
+      "type_or_field": "Semantic message code, number of response events, rollback and reset decisions"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Option 1",
+      "then": "Inquire with both supplied keys and return the projected policy only when the read succeeds"
+    },
+    {
+      "when": "Option 2",
+      "then": "Add for the submitted customer. Default payment and broker number to zero and broker reference to blanks. Return the assigned policy number and clear the option after success"
+    },
+    {
+      "when": "Add returns 70",
+      "then": "Roll back and initialize the COMMAREA. The diagnostic goes to the unrelated Motor reply field, so the House response message is empty."
+    },
+    {
+      "when": "Add returns any other positive code",
+      "then": "Roll back and initialize the COMMAREA. The diagnostic goes to the unrelated Motor reply field, so the House response message is empty."
+    },
+    {
+      "when": "Option 3",
+      "then": "Delete using both supplied keys"
+    },
+    {
+      "when": "Delete succeeds",
+      "then": "Clear issue and expiry dates, all six House facts and the option. Return PolicyDeleted once."
+    },
+    {
+      "when": "Delete returns positive",
+      "then": "Roll back, emit PolicyDeleteFailed, and initialize the COMMAREA"
+    },
+    {
+      "when": "Option 4",
+      "then": "Inquire with both keys first. Send the current policy on success, then accept a second request"
+    },
+    {
+      "when": "Update after successful inquiry",
+      "then": "Use the edited customer and fields. Retain the policy number and revision from inquiry. Reset payment and broker facts like add"
+    },
+    {
+      "when": "Update succeeds",
+      "then": "Return PolicyUpdated with the customer and policy numbers and clear the option"
+    },
+    {
+      "when": "Update returns positive",
+      "then": "Emit PolicyUpdateFailed and initialize the COMMAREA"
+    },
+    {
+      "when": "Inquiry returns positive",
+      "then": "Emit PolicyMissing and initialize the COMMAREA"
+    },
+    {
+      "when": "Unknown option",
+      "then": "Emit InvalidPolicyOption with no linked call"
+    },
+    {
+      "when": "A linked program abends",
+      "then": "Propagate immediately and skip the remaining menu actions"
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [
+    {
+      "callee": "LGIPOL01",
+      "when": "Options 1 or 4",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, 32500 bytes"
+        }
+      ],
+      "reply": []
+    },
+    {
+      "callee": "LGAPOL01",
+      "when": "Option 2",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, 32500 bytes"
+        }
+      ],
+      "reply": []
+    },
+    {
+      "callee": "LGDPOL01",
+      "when": "Option 3",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, 32500 bytes"
+        }
+      ],
+      "reply": []
+    },
+    {
+      "callee": "LGUPOL01",
+      "when": "Option 4 after successful inquiry",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, 32500 bytes"
+        }
+      ],
+      "reply": []
+    }
+  ],
+  "invariants": [
+    "BMS fields are plain request and response fields. APP owns fixed-width conversion and message text.",
+    "The property value is a persisted policy attribute. No quantum transfers.",
+    "The COMMAREA is local working storage. Do not consume opaque inbound COMMAREA as a policy request."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgtestp3.cbl:32",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "A-GAIN",
+        "at": "lgtestp3.cbl:50",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ENDIT-STARTIT",
+        "at": "lgtestp3.cbl:238",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ENDIT",
+        "at": "lgtestp3.cbl:244",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "CLEARIT",
+        "at": "lgtestp3.cbl:254",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-ADD",
+        "at": "lgtestp3.cbl:267",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-UPD",
+        "at": "lgtestp3.cbl:277",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-DELETE",
+        "at": "lgtestp3.cbl:281",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-DATA",
+        "at": "lgtestp3.cbl:285",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ERROR-OUT",
+        "at": "lgtestp3.cbl:289",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate classifyHousePolicyMenu(PolicyMenuReply, PolicyMenuDecision)"
+  }
+}

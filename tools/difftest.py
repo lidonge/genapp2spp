@@ -17,7 +17,7 @@ REQUESTS = dict(zip(PROGRAMS, ("01ACUS", "01ICUS", "01AMOT", "01IMOT", "01UMOT",
 CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
 PROGRAMS += CUSTOMER_UPDATE
 REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
-MENUS = ("LGTESTC1", "LGTESTP1")
+MENUS = ("LGTESTC1", "LGTESTP1", "LGTESTP3")
 PROGRAMS += MENUS
 
 
@@ -239,6 +239,70 @@ def motor_menu_cases(rng):
     yield case("update-missing-vsam-backout", "4", [""], expected_code=81, abend="LGV3", indexed=False)
 
 
+def house_input(rng, program, name, length, expected, *, seed=True, indexed=True, owner=True,
+                request=None, stale=False):
+    request = request or REQUESTS[program][:3] + "HOU"
+    row = motor_input(rng, program, name, length, expected, seeded=False, indexed=False,
+                      owner=owner, request=request, old=stale)
+    if owner and seed:
+        row["policies"] = [[2020001, 1234567, "2025-01-01", "2027-01-01", "H",
+                            "2025-01-02 03:04:05.123456", 345, "BROKER", 111, 12]]
+        row["houses"] = [[2020001, "BUNGALOW", 3, 12345678, "WILLOW", "42B", "AB12CD"]]
+    if indexed:
+        key = "H00012345670002020001"
+        data = key + "BUNGALOW".ljust(15) + "00312345678" + "AB12CD".ljust(8) + "WILLOW".ljust(9)
+        row["ksdsPolicy"] = [[key, base64.b64encode(data.encode()).decode()]]
+    image = bytearray(base64.b64decode(row["commarea"]))
+    for offset, value, width in (
+        (100, "TERRACE", 15), (115, "999", 3), (118, "87654321", 8),
+        (126, "OLD RIVER HOUSE", 20), (146, "123B", 4), (150, "EC1A 1BB", 8),
+    ):
+        put(image, offset, value, width)
+    row["commarea"] = base64.b64encode(image).decode()
+    return row
+
+
+def house_menu_case(rng, name, option, messages, *, index=0, length=32500, expected_code=0, abend="", **seed):
+    row = house_input(rng, "LGAPOL01", name, length, {"code": expected_code, "abend": abend}, **seed)
+    fields = dict(option=option, customerNumber="0001234567", policyNumber="0002020001",
+                  issueDate="2026-12-04", expiryDate="2027-12-04", propertyType=f"Terrace {index}",
+                  bedrooms=f"{index:03}", value=f"{99000000 + index:08}", houseName="OLD RIVER HOUSE",
+                  houseNumber="123B", postcode="EC1A 1BB")
+    row.update(program="LGTESTP3", menu=fields, edit={**fields, "policyNumber": "0009999999",
+                                                    "houseName": "ORCHARD HOUSE"}, expectedMessages=messages)
+    return row
+
+
+def house_menu_cases(rng):
+    operations = (("1", [""]), ("2", ["New House Policy Inserted"]),
+                  ("3", ["House Policy Deleted"]), ("4", ["", "House Policy Updated"]))
+    for index in range(32):
+        option, messages = operations[index % 4]
+        seed = option != "2"
+        yield house_menu_case(rng, f"generated-{index:02}", option, messages, index=index,
+                              length=(0, 1, 158, 32500)[index // 4 % 4], seed=seed, indexed=seed)
+    for option in ("9", ""):
+        yield house_menu_case(rng, "option-invalid" if option else "option-empty", option,
+                              ["Please enter a valid option"])
+    for option in ("1", "4"):
+        yield house_menu_case(rng, f"missing-policy-option-{option}", option, ["No data was returned."],
+                              seed=False, indexed=False)
+    yield house_menu_case(rng, "add-missing-customer-blank-reply", "2", [""],
+                          seed=False, indexed=False, owner=False)
+    bad_issue = house_menu_case(rng, "add-invalid-date-blank-reply", "2", [""], seed=False, indexed=False)
+    bad_issue["menu"]["issueDate"] = "2001-02-29"
+    yield bad_issue
+    bad_child = house_menu_case(rng, "add-house-child-backout", "2", [], expected_code=90, abend="LGSQ",
+                                seed=False, indexed=False)
+    bad_child.update(rejectHouseInsert=True, expectedHouseRows=0)
+    yield bad_child
+    yield house_menu_case(rng, "delete-missing-vsam-backout", "3", ["Error Deleting House Policy"], indexed=False)
+    yield house_menu_case(rng, "delete-missing-policy", "3", ["Error Deleting House Policy"],
+                          seed=False, indexed=False)
+    yield house_menu_case(rng, "update-missing-vsam-backout", "4", [""], expected_code=81, abend="LGV3",
+                          indexed=False)
+
+
 def policy_cases(program, rng):
     for index in range(24):
         options = {"seeded": program != "LGAPOL01", "indexed": program != "LGAPOL01"}
@@ -279,6 +343,8 @@ def cases(program):
         return customer_menu_cases(rng)
     if program == "LGTESTP1":
         return motor_menu_cases(rng)
+    if program == "LGTESTP3":
+        return house_menu_cases(rng)
     return policy_cases(program, rng)
 
 
@@ -299,6 +365,32 @@ def lifecycle_case():
     missing = motor_input(rng, "LGIPOL01", "08-deleted-inquiry", 32500, 1, seeded=False, indexed=False)
     missing.update(customerFrom=0, policyFrom=2)
     return {"case": "motor-lifecycle", "steps": [customer, inquire, add, inquiry, update, after_update, delete, missing]}
+
+
+def house_lifecycle():
+    rng = random.Random(20261204)
+    customer = customer_input(rng, "01-customer-add", 32500, "1980-02-29", 1, 0)
+    inquire = fixture("02-customer-inquiry", rng, 0, 32500, [], 0, customerFrom=0)
+    operations = (
+        ("03-house-add", "2", ["New House Policy Inserted"]),
+        ("04-house-inquiry", "1", [""]),
+        ("05-house-update", "4", ["", "House Policy Updated"]),
+        ("06-updated-inquiry", "1", [""]),
+        ("07-house-delete", "3", ["House Policy Deleted"]),
+        ("08-deleted-inquiry", "1", ["No data was returned."]),
+    )
+    steps = [customer, inquire]
+    for index, (name, option, messages) in enumerate(operations):
+        step = house_menu_case(rng, name, option, messages, seed=False, indexed=False)
+        step.update(customerFrom=0, expectedHouseRows=int(index < 4))
+        if index:
+            step["policyFrom"] = 2
+        if index == 2:
+            step["clock"] = "2026-12-04T12:01:00.123456"
+        if index in (2, 3):
+            step["expectedHouseName"] = "ORCHARD HOUSE"
+        steps.append(step)
+    return {"case": "house-lifecycle", "steps": steps}
 
 
 def describe_lifecycle(case, legacy, candidate):
@@ -384,6 +476,10 @@ def describe(case, legacy, spp):
             difference["customerWriteExpectation"] = {
                 "expected": {"customer": case["writeCustomer"], "ksdscust": case["writeVsam"]},
             }
+    if "expectedHouseRows" in case and len(legacy["HOUSE"]) != case["expectedHouseRows"]:
+        difference["houseStateExpectation"] = {"expectedRows": case["expectedHouseRows"], "legacy": legacy["HOUSE"]}
+    if "expectedHouseName" in case and [row[4].rstrip() for row in legacy["HOUSE"]] != [case["expectedHouseName"]]:
+        difference["houseUpdateExpectation"] = {"expectedName": case["expectedHouseName"], "legacy": legacy["HOUSE"]}
     if case["program"] in MENUS:
         messages = [reply["message"] for reply in legacy["menu"]]
         if messages != case["expectedMessages"]:
@@ -392,6 +488,8 @@ def describe(case, legacy, spp):
     observations = []
     for result, area in ((legacy, left), (spp, right)):
         db = {key: value for key, value in result.items() if key not in ("commarea", "abend", "menu")}
+        if not case.get("observeHouse") and case["program"] != "LGTESTP3" and not db["HOUSE"]:
+            db.pop("HOUSE")
         observations.append({
             "sha256": digest(area), "bytes": len(area), "returnCode": area[6:8].decode(),
             "abend": result["abend"], "dbSha256": digest(json.dumps(db, sort_keys=True).encode()),
@@ -411,9 +509,9 @@ def main():
     parser.add_argument("--program", choices=PROGRAMS, default="LGICUS01")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--case", help="run one named case")
-    parser.add_argument("--lifecycle", action="store_true")
+    parser.add_argument("--lifecycle", nargs="?", const="motor", choices=("motor", "house"))
     args = parser.parse_args()
-    fixtures = ([lifecycle_case()] if args.lifecycle else
+    fixtures = ([(house_lifecycle if args.lifecycle == "house" else lifecycle_case)()] if args.lifecycle else
                 [case for case in cases(args.program) if not args.case or case["case"] == args.case])
     if not fixtures:
         parser.error("unknown case")
@@ -423,7 +521,8 @@ def main():
               [describe(*triple) for triple in zip(fixtures, oracle, candidate, strict=True)])
     args.output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     failed = sum(bool(entry["differences"]) for entry in report)
-    print(f"{'motor-lifecycle' if args.lifecycle else args.program} {len(report)} cases, {failed} differ")
+    label = fixtures[0]["case"] if args.lifecycle else args.program
+    print(f"{label} {len(report)} cases, {failed} differ")
     return int(failed != 0)
 
 

@@ -63,6 +63,14 @@
     {
       "when": "Cursor close gives -501",
       "then": "Return immediately with 00. Other close errors return 90."
+    },
+    {
+      "when": "House route",
+      "then": "For House, compare the fetched revision and update the six House columns before updating policy common columns. Preserve payment and commission."
+    },
+    {
+      "when": "House route",
+      "then": "Keep the CLOSE status overwrite and the subsequent VSAM rewrite behavior."
     }
   ],
   "branches": [

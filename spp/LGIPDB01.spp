@@ -5,7 +5,7 @@ domain genapp;
 atomic calculate decideLGIPDB01(StoreFacts, StoreDecision) {
     StoreDecision.returnCode = ReturnCode.Ok;
     StoreDecision.applyChanges = false;
-    if (StoreFacts.requestKind != RequestKind.Motor) {
+    if (StoreFacts.requestKind != RequestKind.Motor && StoreFacts.requestKind != RequestKind.House) {
         StoreDecision.returnCode = ReturnCode.Unsupported;
     } else if (StoreFacts.sql == StoreResult.NoRow) {
         StoreDecision.returnCode = ReturnCode.NoData;
@@ -16,6 +16,6 @@ atomic calculate decideLGIPDB01(StoreFacts, StoreDecision) {
     }
 }
 
-readonly Scenario serial motorInquiryResult(StoreFacts, StoreDecision) {
+readonly Scenario serial policyInquiryResult(StoreFacts, StoreDecision) {
     decideLGIPDB01;
 }

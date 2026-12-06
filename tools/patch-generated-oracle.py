@@ -10,6 +10,8 @@ POLICY_TEXT = {
     "caIssueDate": (10, 10), "caExpiryDate": (20, 10), "caBrokersref": (66, 10),
     "caMMake": (82, 15), "caMModel": (97, 15), "caMRegnumber": (118, 7),
     "caMColour": (125, 8), "caMManufactured": (137, 10),
+    "caHPropertyType": (82, 15), "caHHouseName": (108, 20),
+    "caHHouseNumber": (128, 4), "caHPostcode": (132, 8),
 }
 
 CONTACT = {
@@ -89,7 +91,7 @@ def patch(path):
     if path.name == "Lgtestc1.java":
         source = headless_customer_menu(source)
     if path.name == "Lgtestp1.java":
-        source = headless_menu(source, "Lgtestp1Handler", "OracleMotorMenu",
+        source = headless_menu(source, "Lgtestp1Handler", "OraclePolicyMenu",
                                "ssmap.ssmapp1i.ssmapp1i", 217, "SSP1", 8)
         # An eight-character BMS amount moves as an unsigned integer into
         # the four-digit engine-capacity field. Keep the low four digits.
@@ -100,6 +102,9 @@ def patch(path):
         source = source.replace(old,
             "CellNumberCodec.writeDisplay(commArea.caRequestSpecific, 133, 4, false, "
             "CobolNumeric.toLong(ssmap.ssmapp1i.ssmapp1i.state(131, 8)));")
+    if path.name == "Lgtestp3.java":
+        source = headless_menu(source, "Lgtestp3Handler", "OraclePolicyMenu",
+                               "ssmap.ssmapp3i.ssmapp3i", 175, "SSP3", 7)
     if path.name == "Lgacvs01.java":
         source = source.replace("write(dfhcommarea.caCustomerNum, dfhcommarea.caCustomerNum)",
                                 "write(dfhcommarea.caCustomerNum, dfhcommarea)")
@@ -150,8 +155,8 @@ def patch(path):
         source = source.replace("// TODO SQL FETCH target mapping unsupported for cursor POLICY_CURSOR",
                                 "lgpolicy.db2Policy.db2PolicyCommon.db2Lastchanged = OracleEnvironment.formatRevision(policyRowFetch.getLastchanged());")
     if path.name == "Lgipdb01.java":
-        source = source.replace("= genappMotorRow.getLastchanged();",
-                                "= OracleEnvironment.formatRevision(genappMotorRow.getLastchanged());")
+        source = re.sub(r"= (genapp(?:Motor|House)Row.getLastchanged\(\));",
+                        r"= OracleEnvironment.formatRevision(\1);", source)
     if path.name == "Lgicdb01.java":
         old = "db2CustomernumberInt=CobolNumeric.toInteger(dfhcommarea.caCustomerNum);"
         assert source.count(old) == 1

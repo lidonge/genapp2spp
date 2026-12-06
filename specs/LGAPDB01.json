@@ -59,6 +59,10 @@
     {
       "when": "Both inserts succeed",
       "then": "Link policy VSAM add with the same buffer."
+    },
+    {
+      "when": "House route",
+      "then": "Accept House add at 158 bytes. Insert the parent as type H, then the House row. A House insert failure abends LGSQ and rolls back."
     }
   ],
   "branches": [
