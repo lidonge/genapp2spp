@@ -67,6 +67,10 @@
     {
       "when": "House route",
       "then": "Project common fields, exactly 58 House bytes and FINAL after success. A found row needs 158 bytes. SQL no-row and other faults remain distinct."
+    },
+    {
+      "when": "Endowment route",
+      "then": "Endowment inquiry returns the fixed 52 bytes and optional stored variable padding, followed by FINAL. Preserve the SQL null indicators and the length guard (157 plus the padding length)."
     }
   ],
   "branches": [

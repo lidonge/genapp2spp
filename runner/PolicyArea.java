@@ -22,7 +22,13 @@ final class PolicyArea {
             new Column("PROPERTYTYPE", 100, 15), new Column("BEDROOMS", 115, 3, true),
             new Column("VALUE", 118, 8, true), new Column("HOUSENAME", 126, 20),
             new Column("HOUSENUMBER", 146, 4), new Column("POSTCODE", 150, 8)
-        }, 158);
+        }, 158),
+        ENDOWMENT("E", "ENDOWMENT", new Column[] {
+            new Column("WITHPROFITS", 100, 1), new Column("EQUITIES", 101, 1),
+            new Column("MANAGEDFUND", 102, 1), new Column("FUNDNAME", 103, 10),
+            new Column("TERM", 113, 2, true), new Column("SUMASSURED", 115, 6, true),
+            new Column("LIFEASSURED", 121, 31)
+        }, 152);
 
         final String code;
         final String table;
@@ -89,7 +95,7 @@ final class PolicyArea {
         return fields;
     }
 
-    void project(ResultSet row) throws SQLException {
+    void project(ResultSet row, String padding) throws SQLException {
         PilotFixture.put(image, 28, 10, row.getString("ISSUEDATE"));
         PilotFixture.put(image, 38, 10, row.getString("EXPIRYDATE"));
         revision(row.getObject("LASTCHANGED", LocalDateTime.class));
@@ -101,7 +107,8 @@ final class PolicyArea {
                                           : row.getString(column.name);
             PilotFixture.put(image, column.offset, column.width, value);
         }
-        PilotFixture.put(image, layout.end, 5, "FINAL");
+        PilotFixture.put(image, layout.end, padding.length(), padding);
+        PilotFixture.put(image, layout.end + padding.length(), 5, "FINAL");
     }
 
     String key() {
@@ -109,7 +116,11 @@ final class PolicyArea {
     }
 
     byte[] record() {
-        String payload = layout == Layout.HOUSE ? get(100, 26) + get(150, 8) + get(126, 9) : get(100, 43);
+        String payload = switch (layout) {
+            case HOUSE -> get(100, 26) + get(150, 8) + get(126, 9);
+            case ENDOWMENT -> get(100, 13) + get(121, 30);
+            case MOTOR -> get(100, 43);
+        };
         String data = key() + payload;
         return data.getBytes(StandardCharsets.US_ASCII);
     }

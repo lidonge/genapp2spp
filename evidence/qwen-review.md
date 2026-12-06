@@ -30,3 +30,5 @@
 规范化后的 S++ 使用自己的角色名和语义 Enum，并将定长显示、VSAM 编解码和 SQL 绑定交由 APP 适配器。 [运行业务证据](../REPORT.md)
 
 `LGTESTP3` 的 SPEC 先通过 Leadkit render。Qwen 草稿采用成功删除需要清理字段的分支。人工复用了已验证的菜单分类，修正草稿的失败回滚范围、成功状态和响应次数。House 新增失败文本写入 Motor 字段，House 响应具有空的消息。SPEC 及 S++ 对记录为 `lead-corrected`。
+
+`LGTESTP2` 的 Qwen 草稿识别了新增失败需要 rollback 与 reset。草稿没有区分其他失败路径。人工复用共享分类和 Endowment 的清理范围，保留成功删除后的选项及新增失败的空响应消息。训练对标记 `lead-corrected`。

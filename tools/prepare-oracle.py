@@ -83,33 +83,25 @@ def normalize(source, name):
         "           MOVE 16 TO WS-RESP.", output,
     )
     if name == "lgipdb01.cbl":
-        # Omit the Endowment and Commercial inquiry routes.
+        # Omit the Commercial inquiry routes.
         # The Db2 conversion aborts on commercial DECLARE/CLOSE contracts.
         before = output.count("END-EXEC")
         output = re.sub(r"(?ims)^ +EXEC SQL\s+DECLARE \w+_CURSOR\b.*?^ +END-EXEC\.", "", output)
-        house = output.index("       GET-HOUSE-DB2-INFO.")
         diagnostics = output.index("       WRITE-ERROR-MESSAGE.")
-        first = output.index("       GET-ENDOW-DB2-INFO.")
         # Preserve the House and Motor paragraphs and diagnostic path.
         end = output.upper().index("       GET-COMMERCIAL-DB2-INFO-1.")
-        output = output[:first] + output[house:end] + output[diagnostics:]
-        output = re.sub(r"(?im)^( +)PERFORM GET-(?:ENDOW|COMMERCIAL)-DB2-INFO(?:-\d)?$",
+        output = output[:end] + output[diagnostics:]
+        output = re.sub(r"(?im)^( +)PERFORM GET-COMMERCIAL-DB2-INFO(?:-\d)?$",
                         r"\1MOVE '99' TO CA-RETURN-CODE", output)
+        output = output.replace("LENGTH(PADDINGDATA)", "PADDINGLENGTH")
         assert len(END.findall(output)) < before
         return output
     if name == "lgapdb01.cbl":
-        start = output.index("       INSERT-ENDOW.")
-        house = output.index("       INSERT-HOUSE.")
         end = output.index("       INSERT-COMMERCIAL.")
         diagnostics = output.index("       WRITE-ERROR-MESSAGE.")
-        output = output[:start] + output[house:end] + output[diagnostics:]
-        return re.sub(r"(?im)^( +)PERFORM INSERT-(?:ENDOW|COMMERCIAL)$",
-                      r"\1MOVE '99' TO CA-RETURN-CODE", output)
-    if name == "lgupdb01.cbl":
-        start = output.index("       UPDATE-ENDOW-DB2-INFO.")
-        house = output.index("       UPDATE-HOUSE-DB2-INFO.")
-        output = output[:start] + output[house:]
-        return re.sub(r"(?im)^( +)PERFORM UPDATE-ENDOW-DB2-INFO$",
+        output = output[:end] + output[diagnostics:]
+        output = output.replace(":WS-VARY-FIELD )", ":WS-VARY-CHAR )")
+        return re.sub(r"(?im)^( +)PERFORM INSERT-COMMERCIAL$",
                       r"\1MOVE '99' TO CA-RETURN-CODE", output)
     if name == "lgtestc1.cbl":
         # The pinned CICS grammar accepts ITEM but cannot parse NEXT or
@@ -154,7 +146,7 @@ def main():
     args.destination.mkdir(parents=True, exist_ok=True)
     units = sorted(spec.stem.lower() + ".cbl" for spec in (ROOT / "specs").glob("LG*.json"))
     maps = (("lgtestc1.cbl", "SSMAPC1", 12), ("lgtestp1.cbl", "SSMAPP1", 15),
-            ("lgtestp3.cbl", "SSMAPP3", 12))
+            ("lgtestp3.cbl", "SSMAPP3", 12), ("lgtestp2.cbl", "SSMAPP2", 13))
     if any(member in units for member, _, _ in maps):
         bms = subprocess.check_output(
             ["git", "-C", args.checkout, "show", f"{sha}:base/src/ssmap.bms"], text=True

@@ -17,7 +17,7 @@ REQUESTS = dict(zip(PROGRAMS, ("01ACUS", "01ICUS", "01AMOT", "01IMOT", "01UMOT",
 CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
 PROGRAMS += CUSTOMER_UPDATE
 REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
-MENUS = ("LGTESTC1", "LGTESTP1", "LGTESTP3")
+MENUS = ("LGTESTC1", "LGTESTP1", "LGTESTP3", "LGTESTP2")
 PROGRAMS += MENUS
 
 
@@ -303,6 +303,55 @@ def house_menu_cases(rng):
                           indexed=False)
 
 
+def endowment_menu_case(rng, name, option, messages, *, index=0, length=32500, expected_code=0,
+                        abend="", seed=True, indexed=True, owner=True, padding="seed  "):
+    row = motor_input(rng, "LGAPOL01", name, length, {"code": expected_code, "abend": abend},
+                      seeded=False, indexed=False, owner=owner)
+    if owner and seed:
+        row["policies"] = [[2020001, 1234567, "2025-01-01", "2027-01-01", "E",
+                            "2025-01-02 03:04:05.123456", 345, "BROKER", 111, 12]]
+        row["endowments"] = [[2020001, "Y", "N", "Y", "OLD FUND", 20, 80000, "CURRENT HOLDER", padding]]
+    if indexed:
+        key = "E00012345670002020001"
+        data = key + "YNY" + "OLD FUND".ljust(10) + "CURRENT HOLDER".ljust(30)
+        row["ksdsPolicy"] = [[key, base64.b64encode(data.encode()).decode()]]
+    fields = dict(option=option, customerNumber="0001234567", policyNumber="0002020001",
+                  issueDate="2026-12-04", expiryDate="2027-12-04", fundName=f"NEW FUND{index % 10}",
+                  term=f"{60 + index:02}", sumAssured=f"{930000 + index:06}", withProfits="N",
+                  managedFund="Y", equities="Y", lifeAssured="FUTURE HOLDER WITH A LONG NAME")
+    row.update(program="LGTESTP2", menu=fields, edit={**fields, "policyNumber": "0009999999",
+                                                    "fundName": "EDIT FUND"}, expectedMessages=messages)
+    return row
+
+
+def endowment_menu_cases(rng):
+    operations = (("1", [""]), ("2", ["New Life Policy Inserted"]),
+                  ("3", ["Life Policy Deleted"]), ("4", ["", "Life Policy Updated"]))
+    for index in range(32):
+        option, messages = operations[index % 4]
+        seeded = option != "2"
+        case = endowment_menu_case(rng, f"generated-{index:02}", option, messages, index=index,
+                                   length=(0, 1, 152, 32500)[index // 4 % 4], seed=seeded, indexed=seeded)
+        if option == "2":
+            case["expectedPaddingLength"] = 2348
+        yield case
+    yield endowment_menu_case(rng, "option-invalid", "9", ["Please enter a valid option"])
+    yield endowment_menu_case(rng, "inquiry-null-padding", "1", [""], padding=None)
+    yield endowment_menu_case(rng, "inquiry-missing", "1", ["No data was returned."], seed=False, indexed=False)
+    yield endowment_menu_case(rng, "update-missing-inquiry", "4", ["No data was returned."],
+                              seed=False, indexed=False)
+    yield endowment_menu_case(rng, "add-missing-customer-blank-reply", "2", [""],
+                              seed=False, indexed=False, owner=False)
+    bad_date = endowment_menu_case(rng, "add-invalid-date-blank-reply", "2", [""], seed=False, indexed=False)
+    bad_date["menu"]["issueDate"] = "2001-02-29"
+    yield bad_date
+    yield endowment_menu_case(rng, "delete-missing-vsam-backout", "3", ["Error Deleting Life Policy"], indexed=False)
+    yield endowment_menu_case(rng, "update-missing-vsam-backout", "4", [""], expected_code=81, abend="LGV3",
+                              indexed=False)
+    yield endowment_menu_case(rng, "inquiry-padding-host-width", "1", [""], padding="X" * 3900)
+    yield endowment_menu_case(rng, "inquiry-padding-trailing-spaces", "1", [""], padding="X" + " " * 3899)
+
+
 def policy_cases(program, rng):
     for index in range(24):
         options = {"seeded": program != "LGAPOL01", "indexed": program != "LGAPOL01"}
@@ -345,6 +394,8 @@ def cases(program):
         return motor_menu_cases(rng)
     if program == "LGTESTP3":
         return house_menu_cases(rng)
+    if program == "LGTESTP2":
+        return endowment_menu_cases(rng)
     return policy_cases(program, rng)
 
 
@@ -367,30 +418,38 @@ def lifecycle_case():
     return {"case": "motor-lifecycle", "steps": [customer, inquire, add, inquiry, update, after_update, delete, missing]}
 
 
-def house_lifecycle():
+def menu_lifecycle(product):
     rng = random.Random(20261204)
     customer = customer_input(rng, "01-customer-add", 32500, "1980-02-29", 1, 0)
     inquire = fixture("02-customer-inquiry", rng, 0, 32500, [], 0, customerFrom=0)
+    case = house_menu_case if product == "house" else endowment_menu_case
+    title = "House" if product == "house" else "Life"
     operations = (
-        ("03-house-add", "2", ["New House Policy Inserted"]),
-        ("04-house-inquiry", "1", [""]),
-        ("05-house-update", "4", ["", "House Policy Updated"]),
+        (f"03-{product}-add", "2", [f"New {title} Policy Inserted"]),
+        (f"04-{product}-inquiry", "1", [""]),
+        (f"05-{product}-update", "4", ["", f"{title} Policy Updated"]),
         ("06-updated-inquiry", "1", [""]),
-        ("07-house-delete", "3", ["House Policy Deleted"]),
+        (f"07-{product}-delete", "3", [f"{title} Policy Deleted"]),
         ("08-deleted-inquiry", "1", ["No data was returned."]),
     )
     steps = [customer, inquire]
     for index, (name, option, messages) in enumerate(operations):
-        step = house_menu_case(rng, name, option, messages, seed=False, indexed=False)
-        step.update(customerFrom=0, expectedHouseRows=int(index < 4))
+        step = case(rng, name, option, messages, seed=False, indexed=False)
+        step["customerFrom"] = 0
         if index:
             step["policyFrom"] = 2
         if index == 2:
             step["clock"] = "2026-12-04T12:01:00.123456"
-        if index in (2, 3):
-            step["expectedHouseName"] = "ORCHARD HOUSE"
+        if product == "house":
+            step["expectedHouseRows"] = int(index < 4)
+            if index in (2, 3):
+                step["expectedHouseName"] = "ORCHARD HOUSE"
+        elif index < 4:
+            step["expectedPaddingLength"] = 2348
+            if index in (2, 3):
+                step["expectedEndowmentFund"] = "EDIT FUND"
         steps.append(step)
-    return {"case": "house-lifecycle", "steps": steps}
+    return {"case": f"{product}-lifecycle", "steps": steps}
 
 
 def describe_lifecycle(case, legacy, candidate):
@@ -476,6 +535,12 @@ def describe(case, legacy, spp):
             difference["customerWriteExpectation"] = {
                 "expected": {"customer": case["writeCustomer"], "ksdscust": case["writeVsam"]},
             }
+    if "expectedPaddingLength" in case:
+        actual = [len(row[-1]) for row in legacy["ENDOWMENT"]]
+        if actual != [case["expectedPaddingLength"]]:
+            difference["paddingLengthExpectation"] = {"expected": case["expectedPaddingLength"], "legacy": actual}
+    if "expectedEndowmentFund" in case and [row[4].rstrip() for row in legacy["ENDOWMENT"]] != [case["expectedEndowmentFund"]]:
+        difference["fundExpectation"] = {"expected": case["expectedEndowmentFund"], "legacy": legacy["ENDOWMENT"]}
     if "expectedHouseRows" in case and len(legacy["HOUSE"]) != case["expectedHouseRows"]:
         difference["houseStateExpectation"] = {"expectedRows": case["expectedHouseRows"], "legacy": legacy["HOUSE"]}
     if "expectedHouseName" in case and [row[4].rstrip() for row in legacy["HOUSE"]] != [case["expectedHouseName"]]:
@@ -490,6 +555,8 @@ def describe(case, legacy, spp):
         db = {key: value for key, value in result.items() if key not in ("commarea", "abend", "menu")}
         if not case.get("observeHouse") and case["program"] != "LGTESTP3" and not db["HOUSE"]:
             db.pop("HOUSE")
+        if case["program"] != "LGTESTP2" and not db["ENDOWMENT"]:
+            db.pop("ENDOWMENT")
         observations.append({
             "sha256": digest(area), "bytes": len(area), "returnCode": area[6:8].decode(),
             "abend": result["abend"], "dbSha256": digest(json.dumps(db, sort_keys=True).encode()),
@@ -509,9 +576,9 @@ def main():
     parser.add_argument("--program", choices=PROGRAMS, default="LGICUS01")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--case", help="run one named case")
-    parser.add_argument("--lifecycle", nargs="?", const="motor", choices=("motor", "house"))
+    parser.add_argument("--lifecycle", nargs="?", const="motor", choices=("motor", "house", "endowment"))
     args = parser.parse_args()
-    fixtures = ([(house_lifecycle if args.lifecycle == "house" else lifecycle_case)()] if args.lifecycle else
+    fixtures = ([lifecycle_case() if args.lifecycle == "motor" else menu_lifecycle(args.lifecycle)] if args.lifecycle else
                 [case for case in cases(args.program) if not args.case or case["case"] == args.case])
     if not fixtures:
         parser.error("unknown case")

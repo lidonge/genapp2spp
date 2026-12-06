@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGTESTP2/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgtestp2.cbl"
+  },
+  "purpose": "Run Endowment policy inquiry, add, delete and update with headless business fields.",
+  "inputs": [
+    {
+      "name": "Option",
+      "type_or_field": "Exact one-character option: 1 inquire, 2 add, 3 delete, 4 update"
+    },
+    {
+      "name": "Policy keys",
+      "type_or_field": "Customer number and policy number as ten decimal display digits"
+    },
+    {
+      "name": "Endowment facts",
+      "type_or_field": "Issue and expiry dates, fund name, term, sum assured, life assured, with-profits, managed-fund and equities flags"
+    },
+    {
+      "name": "Edited facts",
+      "type_or_field": "Second request after successful inquiry for update"
+    },
+    {
+      "name": "Back-end outcome",
+      "type_or_field": "Numeric return code or abend from the most recent linked program"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "Action",
+      "type_or_field": "Inquire, Add, Delete, Update, or Invalid"
+    },
+    {
+      "name": "Outcome",
+      "type_or_field": "Semantic message code, number of response events, rollback and reset decisions"
+    }
+  ],
+  "rules": [
+    {
+      "when": "Option 1",
+      "then": "Inquire with both supplied keys and return the projected policy only when the read succeeds"
+    },
+    {
+      "when": "Option 2",
+      "then": "Add for the submitted customer. Default payment and broker number to zero and broker reference to blanks. Return the assigned policy number and clear the option after success Return the persisted fund name."
+    },
+    {
+      "when": "Add returns 70",
+      "then": "Roll back and initialize the COMMAREA. The diagnostic goes to the unrelated Motor reply field, so the Endowment response message is empty."
+    },
+    {
+      "when": "Add returns any other positive code",
+      "then": "Roll back and initialize the COMMAREA. The diagnostic goes to the unrelated Motor reply field, so the Endowment response message is empty."
+    },
+    {
+      "when": "Option 3",
+      "then": "Delete using both supplied keys"
+    },
+    {
+      "when": "Delete succeeds",
+      "then": "Clear issue and expiry dates and all Endowment fields. Preserve the option and return PolicyDeleted once."
+    },
+    {
+      "when": "Delete returns positive",
+      "then": "Roll back, emit PolicyDeleteFailed, and initialize the COMMAREA"
+    },
+    {
+      "when": "Option 4",
+      "then": "Inquire with both keys first. Send the current policy on success, then accept a second request"
+    },
+    {
+      "when": "Update after successful inquiry",
+      "then": "Use the edited customer and fields. Retain the policy number and revision from inquiry. Reset payment and broker facts like add"
+    },
+    {
+      "when": "Update succeeds",
+      "then": "Return PolicyUpdated with the customer and policy numbers and clear the option"
+    },
+    {
+      "when": "Update returns positive",
+      "then": "Emit PolicyUpdateFailed and initialize the COMMAREA"
+    },
+    {
+      "when": "Inquiry returns positive",
+      "then": "Emit PolicyMissing and initialize the COMMAREA"
+    },
+    {
+      "when": "Unknown option",
+      "then": "Emit InvalidPolicyOption with no linked call"
+    },
+    {
+      "when": "A linked program abends",
+      "then": "Propagate immediately and skip the remaining menu actions"
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [
+    {
+      "callee": "LGIPOL01",
+      "when": "Options 1 or 4",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, 32500 bytes"
+        }
+      ],
+      "reply": []
+    },
+    {
+      "callee": "LGAPOL01",
+      "when": "Option 2",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, 32500 bytes"
+        }
+      ],
+      "reply": []
+    },
+    {
+      "callee": "LGDPOL01",
+      "when": "Option 3",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, 32500 bytes"
+        }
+      ],
+      "reply": []
+    },
+    {
+      "callee": "LGUPOL01",
+      "when": "Option 4 after successful inquiry",
+      "request": [
+        {
+          "name": "COMMAREA",
+          "type_or_field": "Shared image, 32500 bytes"
+        }
+      ],
+      "reply": []
+    }
+  ],
+  "invariants": [
+    "BMS fields are plain request and response fields. APP owns fixed-width conversion and message text.",
+    "Sum assured is an ordinary persisted policy fact. No quantum transfer is involved.",
+    "The COMMAREA is local working storage. Do not consume opaque inbound COMMAREA as a policy request."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgtestp2.cbl:32",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "A-GAIN",
+        "at": "lgtestp2.cbl:47",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ENDIT-STARTIT",
+        "at": "lgtestp2.cbl:239",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ENDIT",
+        "at": "lgtestp2.cbl:245",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "CLEARIT",
+        "at": "lgtestp2.cbl:255",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-ADD",
+        "at": "lgtestp2.cbl:268",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-UPD",
+        "at": "lgtestp2.cbl:278",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-DELETE",
+        "at": "lgtestp2.cbl:282",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "NO-DATA",
+        "at": "lgtestp2.cbl:286",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "ERROR-OUT",
+        "at": "lgtestp2.cbl:290",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate classifyEndowmentPolicyMenu(PolicyMenuReply, PolicyMenuDecision)"
+  }
+}

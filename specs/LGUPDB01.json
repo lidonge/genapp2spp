@@ -71,6 +71,10 @@
     {
       "when": "House route",
       "then": "Keep the CLOSE status overwrite and the subsequent VSAM rewrite behavior."
+    },
+    {
+      "when": "Endowment route",
+      "then": "After matching the revision, update Endowment fixed facts and retain the original padding column."
     }
   ],
   "branches": [

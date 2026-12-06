@@ -63,6 +63,14 @@
     {
       "when": "House route",
       "then": "Accept House add at 158 bytes. Insert the parent as type H, then the House row. A House insert failure abends LGSQ and rolls back."
+    },
+    {
+      "when": "Endowment route",
+      "then": "Accept Endowment at 152 bytes, insert common policy type E, then insert the fixed facts and optional variable padding. Positive padding length is EIBCALEN minus 152."
+    },
+    {
+      "when": "Endowment route",
+      "then": "The original varying host has 3,900 bytes but the menu supplies 32,500 bytes total. Record separately how the oracle treats the source overflow."
     }
   ],
   "branches": [

@@ -12,6 +12,8 @@ POLICY_TEXT = {
     "caMColour": (125, 8), "caMManufactured": (137, 10),
     "caHPropertyType": (82, 15), "caHHouseName": (108, 20),
     "caHHouseNumber": (128, 4), "caHPostcode": (132, 8),
+    "caEWithProfits": (82, 1), "caEEquities": (83, 1), "caEManagedFund": (84, 1),
+    "caEFundName": (85, 10), "caELifeAssured": (103, 31),
 }
 
 CONTACT = {
@@ -102,6 +104,9 @@ def patch(path):
         source = source.replace(old,
             "CellNumberCodec.writeDisplay(commArea.caRequestSpecific, 133, 4, false, "
             "CobolNumeric.toLong(ssmap.ssmapp1i.ssmapp1i.state(131, 8)));")
+    if path.name == "Lgtestp2.java":
+        source = headless_menu(source, "Lgtestp2Handler", "OraclePolicyMenu",
+                               "ssmap.ssmapp2i.ssmapp2i", 166, "SSP2", 7)
     if path.name == "Lgtestp3.java":
         source = headless_menu(source, "Lgtestp3Handler", "OraclePolicyMenu",
                                "ssmap.ssmapp3i.ssmapp3i", 175, "SSP3", 7)
@@ -138,6 +143,13 @@ def patch(path):
         source = source.replace(old, "sqlErrd3 = sqlWriteResult.affectedRows();\n"
                                 "                    sqlExecution = SqlExecution.fromSourceCode(sqlErrd3 == 0 ? 100 : 0);")
     if path.name == "Lgapdb01.java":
+        # Match the default z/OS TRUNC(STD) arithmetic receiver and bind
+        # the varying SQL host's selected payload, including trailing blanks.
+        source = source.replace(
+            "wsVaryField.wsVaryLen=CobolNumeric.toInteger(cics_eibCalen()-wsCommareaLengths.wsRequiredCaLen);",
+            "wsVaryField.wsVaryLen=(cics_eibCalen()-wsCommareaLengths.wsRequiredCaLen) % 10000;")
+        source = source.replace("String.valueOf(wsVaryField.wsVaryChar)",
+                                "wsVaryField.getWsVaryChar(1, wsVaryField.wsVaryLen)")
         source = source.replace("SqlExecution.fromFailure(sqlRuntimeException)",
                                 "OracleEnvironment.policyInsertFailure(sqlRuntimeException)", 1)
         source = re.sub(r"lgpolicy\.wsPolicyLengthsWs(Full\w+Len)\(\)",
@@ -155,7 +167,7 @@ def patch(path):
         source = source.replace("// TODO SQL FETCH target mapping unsupported for cursor POLICY_CURSOR",
                                 "lgpolicy.db2Policy.db2PolicyCommon.db2Lastchanged = OracleEnvironment.formatRevision(policyRowFetch.getLastchanged());")
     if path.name == "Lgipdb01.java":
-        source = re.sub(r"= (genapp(?:Motor|House)Row.getLastchanged\(\));",
+        source = re.sub(r"= (genapp(?:Motor|House|Endowment)Row.getLastchanged\(\));",
                         r"= OracleEnvironment.formatRevision(\1);", source)
     if path.name == "Lgicdb01.java":
         old = "db2CustomernumberInt=CobolNumeric.toInteger(dfhcommarea.caCustomerNum);"

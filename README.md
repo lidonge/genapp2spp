@@ -1,6 +1,6 @@
 # IBM CICS GENAPP → S++ pilot
 
-本地试点覆盖客户新增、查询和更新，以及 Motor 和 House 保单新增、查询、更新和删除。Headless 前台覆盖 `LGTESTC1`、`LGTESTP1` 和 `LGTESTP3`。业务规则用 Basic SDK 生成和执行。Java APP 适配器连接定长 COMMAREA 与 H2，并模拟 VSAM 记录和客户控制队列。CICS oracle 由固定版本 cobol2java 生成，使用独立 H2 数据库运行同一批合成用例。 [试点报告](REPORT.md) · [一页演示](DEMO.md)
+本地试点覆盖客户新增、查询和更新，以及 Motor、House 和 Endowment 保单新增、查询、更新和删除。Headless 前台覆盖 `LGTESTC1`、`LGTESTP1`、`LGTESTP3` 和 `LGTESTP2`。业务规则用 Basic SDK 生成和执行。Java APP 适配器连接定长 COMMAREA 与 H2，并模拟 VSAM 记录和客户控制队列。CICS oracle 由固定版本 cobol2java 生成，使用独立 H2 数据库运行同一批合成用例。 [试点报告](REPORT.md) · [一页演示](DEMO.md)
 
 ## 本地复现
 
@@ -50,7 +50,7 @@ export JAVA_HOME=/home/lidong/sppj/jdk/current
 "$HOME/sppj/heavy.sh" -m 4 -- tools/build-oracle.sh
 "$HOME/sppj/heavy.sh" -m 4 -- tools/build-spp.sh
 mkdir -p .work/genapp-feat-pilot/replay
-for program in LGACUS01 LGICUS01 LGAPOL01 LGIPOL01 LGUPOL01 LGDPOL01 LGUCUS01 LGUCDB01 LGUCVS01 LGTESTC1 LGTESTP1 LGTESTP3; do
+for program in LGACUS01 LGICUS01 LGAPOL01 LGIPOL01 LGUPOL01 LGDPOL01 LGUCUS01 LGUCDB01 LGUCVS01 LGTESTC1 LGTESTP1 LGTESTP3 LGTESTP2; do
     "$HOME/sppj/heavy.sh" -m 4 -- python3 tools/difftest.py \
         --program "$program" --output ".work/genapp-feat-pilot/replay/$program-difftest.json" || exit
     cmp "evidence/$program-difftest.json" ".work/genapp-feat-pilot/replay/$program-difftest.json" || exit
@@ -61,6 +61,9 @@ cmp evidence/motor-lifecycle.json .work/genapp-feat-pilot/replay/motor-lifecycle
 "$HOME/sppj/heavy.sh" -m 4 -- python3 tools/difftest.py \
     --lifecycle house --output .work/genapp-feat-pilot/replay/house-lifecycle.json
 cmp evidence/house-lifecycle.json .work/genapp-feat-pilot/replay/house-lifecycle.json
+"$HOME/sppj/heavy.sh" -m 4 -- python3 tools/difftest.py \
+    --lifecycle endowment --output .work/genapp-feat-pilot/replay/endowment-lifecycle.json
+cmp evidence/endowment-lifecycle.json .work/genapp-feat-pilot/replay/endowment-lifecycle.json
 ```
 
 `GENAPP_H2_JAR`、`GENAPP_SDK_M2` 和 `GENAPP_UPSTREAM` 可指定本地工具或源码位置。Oracle 和 S++ 的生成目录默认为 `.work/genapp-feat-pilot/`，可用 `GENAPP_WORK` 指定绝对路径。工具链哈希见证据。 [工具链](evidence/toolchain.md) · [许可与署名](NOTICE)

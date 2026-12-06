@@ -51,6 +51,7 @@ public final class CandidateRunner {
         String abend = switch (program) {
             case "LGTESTC1" -> customerMenu(input, image, database, response.putArray("menu"));
             case "LGTESTP1" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.MOTOR);
+            case "LGTESTP2" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.ENDOWMENT);
             case "LGTESTP3" -> policyMenu(input, image, database, response.putArray("menu"), PolicyMenuArea.HOUSE);
             case "LGUCDB01" -> updateCustomer(image, database, length);
             case "LGUCVS01" -> rewriteCustomer(image, database);
@@ -81,7 +82,11 @@ public final class CandidateRunner {
         if (!decision.equals("Continue")) {
             return "";
         }
-        var policy = new PolicyArea(image, kind.equals("House") ? PolicyArea.Layout.HOUSE : PolicyArea.Layout.MOTOR);
+        var policy = new PolicyArea(image, switch (kind) {
+            case "House" -> PolicyArea.Layout.HOUSE;
+            case "Endowment" -> PolicyArea.Layout.ENDOWMENT;
+            default -> PolicyArea.Layout.MOTOR;
+        });
         return switch (program) {
             case "LGICUS01" -> {
                 inquireCustomer(image, database);
@@ -165,8 +170,10 @@ public final class CandidateRunner {
     private String policyMenu(JsonNode input, byte[] image, Connection database, ArrayNode replies,
                               PolicyMenuArea layout) throws Exception {
         boolean house = layout == PolicyMenuArea.HOUSE;
-        String suffix = house ? "HOU" : "MOT";
-        String finishScenario = house ? "finishHousePolicyAction" : "finishPolicyAction";
+        boolean endowment = layout == PolicyMenuArea.ENDOWMENT;
+        String suffix = endowment ? "END" : house ? "HOU" : "MOT";
+        String finishScenario = endowment ? "finishEndowmentPolicyAction"
+                                          : house ? "finishHousePolicyAction" : "finishPolicyAction";
         PilotFixture.initializeLocalArea(image);
         var fields = layout.request(input.required("menu"));
         var request = PilotFixture.JSON.createObjectNode();
@@ -174,7 +181,7 @@ public final class CandidateRunner {
         request.putObject("policyMenuDecision");
         String action = scenarios.invoke("choosePolicyAction", request)
             .required("policyMenuDecision").required("action").asText();
-        Properties messages = menuMessages(house ? "house" : "motor");
+        Properties messages = menuMessages(endowment ? "endowment" : house ? "house" : "motor");
         if (action.equals("Inquire") || action.equals("Update")) {
             PilotFixture.put(image, 0, 6, "01I" + suffix);
             layout.select(image, fields);
@@ -215,7 +222,7 @@ public final class CandidateRunner {
         String abend = runEntry(backend, image, database, PilotFixture.BUFFER_LENGTH, input);
         if (abend.isEmpty()) {
             if (!positiveReturnCode(image) && !action.equals("Delete")) {
-                layout.setAssignedKeys(image, fields);
+                layout.setAssignedKeys(image, fields, action.equals("Add"));
             }
             replyToPolicy(action, image, database, replies, fields, messages, layout, finishScenario);
         }
@@ -464,9 +471,15 @@ public final class CandidateRunner {
         PilotFixture.put(image, 18, 10, PilotFixture.digits(id, 10));
         policy.revision(time);
         Object[] values = policy.childFields();
-        Object[] child = new Object[values.length + 1];
+        boolean endowment = policy.layout == PolicyArea.Layout.ENDOWMENT;
+        Object[] child = new Object[values.length + (endowment ? 2 : 1)];
         child[0] = id;
         System.arraycopy(values, 0, child, 1, values.length);
+        if (endowment) {
+            // WS-VARY-LEN is a signed four-decimal-digit COMP receiver under TRUNC(STD).
+            int paddingLength = (PilotFixture.BUFFER_LENGTH - policy.layout.end) % 10_000;
+            child[child.length - 1] = policy.get(policy.layout.end, paddingLength);
+        }
         String placeholders = String.join(", ", java.util.Collections.nCopies(child.length, "?"));
         status = update(database, "INSERT INTO " + policy.layout.table + " VALUES (" + placeholders + ")", child);
         if (!status.equals("Success")) {
@@ -489,7 +502,15 @@ public final class CandidateRunner {
                                    kind, PilotFixture.BUFFER_LENGTH, false);
                 writeStatus(image, status);
                 if (status.required("applyChanges").asBoolean()) {
-                    policy.project(rows);
+                    String padding = policy.layout == PolicyArea.Layout.ENDOWMENT ? rows.getString("PADDINGDATA") : "";
+                    if (padding == null) {
+                        padding = "";
+                    }
+                    if (policy.layout.end + padding.length() + 5 > PilotFixture.BUFFER_LENGTH) {
+                        PilotFixture.put(image, 6, 2, "98");
+                    } else {
+                        policy.project(rows, padding);
+                    }
                 }
             }
         } catch (SQLException failure) {

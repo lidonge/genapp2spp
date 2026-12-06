@@ -41,6 +41,22 @@ public final class PolicyMenuArea {
         new Field("message", 135, 40, 0, 0, false)
     ), 10);
 
+    public static final PolicyMenuArea ENDOWMENT = new PolicyMenuArea(List.of(
+        new Field("policyNumber", 3, 10, 18, 10, true),
+        new Field("customerNumber", 16, 10, 8, 10, true),
+        new Field("issueDate", 29, 10, 28, 10, false),
+        new Field("expiryDate", 42, 10, 38, 10, false),
+        new Field("fundName", 55, 10, 103, 10, false),
+        new Field("term", 68, 2, 113, 2, true),
+        new Field("sumAssured", 73, 6, 115, 6, true),
+        new Field("lifeAssured", 82, 25, 121, 31, false),
+        new Field("withProfits", 110, 1, 100, 1, false),
+        new Field("equities", 114, 1, 101, 1, false),
+        new Field("managedFund", 118, 1, 102, 1, false),
+        new Field("option", 122, 1, 0, 0, false),
+        new Field("message", 126, 40, 0, 0, false)
+    ), 11);
+
     public record Field(String name, int mapOffset, int mapWidth, int areaOffset, int areaWidth,
                         boolean displayNumber) {
         void toArea(byte[] image, ObjectNode request) {
@@ -109,9 +125,12 @@ public final class PolicyMenuArea {
         }
     }
 
-    public void setAssignedKeys(byte[] image, ObjectNode response) {
+    public void setAssignedKeys(byte[] image, ObjectNode response, boolean added) {
         fields.get(1).fromArea(image, response);
         fields.get(0).fromArea(image, response);
+        if (added && this == ENDOWMENT) {
+            fields.get(4).fromArea(image, response);
+        }
         response.put("option", " ");
     }
 

@@ -51,6 +51,10 @@
     {
       "when": "House route",
       "then": "House rewrite uses property type, bedrooms, value, postcode and the first nine bytes of house name."
+    },
+    {
+      "when": "Endowment route",
+      "then": "Endowment VSAM rewrites the same compact record projection as insertion."
     }
   ],
   "branches": [],

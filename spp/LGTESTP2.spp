@@ -1,0 +1,12 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+readonly Scenario serial finishEndowmentPolicyAction(PolicyMenuReply, PolicyMenuDecision) {
+    classifyEndowmentPolicyMenu;
+}
+
+atomic calculate classifyEndowmentPolicyMenu(PolicyMenuReply, PolicyMenuDecision) {
+    classifyHousePolicyMenu(PolicyMenuReply, PolicyMenuDecision);
+    PolicyMenuDecision.clearOption = false;
+}

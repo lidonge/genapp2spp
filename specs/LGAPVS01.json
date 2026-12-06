@@ -43,6 +43,10 @@
     {
       "when": "House route",
       "then": "House payload is property type, bedrooms, value, postcode and the first nine bytes of house name."
+    },
+    {
+      "when": "Endowment route",
+      "then": "Endowment VSAM writes three flags, a ten-byte fund name and the leading thirty bytes of the life-assured name."
     }
   ],
   "branches": [],
