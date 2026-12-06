@@ -42,3 +42,5 @@
 `LGIPVS01` 采用 Qwen 草稿的「VSAM 命中且类型相同」分支。人工修正 S++ 类型及角色引用，补齐固定的失败键事实和 APP locale。训练对标记 `lead-corrected`。
 
 `LGSETUP` 草稿采用默认首尾客户号和低八位接收规则。人工修正角色引用，通过本地 APP 配置和 H2 验证全部 37 个计数器和四张队列。训练对标记 `lead-corrected`。
+
+`LGSTSQ` 草稿采用队列覆盖、去掉七字节和普通请求回执的条件。人工补齐五字节公共前缀，并校验同一固定长度记录送入 CSMT 和 TSQ。训练对标记 `lead-corrected`。

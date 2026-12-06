@@ -13,7 +13,7 @@ fi
 jar="$work/converter/convertor-1.0-SNAPSHOT.jar"
 python3 tools/prepare-oracle.py "${GENAPP_UPSTREAM:-.work/upstream}" "$work/source"
 mkdir -p "$work/units"
-for spec in specs/LG*.json oracle/LGSTSQ; do
+for spec in specs/LG*.json; do
     name=${spec##*/}
     name=${name%.json}
     unit="$work/units/$name"

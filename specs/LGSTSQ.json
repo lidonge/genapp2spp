@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "unit": {
+    "name": "LGSTSQ/<MAINLINE-ENTRY>",
+    "kind": "paragraph-group",
+    "language": "cobol",
+    "file": "lgstsq.cbl"
+  },
+  "purpose": "Write a GENAPP diagnostic record to the CSMT log and the selected temporary queue.",
+  "inputs": [
+    {
+      "name": "Invocation",
+      "type_or_field": "Linked payload with EIBCALEN, or terminal-equivalent raw data with a five-byte envelope."
+    },
+    {
+      "name": "System id",
+      "type_or_field": "Four display characters."
+    },
+    {
+      "name": "Record header",
+      "type_or_field": "A leading Q= with a four-byte queue suffix and one delimiter selects the alternate queue."
+    }
+  ],
+  "outputs": [],
+  "rules": [
+    {
+      "when": "Ordinary payload",
+      "then": "Select default error queue and preserve the requested payload bytes."
+    },
+    {
+      "when": "Payload starts Q=",
+      "then": "Replace the queue suffix, remove seven leading payload bytes and reduce output length by seven."
+    },
+    {
+      "when": "Each valid record",
+      "then": "Prefix the payload with four system id bytes and a space. Append exactly the computed length to CSMT and the selected temporary queue."
+    },
+    {
+      "when": "Terminal-equivalent invocation",
+      "then": "Return a one-space acknowledgement. Linked callers return without a response payload."
+    }
+  ],
+  "branches": [],
+  "errors": [],
+  "quantum": [],
+  "persistence": [],
+  "calls": [],
+  "invariants": [
+    "Temporary queue write is NOSUSPEND. Neither route changes the linked COMMAREA."
+  ],
+  "differences": [],
+  "evidence": {
+    "entry": "<MAINLINE-ENTRY>",
+    "paragraphs": [
+      {
+        "name": "<MAINLINE-ENTRY>",
+        "at": "lgstsq.cbl:57",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      },
+      {
+        "name": "A-EXIT",
+        "at": "lgstsq.cbl:124",
+        "roles": [],
+        "performs": [],
+        "calls": []
+      }
+    ],
+    "errors": [],
+    "callees": [],
+    "segments": []
+  },
+  "target": {
+    "header": "atomic calculate routeDiagnostic(DiagnosticFacts, DiagnosticDecision)"
+  }
+}

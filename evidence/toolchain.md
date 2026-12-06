@@ -42,3 +42,5 @@ Commercial oracle 使用生成的单行查询、OPEN、FETCH 和 CLOSE。隔离�
 `LGIPVS01` 在生成 COBOL 逻辑中保留键类型校验和成功／失败分流。Oracle 通过 H2 模拟 generic GTEQ 的首个大于等于记录，绑定 partial key 和定长记录。APP 将终端输入替换为普通 partial-policy-key 字段。比较 90-byte 链接回复、80-byte 平面回复及 H2 状态。APP review 的 0 holes 通过 Basic CLI，Leadkit tests 缺少 descriptor。 [差分](LGIPVS01-difftest.json)
 
 `LGSETUP` 原始 converter probe 拒绝 WRITEQ NOSUSPEND。隔离副本去掉无竞争 fixture 中的 NOSUSPEND，绑定原有 37 对 EXEC DELETE/DEFINE COUNTER 到本地 H2。保留原 COBOL 调用顺序、名称、接收长度和默认值。比较 GENACNTL、GENASTRT、GENAERRS、GENASTAT、GENACOUNT 和业务原始 COMMAREA。APP review 为 0 accepted / 0 rejected holes，Leadkit tests 缺少 LGSETUP descriptor。 [证据](LGSETUP-difftest.json)
+
+`LGSTSQ` 的原始失败是 FILLER-X 用作 SEND TEXT 源。隔离 oracle 用等价的一字节空格绑定，并适配 INVOKINGPROG、SYSID 与本地无竞争 WRITEQ。CSMT、默认 GENAERRS 和按 Q= 头指定的 TSQ 全部进独立 suite，包含 NOSPACE 情况。业务 oracle LINK 现执行该转换程序，原业务证据仍保留各自观察点。APP review 为 0 accepted / 0 rejected holes，Leadkit tests 缺少 LGSTSQ descriptor。 [诊断差分](LGSTSQ-difftest.json)

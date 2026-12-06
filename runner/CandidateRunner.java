@@ -52,6 +52,7 @@ public final class CandidateRunner {
         int length = input.required("length").intValue();
         database.setAutoCommit(false);
         String abend = switch (program) {
+            case "LGSTSQ" -> diagnosticQueue(input, image, database, response, length);
             case "LGSETUP" -> setupGenapp(input, database, response);
             case "LGIPVS01" -> policyKeyLookup(input, image, database, response);
             case "LGICVS01" -> customerKeyLookup(input, image, database, response);
@@ -115,6 +116,41 @@ public final class CandidateRunner {
             }
             default -> throw new IllegalArgumentException("Unsupported S++ program " + program);
         };
+    }
+
+    private String diagnosticQueue(JsonNode input, byte[] image, Connection database,
+                                   ObjectNode reply, int length) throws Exception {
+        boolean linked = !input.path("invokingProgram").asText("").isBlank();
+        String data = linked ? PilotFixture.read(image, 0, 90) : input.path("diagnosticPayload").asText("");
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("diagnosticFacts").put("payloadLength", linked ? length : data.length())
+            .put("queueOverride", data.startsWith("Q=")).put("linked", linked);
+        request.putObject("diagnosticDecision");
+        var decision = scenarios.invoke("writeDiagnostic", request).required("diagnosticDecision");
+        String queue = "GENAERRS";
+        if (decision.required("queueOverride").asBoolean()) {
+            queue = "GENA" + data.substring(2, 6);
+            data = data.substring(7);
+        }
+        String record = PilotFixture.fixed(PilotFixture.fixed(input.path("systemId").asText(""), 4) + " " + data,
+                                           decision.required("recordLength").asInt());
+        appendDiagnostic(database, "TD:CSMT", record);
+        if (input.path("diagnosticQueueAvailable").asBoolean(true)) {
+            if (queue.equals("GENAERRS")) {
+                update(database, "INSERT INTO GENAERRS SELECT COALESCE(MAX(ITEM_NUMBER), 0) + 1, ? FROM GENAERRS", record);
+            } else {
+                appendDiagnostic(database, "TS:" + queue, record);
+            }
+        }
+        if (decision.required("acknowledge").asBoolean()) {
+            reply.put("lookup", " ");
+        }
+        return "";
+    }
+
+    private static void appendDiagnostic(Connection database, String queue, String record) throws Exception {
+        update(database, "INSERT INTO CICS_DIAGNOSTICS SELECT ?, COALESCE(MAX(ITEM_NUMBER), 0) + 1, ? "
+                         + "FROM CICS_DIAGNOSTICS WHERE QUEUE_KEY = ?", queue, record, queue);
     }
 
     private String setupGenapp(JsonNode input, Connection database, ObjectNode reply) throws Exception {

@@ -116,6 +116,15 @@ def normalize(source, name):
             r"\1ADD 1 TO PILOT-ITEM\n\1\2                     ITEM(PILOT-ITEM)", output)
         output = output.replace("Function Random(EIBTASKN)", "(0.5)")
         assert (nosuspend, next_items) == (3, 1)
+    if name == "lgstsq.cbl":
+        output, invoked = re.subn(
+            r"(?ims)^ +EXEC CICS ASSIGN INVOKINGPROG.*?^ +END-EXEC\.",
+            "           MOVE 'LINK' TO WS-INVOKEPROG.", output)
+        output = output.replace("       01 TEMPO", "       01 PILOT-SPACE                 PIC X VALUE SPACE.\n       01 TEMPO")
+        output = output.replace("FROM(FILLER-X)", "FROM(PILOT-SPACE)")
+        output, nosuspend = re.subn(r"(?im)^ +NOSUSPEND *\n", "", output)
+        assert (invoked, nosuspend) == (1, 1)
+        counter += invoked
     if name == "lgsetup.cbl":
         output = output.replace("       01  STSQ.", "       01  PILOT-COUNTER PIC X(16).\n"
                                 "       01  PILOT-VALUE PIC S9(8) COMP.\n       01  STSQ.", 1)
@@ -185,7 +194,7 @@ def main():
             if member in units:
                 symbolic.append(symbolic_map(bms, mapset, count))
         (args.destination / "ssmap.cpy").write_text("".join(symbolic), encoding="utf-8")
-    for name in [*units, "lgstsq.cbl", "lgcmarea.cpy", "lgpolicy.cpy"]:
+    for name in [*units, "lgcmarea.cpy", "lgpolicy.cpy"]:
         blob = subprocess.check_output(["git", "-C", args.checkout, "show", f"{sha}:base/src/{name}"])
         source = blob.decode("utf-8")
         if name.endswith(".cbl"):

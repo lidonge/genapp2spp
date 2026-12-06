@@ -1,0 +1,31 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+const int DiagnosticPrefixLength = 5;
+const int QueueHeaderLength = 7;
+
+Role DiagnosticFacts {
+    int payloadLength;
+    boolean queueOverride;
+    boolean linked;
+}
+
+Role DiagnosticDecision {
+    int recordLength;
+    boolean queueOverride;
+    boolean acknowledge;
+}
+
+readonly Scenario serial writeDiagnostic(DiagnosticFacts, DiagnosticDecision) {
+    routeDiagnostic;
+}
+
+atomic calculate routeDiagnostic(DiagnosticFacts, DiagnosticDecision) {
+    DiagnosticDecision.recordLength = DiagnosticPrefixLength + DiagnosticFacts.payloadLength;
+    DiagnosticDecision.queueOverride = DiagnosticFacts.queueOverride;
+    DiagnosticDecision.acknowledge = !DiagnosticFacts.linked;
+    if (DiagnosticFacts.queueOverride) {
+        DiagnosticDecision.recordLength = DiagnosticDecision.recordLength - QueueHeaderLength;
+    }
+}

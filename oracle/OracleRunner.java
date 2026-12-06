@@ -74,6 +74,9 @@ public final class OracleRunner {
 
     private static String run(JsonNode request, byte[] image, Connection database, ObjectNode response) throws Exception {
         String program = request.required("program").asText();
+        if (program.equals("LGSTSQ")) {
+            return OracleDiagnostic.run(request, image, database, response);
+        }
         if (program.equals("LGSETUP")) {
             return OracleSetup.run(request, database, response);
         }
@@ -160,7 +163,7 @@ public final class OracleRunner {
                 Map.entry("LGIPDB01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgipdb01().procedure((Lgcmarea) value, null))),
                 Map.entry("LGUPDB01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgupdb01().procedure((Lgcmarea) value))),
                 Map.entry("LGUPVS01", link(225, value -> new Lgupvs01().procedure((Lgcmarea) value))),
-                Map.entry("LGSTSQ", link(90, value -> { })) // Converter cannot resolve the FILLER-X CICS sender.
+                Map.entry("LGSTSQ", link(90, new OracleDiagnostic(request, database, true)::fromLink))
             );
             ServiceManager.setServiceContainer(new IServiceContainer() {
                 @Override

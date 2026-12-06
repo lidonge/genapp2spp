@@ -49,6 +49,7 @@ public final class PilotFixture {
             seed(connection, "GENACOUNT", input.path("counters"), 2);
             seed(connection, "GENAERRS", input.path("errorQueue"), 2);
             seed(connection, "GENASTAT", input.path("statQueue"), 2);
+            seed(connection, "CICS_DIAGNOSTICS", input.path("diagnosticQueues"), 3);
             if (input.path("rejectCustomerRewrite").asBoolean()) {
                 try (var statement = connection.createStatement()) {
                     statement.executeUpdate("ALTER TABLE KSDSCUST ADD CHECK (SUBSTRING(RECORD_BYTES FROM 1 FOR 1) = X'20')");
@@ -227,6 +228,10 @@ public final class PilotFixture {
         if (name.equals("LGSETUP")) {
             result.put("GENAERRS", rows(database, "SELECT * FROM GENAERRS ORDER BY ITEM_NUMBER"));
             result.put("GENASTAT", rows(database, "SELECT * FROM GENASTAT ORDER BY ITEM_NUMBER"));
+        }
+        if (name.equals("LGSTSQ")) {
+            result.put("GENAERRS", rows(database, "SELECT * FROM GENAERRS ORDER BY ITEM_NUMBER"));
+            result.put("CICS_DIAGNOSTICS", rows(database, "SELECT * FROM CICS_DIAGNOSTICS ORDER BY QUEUE_KEY, ITEM_NUMBER"));
         }
         return result;
     }

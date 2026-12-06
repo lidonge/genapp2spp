@@ -189,6 +189,22 @@ def patch(path):
                                 "var cicsFromValue = writeMsg.getWriteMsgH() + pilot.PilotFixture.digits(writeMsg.writeMsgHigh, 10);")
         source = source.replace('CobolUtf8Codec.write(" ".repeat(14), cicsFromValue, 0, 14)',
                                 'CobolUtf8Codec.write(" ".repeat(24), cicsFromValue, 0, 24)')
+    if path.name == "Lgstsq.java":
+        source = source.replace("    class LgstsqHandler{",
+                                "    OracleDiagnostic diagnostic;\n    String response() { return cicsReturnMsg; }\n    class LgstsqHandler{")
+        source = source.replace('writeMsg.writeMsgSysid = System.getProperty("cics.sysid", "");',
+                                "writeMsg.characters(0, 4, diagnostic.systemId(), false);")
+        source = source.replace('CobolString.fixed("LINK",8)', "diagnostic.invokingProgram()")
+        source = source.replace("// RECEIVE MAP uses the procedure input payload directly.",
+                                "wsRecv.wsRecvData = diagnostic.terminalData(); wsRecvLen = 5 + wsRecv.wsRecvData.length();")
+        source = source.replace("cicsQueueService.writeTd(stdqName, writeMsg, wsRecvLen, cicsQueueStatus);",
+                                "diagnostic.writeTd(stdqName, writeMsg.state(0, wsRecvLen), cicsQueueStatus);")
+        source = source.replace("if (cicsQueueService.dispatchControlFlow(cicsQueueStatus))", "if (false)")
+        source = source.replace("ServiceManager.getService(QueueAccessService.class).writeTs( stsq.stsqName, writeMsg, wsRecvLen, null, cicsQueueStatus);",
+                                "diagnostic.writeTs(stsq.state(0, 8), writeMsg.state(0, wsRecvLen), cicsQueueStatus);")
+        source = re.sub(r"(?m)^ +QueueAccessService cicsQueueService = [^\n]+;\n", "", source)
+        source = re.sub(r"(?m)^ +if \(false\) \{\n +return;\n +\}\n", "", source)
+        source = re.sub(r"(?m)^ +if \(ServiceManager.getService\(QueueAccessService.class\).dispatchControlFlow\(cicsQueueStatus\)\) \{\n +return;\n +\}\n", "", source)
     if path.name == "Lgacvs01.java":
         source = source.replace("write(dfhcommarea.caCustomerNum, dfhcommarea.caCustomerNum)",
                                 "write(dfhcommarea.caCustomerNum, dfhcommarea)")

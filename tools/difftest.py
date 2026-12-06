@@ -18,7 +18,7 @@ CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
 PROGRAMS += CUSTOMER_UPDATE
 REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
 MENUS = ("LGTESTC1", "LGTESTP1", "LGTESTP3", "LGTESTP2", "LGTESTP4")
-PROGRAMS += (*MENUS, "LGASTAT1", "LGICVS01", "LGIPVS01", "LGSETUP")
+PROGRAMS += (*MENUS, "LGASTAT1", "LGICVS01", "LGIPVS01", "LGSETUP", "LGSTSQ")
 
 
 def inquiry_cases():
@@ -614,6 +614,56 @@ def setup_cases(rng):
     yield case("upper-eight-digit-input", "99999999")
 
 
+def diagnostic_cases(rng):
+    def case(name, data, *, linked=False, system="SY01", seeded=False, available=True, extent=None):
+        length = len(data) if extent is None else extent
+        row = fixture(name, rng, 0, length, [], 77, "LGSTSQ", request="      ",
+                      invokingProgram="CALLER" if linked else "", diagnosticPayload=data,
+                      systemId=system, diagnosticQueueAvailable=available)
+        if linked:
+            image = bytearray(base64.b64decode(row["commarea"]))
+            put(image, 0, data, 90)
+            row["commarea"] = base64.b64encode(image).decode()
+        queue = "GENAERRS"
+        if data.startswith("Q="):
+            queue = "GENA" + data[2:6]
+            data = data[7:]
+            length -= 7
+        record = system[:4].ljust(4) + " " + data.ljust(length)[:length]
+        diagnostics = []
+        errors = []
+        if seeded:
+            row["diagnosticQueues"] = [["TD:CSMT", 1, "old log"], ["TS:GENATEST", 1, "old alternate"]]
+            diagnostics = [["TD:CSMT".ljust(11), "1", "old log"], ["TS:GENATEST", "1", "old alternate"]]
+            row["errorQueue"] = [[1, "prior error"]]
+            errors = [["1", "prior error"]]
+        diagnostics.append(["TD:CSMT".ljust(11), "2" if seeded else "1", record])
+        if available:
+            if queue == "GENAERRS":
+                errors.append(["2" if seeded else "1", record])
+            else:
+                diagnostics.append([f"TS:{queue}", "2" if seeded and queue == "GENATEST" else "1", record])
+        row["expectedDiagnostic"] = {
+            "CICS_DIAGNOSTICS": sorted(diagnostics),
+            "GENAERRS": errors,
+            "lookup": None if linked else " ",
+        }
+        return row
+
+    for index in range(24):
+        header = "Q=TEST " if index % 2 else ""
+        yield case(f"generated-{index:02}", f"{header}MSG {index:02} WITH TRAILING   ",
+                   linked=index % 3 == 0, seeded=index % 4 == 0)
+    yield case("empty-terminal", "")
+    yield case("linked-zero-length", "", linked=True)
+    yield case("maximum-linked-length", "A" * 90, linked=True)
+    yield case("maximum-terminal-data", "B" * 74)
+    yield case("override-empty-body", "Q=STAT ")
+    yield case("queue-nospace", "Q=TEST BODY ", available=False, seeded=True)
+    yield case("default-nospace", "BODY  ", available=False)
+    yield case("short-system-id-and-linked-length", "MESSAGE WITH LONG TAIL", linked=True, system="X", extent=7)
+
+
 def cases(program):
     rng = random.Random(20261204)
     if program == "LGICUS01":
@@ -640,6 +690,8 @@ def cases(program):
         return policy_lookup_cases(rng)
     if program == "LGSETUP":
         return setup_cases(rng)
+    if program == "LGSTSQ":
+        return diagnostic_cases(rng)
     return policy_cases(program, rng)
 
 
@@ -783,6 +835,8 @@ def describe(case, legacy, spp):
             difference["lookupExpectation"] = {
                 "expected": case["expectedLookup"], "control": legacy.get("GENACNTL"),
             }
+    elif "expectedDiagnostic" in case:
+        pass
     elif expected is None:
         if legacy["abend"] != "LGCA" or left != base64.b64decode(case["commarea"]):
             difference["fixtureExpectation"] = {"legacy": {"abend": legacy["abend"]},
@@ -819,7 +873,11 @@ def describe(case, legacy, spp):
             difference["customerWriteExpectation"] = {
                 "expected": {"customer": case["writeCustomer"], "ksdscust": case["writeVsam"]},
             }
-    if "expectedSetup" in case:
+    if "expectedDiagnostic" in case:
+        actual = {key: legacy.get(key) for key in case["expectedDiagnostic"]}
+        if actual != case["expectedDiagnostic"] or left != base64.b64decode(case["commarea"]):
+            difference["diagnosticExpectation"] = {"expected": case["expectedDiagnostic"], "legacy": actual}
+    elif "expectedSetup" in case:
         actual = {key: legacy[key] for key in case["expectedSetup"]}
         if actual != case["expectedSetup"] or left != base64.b64decode(case["commarea"]):
             difference["setupExpectation"] = {"expected": case["expectedSetup"], "legacy": actual}
