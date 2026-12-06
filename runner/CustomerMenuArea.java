@@ -4,7 +4,6 @@ package pilot;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
-import java.util.Arrays;
 import java.util.Locale;
 import java.util.function.BiFunction;
 
@@ -36,17 +35,13 @@ public final class CustomerMenuArea {
 
     private CustomerMenuArea() {}
 
-    public static String fixed(String value, int width) {
-        return (value + " ".repeat(width)).substring(0, width);
-    }
-
     public static ObjectNode requestFields(JsonNode input) {
         var fields = PilotFixture.JSON.createObjectNode()
             .put("customerNumber", PilotFixture.digits(input.path("customerNumber").asLong(), 10))
-            .put("option", fixed(input.path("option").asText(""), 1))
+            .put("option", PilotFixture.fixed(input.path("option").asText(""), 1))
             .put("message", "");
         for (Contact contact : Contact.values()) {
-            fields.put(contact.field, fixed(input.path(contact.field).asText(""), contact.width));
+            fields.put(contact.field, PilotFixture.fixed(input.path(contact.field).asText(""), contact.width));
         }
         return fields;
     }
@@ -60,11 +55,6 @@ public final class CustomerMenuArea {
             fields.put(contact.field, read.apply(contact.mapOffset, contact.width));
         }
         return fields;
-    }
-
-    public static void initialize(byte[] area) {
-        Arrays.fill(area, (byte) ' ');
-        Arrays.fill(area, 6, 18, (byte) '0');
     }
 
     public static void prepareWrite(byte[] area, JsonNode fields) {

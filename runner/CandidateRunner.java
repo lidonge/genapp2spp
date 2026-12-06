@@ -17,6 +17,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import pilot.CustomerMenuArea;
+import pilot.MotorMenuArea;
 import pilot.PilotFixture;
 
 public final class CandidateRunner {
@@ -49,6 +50,7 @@ public final class CandidateRunner {
         database.setAutoCommit(false);
         String abend = switch (program) {
             case "LGTESTC1" -> customerMenu(input, image, database, response.putArray("menu"));
+            case "LGTESTP1" -> motorMenu(input, image, database, response.putArray("menu"));
             case "LGUCDB01" -> updateCustomer(image, database, length);
             case "LGUCVS01" -> rewriteCustomer(image, database);
             default -> runEntry(program, image, database, length, input);
@@ -101,17 +103,14 @@ public final class CandidateRunner {
     }
 
     private String customerMenu(JsonNode input, byte[] image, Connection database, ArrayNode replies) throws Exception {
-        CustomerMenuArea.initialize(image);
+        PilotFixture.initializeLocalArea(image);
         var fields = CustomerMenuArea.requestFields(input.required("menu"));
         var request = PilotFixture.JSON.createObjectNode();
         request.putObject("customerMenuRequest").set("option", fields.required("option"));
         request.putObject("customerMenuDecision");
         String action = scenarios.invoke("chooseCustomerAction", request)
             .required("customerMenuDecision").required("action").asText();
-        Properties messages = new Properties();
-        try (var locale = Files.newBufferedReader(Path.of("app/locale/customer-menu-en.properties"))) {
-            messages.load(locale);
-        }
+        Properties messages = menuMessages("customer");
         if (action.equals("Inquire") || action.equals("Update")) {
             PilotFixture.put(image, 0, 6, "01ICUS");
             PilotFixture.put(image, 8, 10, fields.required("customerNumber").asText());
@@ -154,6 +153,92 @@ public final class CandidateRunner {
         return Integer.parseInt(PilotFixture.read(image, 6, 2)) > 0;
     }
 
+    private static Properties menuMessages(String menu) throws Exception {
+        var messages = new Properties();
+        try (var locale = Files.newBufferedReader(Path.of("app/locale", menu + "-menu-en.properties"))) {
+            messages.load(locale);
+        }
+        return messages;
+    }
+
+    private String motorMenu(JsonNode input, byte[] image, Connection database, ArrayNode replies) throws Exception {
+        PilotFixture.initializeLocalArea(image);
+        var fields = MotorMenuArea.request(input.required("menu"));
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("policyMenuRequest").set("option", fields.required("option"));
+        request.putObject("policyMenuDecision");
+        String action = scenarios.invoke("choosePolicyAction", request)
+            .required("policyMenuDecision").required("action").asText();
+        Properties messages = menuMessages("motor");
+        if (action.equals("Inquire") || action.equals("Update")) {
+            PilotFixture.put(image, 0, 6, "01IMOT");
+            MotorMenuArea.select(image, fields);
+            String abend = runEntry("LGIPOL01", image, database, PilotFixture.BUFFER_LENGTH, input);
+            if (!abend.isEmpty()) {
+                return abend;
+            }
+            boolean missing = positiveReturnCode(image);
+            if (!missing) {
+                MotorMenuArea.project(image, fields);
+            }
+            replyToPolicy("Inquire", image, database, replies, fields, messages);
+            if (missing || action.equals("Inquire")) {
+                return "";
+            }
+            fields = MotorMenuArea.request(input.required("edit"));
+        }
+        String backend = switch (action) {
+            case "Add" -> "LGAPOL01";
+            case "Delete" -> "LGDPOL01";
+            case "Update" -> "LGUPOL01";
+            default -> "";
+        };
+        if (backend.isEmpty()) {
+            replyToPolicy(action, image, database, replies, fields, messages);
+            return "";
+        }
+        PilotFixture.put(image, 0, 6, switch (action) {
+            case "Add" -> "01AMOT";
+            case "Delete" -> "01DMOT";
+            default -> "01UMOT";
+        });
+        if (action.equals("Delete")) {
+            MotorMenuArea.select(image, fields);
+        } else {
+            MotorMenuArea.prepareWrite(image, fields);
+        }
+        String abend = runEntry(backend, image, database, PilotFixture.BUFFER_LENGTH, input);
+        if (abend.isEmpty()) {
+            if (!positiveReturnCode(image) && !action.equals("Delete")) {
+                MotorMenuArea.setAssignedKeys(image, fields);
+            }
+            replyToPolicy(action, image, database, replies, fields, messages);
+        }
+        return abend;
+    }
+
+    private void replyToPolicy(String action, byte[] image, Connection database, ArrayNode replies,
+                               ObjectNode fields, Properties messages) throws Exception {
+        var request = PilotFixture.JSON.createObjectNode();
+        request.putObject("policyMenuReply").put("action", action)
+            .put("failed", positiveReturnCode(image)).put("missingCustomer", PilotFixture.read(image, 6, 2).equals("70"));
+        request.putObject("policyMenuDecision");
+        var decision = scenarios.invoke("finishPolicyAction", request).required("policyMenuDecision");
+        if (decision.required("rollback").asBoolean()) {
+            database.rollback();
+        }
+        if (decision.required("clearDeletedFacts").asBoolean()) {
+            MotorMenuArea.clearDeletedFacts(fields);
+        }
+        replies.add(fields.put("message", messages.getProperty(decision.required("message").asText())));
+        if (decision.required("repeatReply").asBoolean()) {
+            replies.add(fields);
+        }
+        if (decision.required("resetArea").asBoolean()) {
+            PilotFixture.initializeLocalArea(image);
+        }
+    }
+
     private void replyToCustomer(String action, boolean inquiryFailed, boolean writeFailed, byte[] image,
                                  Connection database, ArrayNode replies, ObjectNode fields, Properties messages) throws Exception {
         var request = PilotFixture.JSON.createObjectNode();
@@ -169,7 +254,7 @@ public final class CandidateRunner {
         }
         replies.add(fields.put("message", messages.getProperty(decision.required("message").asText())));
         if (decision.required("resetArea").asBoolean()) {
-            CustomerMenuArea.initialize(image);
+            PilotFixture.initializeLocalArea(image);
         }
     }
 
@@ -188,7 +273,7 @@ public final class CandidateRunner {
             }
         }
         int nextItem = queue.isEmpty() ? 1 : Integer.parseInt(queue.getLast().get(0)) + 1;
-        writeControlItem(database, nextItem, CustomerMenuArea.fixed(messages.getProperty("ControlHeader"), 20));
+        writeControlItem(database, nextItem, PilotFixture.fixed(messages.getProperty("ControlHeader"), 20));
         writeControlItem(database, nextItem + 1, messages.getProperty("ControlLow") + number);
         writeControlItem(database, nextItem + 2, high + number);
     }

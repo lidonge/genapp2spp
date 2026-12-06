@@ -74,16 +74,21 @@ public final class OracleRunner {
     private static String run(JsonNode request, byte[] image, Connection database, ObjectNode response) throws Exception {
         String program = request.required("program").asText();
         int length = request.required("length").intValue();
-        var frontEnd = program.equals("LGTESTC1") ? new Lgtestc1() : null;
-        var area = new Lgcmarea();
-        if (frontEnd == null) {
+        var customerMenu = program.equals("LGTESTC1") ? new Lgtestc1() : null;
+        var motorMenu = program.equals("LGTESTP1") ? new Lgtestp1() : null;
+        Lgcmarea area;
+        if (customerMenu != null) {
+            customerMenu.headless = new OracleCustomerMenu(request, response.putArray("menu"), database);
+            area = customerMenu.workingArea();
+        } else if (motorMenu != null) {
+            motorMenu.headless = new OracleMotorMenu(request, response.putArray("menu"));
+            area = motorMenu.workingArea();
+        } else {
+            area = new Lgcmarea();
             area.caRequestId = PilotFixture.read(image, 0, 6);
             area.caReturnCode = Integer.parseInt(PilotFixture.read(image, 6, 2));
             area.caCustomerNum = Long.parseLong(PilotFixture.read(image, 8, 10));
             area.caRequestSpecific.$cobolBytes(Arrays.copyOfRange(image, 18, image.length));
-        } else {
-            frontEnd.headless = new OracleCustomerMenu(request, response.putArray("menu"), database);
-            area = frontEnd.customerArea();
         }
         OracleEnvironment.commareaLength = length;
         String abend = "";
@@ -93,9 +98,9 @@ public final class OracleRunner {
             beans.put(ProgramControlService.class, new OracleEnvironment());
             beans.put(KsdscustRepository.class, new KsdscustRepository(database));
             beans.put(KsdspolyRepository.class, new KsdspolyRepository(database));
-            if (frontEnd != null) {
-                beans.put(QueueAccessService.class, frontEnd.headless);
-                beans.put(ResourceLockAccessService.class, frontEnd.headless);
+            if (customerMenu != null) {
+                beans.put(QueueAccessService.class, customerMenu.headless);
+                beans.put(ResourceLockAccessService.class, customerMenu.headless);
             }
             beans.put(CicsTransactionService.class, new CicsTransactionService() {
                 @Override
@@ -112,6 +117,10 @@ public final class OracleRunner {
                 Map.entry("LGICUS01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgicus01().procedure((Lgcmarea) value))),
                 Map.entry("LGACUS01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgacus01().procedure((Lgcmarea) value))),
                 Map.entry("LGUCUS01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgucus01().procedure((Lgcmarea) value))),
+                Map.entry("LGIPOL01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgipol01().procedure((Lgcmarea) value))),
+                Map.entry("LGAPOL01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgapol01().procedure((Lgcmarea) value))),
+                Map.entry("LGDPOL01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgdpol01().procedure((Lgcmarea) value))),
+                Map.entry("LGUPOL01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgupol01().procedure((Lgcmarea) value))),
                 Map.entry("LGICDB01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgicdb01().procedure((Lgcmarea) value))),
                 Map.entry("LGACDB01", link(PilotFixture.BUFFER_LENGTH, value -> new Lgacdb01().procedure((Lgcmarea) value))),
                 Map.entry("LGACDB02", link(PilotFixture.BUFFER_LENGTH, value -> security((Lgacdb01.Cdb2area) value))),
@@ -145,7 +154,8 @@ public final class OracleRunner {
             });
             try {
                 switch (program) {
-                    case "LGTESTC1" -> frontEnd.procedure(null, null);
+                    case "LGTESTC1" -> customerMenu.procedure(null, null);
+                    case "LGTESTP1" -> motorMenu.procedure(null, null);
                     case "LGICUS01" -> new Lgicus01().procedure(area);
                     case "LGACUS01" -> new Lgacus01().procedure(area);
                     case "LGUCUS01" -> new Lgucus01().procedure(area);
@@ -174,7 +184,7 @@ public final class OracleRunner {
                 database.rollback();
             }
         }
-        if (length > 0 || frontEnd != null) {
+        if (length > 0 || customerMenu != null || motorMenu != null) {
             PilotFixture.put(image, 0, 6, area.caRequestId);
             PilotFixture.put(image, 6, 2, PilotFixture.digits(area.caReturnCode, 2));
             PilotFixture.put(image, 8, 10, PilotFixture.digits(area.caCustomerNum, 10));

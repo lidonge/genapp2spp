@@ -1,6 +1,6 @@
 # IBM CICS GENAPP → S++ pilot
 
-本地试点覆盖客户新增、查询、更新及其 headless 前台 `LGTESTC1`，以及 Motor 保单新增、查询、更新和删除。业务规则用 Basic SDK 生成和执行。Java APP 适配器连接定长 COMMAREA 与 H2，并模拟 VSAM 记录和客户控制队列。CICS oracle 由固定版本 cobol2java 生成，使用独立 H2 数据库运行同一批合成用例。 [试点报告](REPORT.md) · [一页演示](DEMO.md)
+本地试点覆盖客户新增、查询和更新，以及 Motor 保单新增、查询、更新和删除。两条业务链均可走 headless 前台 `LGTESTC1` 和 `LGTESTP1`。业务规则用 Basic SDK 生成和执行。Java APP 适配器连接定长 COMMAREA 与 H2，并模拟 VSAM 记录和客户控制队列。CICS oracle 由固定版本 cobol2java 生成，使用独立 H2 数据库运行同一批合成用例。 [试点报告](REPORT.md) · [一页演示](DEMO.md)
 
 ## 本地复现
 
@@ -50,7 +50,7 @@ export JAVA_HOME=/home/lidong/sppj/jdk/current
 "$HOME/sppj/heavy.sh" -m 4 -- tools/build-oracle.sh
 "$HOME/sppj/heavy.sh" -m 4 -- tools/build-spp.sh
 mkdir -p .work/genapp-feat-pilot/replay
-for program in LGACUS01 LGICUS01 LGAPOL01 LGIPOL01 LGUPOL01 LGDPOL01 LGUCUS01 LGUCDB01 LGUCVS01 LGTESTC1; do
+for program in LGACUS01 LGICUS01 LGAPOL01 LGIPOL01 LGUPOL01 LGDPOL01 LGUCUS01 LGUCDB01 LGUCVS01 LGTESTC1 LGTESTP1; do
     "$HOME/sppj/heavy.sh" -m 4 -- python3 tools/difftest.py \
         --program "$program" --output ".work/genapp-feat-pilot/replay/$program-difftest.json" || exit
     cmp "evidence/$program-difftest.json" ".work/genapp-feat-pilot/replay/$program-difftest.json" || exit

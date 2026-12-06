@@ -15,6 +15,7 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -105,8 +106,17 @@ public final class PilotFixture {
     }
 
     public static void put(byte[] image, int start, int width, String value) {
-        String padded = value == null ? " ".repeat(width) : (value + " ".repeat(width)).substring(0, width);
+        String padded = fixed(value == null ? "" : value, width);
         System.arraycopy(padded.getBytes(StandardCharsets.ISO_8859_1), 0, image, start, width);
+    }
+
+    public static String fixed(String value, int width) {
+        return (value + " ".repeat(width)).substring(0, width);
+    }
+
+    public static void initializeLocalArea(byte[] area) {
+        Arrays.fill(area, (byte) ' ');
+        Arrays.fill(area, 6, 18, (byte) '0');
     }
 
     public static String digits(long value, int width) {
@@ -173,6 +183,8 @@ public final class PilotFixture {
         }
         if (response.has("menu")) {
             result.put("menu", response.required("menu"));
+        }
+        if (request.required("program").asText().equals("LGTESTC1")) {
             result.put("GENACNTL", rows(database, "SELECT * FROM GENACNTL ORDER BY ITEM_NUMBER"));
         }
         return result;

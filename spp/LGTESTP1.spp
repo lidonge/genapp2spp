@@ -1,0 +1,83 @@
+// Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.
+// SPDX-License-Identifier: EPL-2.0
+domain genapp;
+
+Enum PolicyMenuAction { Inquire, Add, Delete, Update, Invalid }
+Enum PolicyMenuMessage { None, PolicyMissing, PolicyAdded, PolicyCustomerMissing, PolicyAddFailed, PolicyDeleted, PolicyDeleteFailed, PolicyUpdated, PolicyUpdateFailed, InvalidPolicyOption }
+const String DeleteOption = "3";
+
+Role PolicyMenuRequest { String option; }
+Role PolicyMenuReply {
+    PolicyMenuAction action;
+    boolean failed;
+    boolean missingCustomer;
+}
+Role PolicyMenuDecision {
+    PolicyMenuAction action;
+    PolicyMenuMessage message;
+    boolean resetArea;
+    boolean rollback;
+    boolean clearDeletedFacts;
+    boolean repeatReply;
+}
+
+readonly Scenario serial choosePolicyAction(PolicyMenuRequest, PolicyMenuDecision) {
+    dispatchPolicyMenu;
+}
+
+readonly Scenario serial finishPolicyAction(PolicyMenuReply, PolicyMenuDecision) {
+    classifyPolicyMenu;
+}
+
+atomic calculate dispatchPolicyMenu(PolicyMenuRequest, PolicyMenuDecision) {
+    if (PolicyMenuRequest.option == InquireOption) {
+        PolicyMenuDecision.action = PolicyMenuAction.Inquire;
+    } else if (PolicyMenuRequest.option == AddOption) {
+        PolicyMenuDecision.action = PolicyMenuAction.Add;
+    } else if (PolicyMenuRequest.option == DeleteOption) {
+        PolicyMenuDecision.action = PolicyMenuAction.Delete;
+    } else if (PolicyMenuRequest.option == UpdateOption) {
+        PolicyMenuDecision.action = PolicyMenuAction.Update;
+    } else {
+        PolicyMenuDecision.action = PolicyMenuAction.Invalid;
+    }
+}
+
+atomic calculate classifyPolicyMenu(PolicyMenuReply, PolicyMenuDecision) {
+    PolicyMenuDecision.message = PolicyMenuMessage.None;
+    PolicyMenuDecision.resetArea = PolicyMenuReply.failed;
+    PolicyMenuDecision.rollback = false;
+    PolicyMenuDecision.clearDeletedFacts = false;
+    PolicyMenuDecision.repeatReply = false;
+
+    if (PolicyMenuReply.action == PolicyMenuAction.Inquire && PolicyMenuReply.failed) {
+        PolicyMenuDecision.message = PolicyMenuMessage.PolicyMissing;
+    } else if (PolicyMenuReply.action == PolicyMenuAction.Add) {
+        if (PolicyMenuReply.failed) {
+            PolicyMenuDecision.rollback = true;
+            PolicyMenuDecision.message = PolicyMenuMessage.PolicyAddFailed;
+            if (PolicyMenuReply.missingCustomer) {
+                PolicyMenuDecision.message = PolicyMenuMessage.PolicyCustomerMissing;
+            }
+        } else {
+            PolicyMenuDecision.message = PolicyMenuMessage.PolicyAdded;
+        }
+    } else if (PolicyMenuReply.action == PolicyMenuAction.Delete) {
+        if (PolicyMenuReply.failed) {
+            PolicyMenuDecision.rollback = true;
+            PolicyMenuDecision.message = PolicyMenuMessage.PolicyDeleteFailed;
+        } else {
+            PolicyMenuDecision.message = PolicyMenuMessage.PolicyDeleted;
+            PolicyMenuDecision.clearDeletedFacts = true;
+            PolicyMenuDecision.repeatReply = true;
+        }
+    } else if (PolicyMenuReply.action == PolicyMenuAction.Update) {
+        if (PolicyMenuReply.failed) {
+            PolicyMenuDecision.message = PolicyMenuMessage.PolicyUpdateFailed;
+        } else {
+            PolicyMenuDecision.message = PolicyMenuMessage.PolicyUpdated;
+        }
+    } else if (PolicyMenuReply.action == PolicyMenuAction.Invalid) {
+        PolicyMenuDecision.message = PolicyMenuMessage.InvalidPolicyOption;
+    }
+}

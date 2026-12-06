@@ -17,7 +17,8 @@ REQUESTS = dict(zip(PROGRAMS, ("01ACUS", "01ICUS", "01AMOT", "01IMOT", "01UMOT",
 CUSTOMER_UPDATE = ("LGUCUS01", "LGUCDB01", "LGUCVS01")
 PROGRAMS += CUSTOMER_UPDATE
 REQUESTS.update(dict.fromkeys(CUSTOMER_UPDATE, "01UCUS"))
-PROGRAMS += ("LGTESTC1",)
+MENUS = ("LGTESTC1", "LGTESTP1")
+PROGRAMS += MENUS
 
 
 def inquiry_cases():
@@ -199,6 +200,45 @@ def motor_input(rng, program, name, length, expected, *, seeded=True, indexed=Tr
     return case
 
 
+def motor_menu_cases(rng):
+    added = "New Motor Policy Inserted"
+    deleted = "Motor Policy Deleted"
+    updated = "Motor Policy Updated"
+    missing = "No data was returned."
+    invalid = "Please enter a valid option"
+
+    def case(name, option, messages, *, index=0, length=32500, expected_code=0, abend="", **seed):
+        row = motor_input(rng, "LGAPOL01", name, length, {"code": expected_code, "abend": abend}, **seed)
+        fields = dict(option=option, customerNumber="0001234567", policyNumber="0002020001",
+                      issueDate="2026-12-04", expiryDate="2027-12-04", make=f"MotorMake{index}overflow",
+                      model=f"MotorModel{index}overflow", value="065432", registration="NEWR123",
+                      colour="Blue", engineCapacity="00001600", manufactured="2024-02-29",
+                      premium="000800", accidents="000002")
+        row.update(program="LGTESTP1", menu=fields, edit={**fields, "policyNumber": "0009999999"},
+                   expectedMessages=messages)
+        return row
+
+    for index in range(32):
+        option, messages = (("1", [""]), ("2", [added]), ("3", [deleted, deleted]), ("4", ["", updated]))[index % 4]
+        seeded = option != "2"
+        yield case(f"generated-{index:02}", option, messages, index=index,
+                   length=(0, 1, 225, 32500)[index // 4 % 4], seeded=seeded, indexed=seeded)
+    yield case("option-invalid", "9", [invalid])
+    yield case("option-empty", "", [invalid])
+    yield case("inquiry-missing", "1", [missing], seeded=False, indexed=False)
+    yield case("update-missing-inquiry", "4", [missing], seeded=False, indexed=False)
+    yield case("add-missing-customer", "2", ["Customer does not exist"], seeded=False, indexed=False, owner=False)
+    bad_issue = case("add-invalid-issue", "2", ["Error Adding Motor Policy"], seeded=False, indexed=False)
+    bad_issue["menu"]["issueDate"] = "2001-02-29"
+    yield bad_issue
+    bad_child = case("add-invalid-child-backout", "2", [], expected_code=90, abend="LGSQ", seeded=False, indexed=False)
+    bad_child["menu"]["manufactured"] = "2001-02-29"
+    yield bad_child
+    yield case("delete-missing-vsam-backout", "3", ["Error Deleting Motor Policy"], indexed=False)
+    yield case("delete-missing-policy", "3", ["Error Deleting Motor Policy"], seeded=False, indexed=False)
+    yield case("update-missing-vsam-backout", "4", [""], expected_code=81, abend="LGV3", indexed=False)
+
+
 def policy_cases(program, rng):
     for index in range(24):
         options = {"seeded": program != "LGAPOL01", "indexed": program != "LGAPOL01"}
@@ -237,6 +277,8 @@ def cases(program):
         return customer_update_cases(program, rng)
     if program == "LGTESTC1":
         return customer_menu_cases(rng)
+    if program == "LGTESTP1":
+        return motor_menu_cases(rng)
     return policy_cases(program, rng)
 
 
@@ -342,7 +384,7 @@ def describe(case, legacy, spp):
             difference["customerWriteExpectation"] = {
                 "expected": {"customer": case["writeCustomer"], "ksdscust": case["writeVsam"]},
             }
-    if case["program"] == "LGTESTC1":
+    if case["program"] in MENUS:
         messages = [reply["message"] for reply in legacy["menu"]]
         if messages != case["expectedMessages"]:
             difference["messageExpectation"] = {"legacy": messages, "expected": case["expectedMessages"]}

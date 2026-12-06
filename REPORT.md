@@ -1,6 +1,6 @@
 # IBM CICS GENAPP → S++ pilot
 
-在本地 `feat/pilot` 完成客户新增、查询、更新及其 headless 前台 `LGTESTC1`，以及 Motor 保单 CRUD。**354 个独立用例加 8 步连续生命周期，共 362 次操作，零差异。** Oracle 运行由 cobol2java 生成的 Java。候选侧运行由 Basic SDK 生成的 S++ 服务，由 Java APP 适配器执行 COMMAREA 编解码、H2 存取和 VSAM 记录操作。每次比较完整的 32,500-byte COMMAREA、abend code，以及 H2 中四张业务表和两张 VSAM 镜像表。客户前台另比较响应字段和控制队列。 [运行复现](README.md) · [生命周期证据](evidence/motor-lifecycle.json)
+在本地 `feat/pilot` 完成客户新增、查询和更新，以及 Motor 保单 CRUD，并提供 headless 前台 `LGTESTC1`、`LGTESTP1`。**396 个独立用例加 8 步连续生命周期，共 404 次操作，零差异。** Oracle 运行由 cobol2java 生成的 Java。候选侧运行由 Basic SDK 生成的 S++ 服务，由 Java APP 适配器执行 COMMAREA 编解码、H2 存取和 VSAM 记录操作。每次比较完整的 32,500-byte COMMAREA、abend code，以及 H2 中四张业务表和两张 VSAM 镜像表。两个前台另比较响应字段，客户前台还比较控制队列。 [运行复现](README.md) · [生命周期证据](evidence/motor-lifecycle.json)
 
 ## 范围、来源和许可
 
@@ -22,6 +22,7 @@ IBM 公开源码固定在 `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`。按固定
 | LGIPOL01 | 24 | 4 | 0 | [车险查询](evidence/LGIPOL01-difftest.json) |
 | LGUPOL01 | 24 | 4 | 0 | [车险更新](evidence/LGUPOL01-difftest.json) |
 | LGDPOL01 | 24 | 6 | 0 | [车险删除](evidence/LGDPOL01-difftest.json) |
+| LGTESTP1 | 32 | 10 | 0 | [Headless Motor 前台](evidence/LGTESTP1-difftest.json) |
 
 生命周期将客户与保单真实生成的 ID 传到后续步骤，正常出单后以查询得到的 revision 更新，复查后删除并确认后续查询返回 01。独立用例覆盖零长度、短缓冲区、非法日期、无客户外键、NULL host 无 indicator、过期 revision、VSAM 缺失和 child-insert backout。其余产品类型、CICS 屏幕、生产 Db2 并发语义及外部 named counter 留在 pilot 范围外。 [工具链与范围](evidence/toolchain.md)
 
@@ -30,6 +31,7 @@ IBM 公开源码固定在 `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`。按固定
 - **源缺陷**。LGUPDB01 的 CLOSE 成功会覆盖 stale 状态。边界用例断言 POLICY 与 MOTOR 保持原值，同时 KSDSPOLY 接受请求中的新字段。
 - **客户更新兼容行为**。LGUCUS01 以精确大小写识别 `01UCUS`，正长度请求没有下限。LGUCDB01 按低九位键更新 Db2，按完整十位键链接 VSAM。Db2 无行或日期非法时分别保留 01、90，成功的 VSAM REWRITE 仍然生效。两个 VSAM 失败用例分别验证 81 / LGV1 和 82 / LGV2，以及 Db2 回滚。
 - **客户前台**。选项 4 在查询成功后才接收编辑字段，编辑请求可以指定不同客户号。选项 2 成功后从 `GENACNTL` 第二条起查找 high-customer，找到时原位改写，找不到时追加 header、low、high。Oracle 保留 COBOL 分流、字段 MOVE、LINK 和队列循环。APP locale resource 保留客户新增成功、更新成功、查询无数据、新增失败、更新失败和无效选项六种文本，以及三个 TSQ 记录前缀。 [客户前台差分](evidence/LGTESTC1-difftest.json)
+- **Motor 前台**。更新保留首次查询的 policy number 和 revision，采用编辑请求的客户号和业务字段。删除成功连续生成两条相同的响应，并按原程序保留 premium 和 accidents。九种业务消息由 APP locale resource 渲染。Numeric MOVE 的 converter 修补保留 engine capacity 的低四位。 [Motor 前台差分](evidence/LGTESTP1-difftest.json) · [IBM COBOL Language Reference](https://publibfp.dhe.ibm.com/epubs/pdf/igy6lr40.pdf#page=430)
 - **转换器**。捕获九位 COMP 接收字段上的十位号码溢出，以及数字状态 0 对文本 `00` 的比较错误。修补后的 oracle 使用 COMP 接收宽度和数值状态比较。生成 Java 还需补齐 CICS 长度、copybook overlay 及 cursor 锁定与回填。
 - **H2 适配**。缺父行时将 H2 SQLSTATE 23506 映射为 Db2 SQLCODE -530。客户新增以 named counter 不可用的路径执行。时间戳通过 H2 存储后读回。
 - **诊断边界**。LGSTSQ 的 FILLER-X 绑定未能转换，薄 stub 只收诊断调用。包括 no-COMMAREA、SQL、VSAM、日期和时间的 CSMT/GENAERRS 文本均留在上游诊断路径。应用内的 `FINAL` 是 COMMAREA 协议标记，由 APP 写出。Premium 和 payment 是保单属性，按原逻辑持久化。
@@ -38,4 +40,4 @@ IBM 公开源码固定在 `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`。按固定
 
 ## Handoff
 
-下一程序是 Motor 前台 `LGTESTP1`，随后依次为 House `LGTESTP3`、Endowment `LGTESTP2` 和 Commercial `LGTESTP4` 及相应 Db2、VSAM 路由。BMS 字段转为普通请求和响应字段。Leadkit native binding 补齐后可起草 `.spptest`。Master 合入后运行 `leadkit harvest`。训练对在 `~/sppj/lora-data/genapp-pairs/`，保留 EPL 归属和 Qwen review。 [工具链及 gate 记录](evidence/toolchain.md)
+下一程序是 House `LGTESTP3` 及其 Db2、VSAM 路由，随后依次为 Endowment `LGTESTP2` 和 Commercial `LGTESTP4`。BMS 字段转为普通请求和响应字段。Leadkit native binding 补齐后可起草 `.spptest`。Master 合入后运行 `leadkit harvest`。训练对在 `~/sppj/lora-data/genapp-pairs/`，保留 EPL 归属和 Qwen review。 [工具链及 gate 记录](evidence/toolchain.md)

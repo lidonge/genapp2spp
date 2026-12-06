@@ -130,17 +130,16 @@ def normalize(source, name):
     return output
 
 
-def customer_symbolic_map(bms):
-    customer = re.search(r"(?ms)^SSMAPC1 +DFHMDI\b(.*?)(?=^\w+ +DFHMDI\b)", bms)
-    fields = re.findall(r"(?m)^(\w+) +DFHMDF .*?\bLENGTH=(\d+)", customer[1])
-    if len(fields) != 12:
-        raise ValueError("Unexpected SSMAPC1 field layout")
-    lines = ["      * Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.",
-             "      * SPDX-License-Identifier: EPL-2.0", "       01  SSMAPC1I."]
+def symbolic_map(bms, name, count):
+    definition = re.search(rf"(?ms)^{name} +DFHMDI\b(.*?)(?=^\w+ +DFHMDI\b|\Z)", bms)
+    fields = re.findall(r"(?m)^(\w+) +DFHMDF .*?\bLENGTH=(\d+)", definition[1])
+    if len(fields) != count:
+        raise ValueError(f"Unexpected {name} field layout")
+    lines = [f"       01  {name}I."]
     for field, width in fields:
         lines += [f"           03 {field}L PIC S9(4) COMP.",
                   f"           03 {field}F PIC X.", f"           03 {field}I PIC X({int(width)})."]
-    lines.append("       01  SSMAPC1O REDEFINES SSMAPC1I.")
+    lines.append(f"       01  {name}O REDEFINES {name}I.")
     for field, width in fields:
         lines += ["           03 FILLER PIC X(3).", f"           03 {field}O PIC X({int(width)})."]
     return "\n".join(lines) + "\n"
@@ -154,11 +153,16 @@ def main():
     sha = (ROOT / "upstream.sha").read_text().strip()
     args.destination.mkdir(parents=True, exist_ok=True)
     units = sorted(spec.stem.lower() + ".cbl" for spec in (ROOT / "specs").glob("LG*.json"))
-    if "lgtestc1.cbl" in units:
+    if "lgtestc1.cbl" in units or "lgtestp1.cbl" in units:
         bms = subprocess.check_output(
             ["git", "-C", args.checkout, "show", f"{sha}:base/src/ssmap.bms"], text=True
         )
-        (args.destination / "ssmap.cpy").write_text(customer_symbolic_map(bms), encoding="utf-8")
+        symbolic = ["      * Based on IBM CICS GENAPP. Copyright IBM Corp. 2011, 2020.\n",
+                    "      * SPDX-License-Identifier: EPL-2.0\n"]
+        for member, mapset, count in (("lgtestc1.cbl", "SSMAPC1", 12), ("lgtestp1.cbl", "SSMAPP1", 15)):
+            if member in units:
+                symbolic.append(symbolic_map(bms, mapset, count))
+        (args.destination / "ssmap.cpy").write_text("".join(symbolic), encoding="utf-8")
     for name in [*units, "lgstsq.cbl", "lgcmarea.cpy", "lgpolicy.cpy"]:
         blob = subprocess.check_output(["git", "-C", args.checkout, "show", f"{sha}:base/src/{name}"])
         source = blob.decode("utf-8")

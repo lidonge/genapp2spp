@@ -61,7 +61,7 @@ final class OracleCustomerMenu implements QueueAccessService, ResourceLockAccess
             try (var records = read.executeQuery()) {
                 if (records.next()) {
                     status.publish(0, 0);
-                    return CustomerMenuArea.fixed(records.getString(1), 80);
+                    return PilotFixture.fixed(records.getString(1), 80);
                 }
             }
             status.publish(26, 0); // ITEMERR stops the generated scan.
@@ -73,7 +73,7 @@ final class OracleCustomerMenu implements QueueAccessService, ResourceLockAccess
 
     @Override
     public void writeTs(Object queue, Object value, Object length, Object item, AccessStatusSink status) {
-        String text = CustomerMenuArea.fixed(value.toString(), ((Number) length).intValue());
+        String text = PilotFixture.fixed(value.toString(), ((Number) length).intValue());
         String sql = item == null
             ? "INSERT INTO GENACNTL SELECT COALESCE(MAX(ITEM_NUMBER), 0) + 1, ? FROM GENACNTL"
             : "UPDATE GENACNTL SET RECORD_TEXT = ? WHERE ITEM_NUMBER = ?";

@@ -19,41 +19,49 @@ CONTACT = {
 }
 
 
-def headless_customer_menu(source):
+def headless_menu(source, handler, adapter, field, extent, transaction, expected_sends):
     # Inject the two receives and capture business sends before COBOL resets
     # the map. Keep the generated option dispatch, contact MOVEs and TSQ loop.
     source = source.replace(
-        "    class Lgtestc1Handler{",
-        "    OracleCustomerMenu headless;\n"
-        "    Lgcmarea customerArea() { return commArea; }\n"
-        "    class Lgtestc1Handler{",
+        f"    class {handler}{{",
+        f"    {adapter} headless;\n"
+        "    Lgcmarea workingArea() { return commArea; }\n"
+        f"    class {handler}{{",
     )
     source, receives = re.subn(
         r"(?m)^( +)// RECEIVE MAP uses the procedure input payload directly\.$",
-        r"\1headless.receive(ssmap.ssmapc1i.ssmapc1i);", source,
+        rf"\1headless.receive({field});", source,
     )
     first, business = source.split("        public void aGain(){", 1)
     first = first.replace("                aGain();\n", "                aGain();\n                return;\n", 1)
     first = first.removesuffix("        }\n") + "            aGain();\n        }\n"
     business, sends = re.subn(
-        r"(?m)^( +)var cicsFromValue = ssmap\.ssmapc1i\.ssmapc1i\.state\(0, 226\);$",
-        r"\1headless.send(ssmap.ssmapc1i.ssmapc1i);\n\g<0>", business,
+        rf"(?m)^( +)var cicsFromValue = {re.escape(field)}\.state\(0, {extent}\);$",
+        rf"\1headless.send({field});\n\g<0>", business,
     )
-    if (receives, sends) != (2, 6):
-        raise ValueError("Unexpected LGTESTC1 SEND/RECEIVE lowering")
+    if (receives, sends) != (2, expected_sends):
+        raise ValueError(f"Unexpected {handler} SEND/RECEIVE lowering")
     source = first + "        public void aGain(){" + business
-    # Fix group INSPECT and preserve the unwind at pseudo-conversational RETURN.
+    # Preserve the unwind at pseudo-conversational RETURN.
+    source, returns = re.subn(
+        rf'CicsRuntime\.Response<\?> cicsResponse = CicsRuntime\.returnControl\("{transaction}", commArea, null\);'
+        r"[\s\S]*?if \(CicsRuntime\.dispatchHandle\(cicsRespCode\)\) \{\s+return;\s+\}",
+        "cobolProgramReturn();", source,
+    )
+    if returns != 2:
+        raise ValueError(f"Unexpected {handler} RETURN lowering")
+    return source
+
+
+def headless_customer_menu(source):
+    source = headless_menu(source, "Lgtestc1Handler", "OracleCustomerMenu",
+                           "ssmap.ssmapc1i.ssmapc1i", 226, "SSC1", 6)
     source, inspects = re.subn(
         r"commArea = Inspector\.replacingBy\([^\n]+;",
         "OracleCustomerMenu.replaceLowValues(commArea);", source,
     )
-    source, returns = re.subn(
-        r'CicsRuntime\.Response<\?> cicsResponse = CicsRuntime\.returnControl\("SSC1", commArea, null\);'
-        r"[\s\S]*?if \(CicsRuntime\.dispatchHandle\(cicsRespCode\)\) \{\s+return;\s+\}",
-        "cobolProgramReturn();", source,
-    )
-    if (inspects, returns) != (2, 2):
-        raise ValueError("Unexpected LGTESTC1 INSPECT/RETURN lowering")
+    if inspects != 2:
+        raise ValueError("Unexpected LGTESTC1 group INSPECT lowering")
     # FROM refers to the contiguous 23/24-byte labelled record, not just
     # its leading text field. The application codec supplies signed-free PIC 9.
     for label, number in (("L", "Low"), ("H", "High")):
@@ -80,6 +88,18 @@ def patch(path):
                             'OracleEnvironment.asciiUpper(dfhcommarea.caRequestId)')
     if path.name == "Lgtestc1.java":
         source = headless_customer_menu(source)
+    if path.name == "Lgtestp1.java":
+        source = headless_menu(source, "Lgtestp1Handler", "OracleMotorMenu",
+                               "ssmap.ssmapp1i.ssmapp1i", 217, "SSP1", 8)
+        # An eight-character BMS amount moves as an unsigned integer into
+        # the four-digit engine-capacity field. Keep the low four digits.
+        old = ("CellNumberCodec.writeDisplayText(commArea.caRequestSpecific, 133, 4, false, "
+               "ssmap.ssmapp1i.ssmapp1i.state(131, 8));")
+        if source.count(old) != 2:
+            raise ValueError("Unexpected LGTESTP1 engine capacity MOVE lowering")
+        source = source.replace(old,
+            "CellNumberCodec.writeDisplay(commArea.caRequestSpecific, 133, 4, false, "
+            "CobolNumeric.toLong(ssmap.ssmapp1i.ssmapp1i.state(131, 8)));")
     if path.name == "Lgacvs01.java":
         source = source.replace("write(dfhcommarea.caCustomerNum, dfhcommarea.caCustomerNum)",
                                 "write(dfhcommarea.caCustomerNum, dfhcommarea)")
