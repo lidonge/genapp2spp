@@ -17,15 +17,13 @@ Role DiagnosticDecision {
     boolean acknowledge;
 }
 
-readonly Scenario serial writeDiagnostic(DiagnosticFacts, DiagnosticDecision) {
-    routeDiagnostic;
-}
+readonly Scenario writeDiagnostic = routeDiagnostic;
 
 atomic calculate routeDiagnostic(DiagnosticFacts, DiagnosticDecision) {
-    DiagnosticDecision.recordLength = DiagnosticPrefixLength + DiagnosticFacts.payloadLength;
-    DiagnosticDecision.queueOverride = DiagnosticFacts.queueOverride;
-    DiagnosticDecision.acknowledge = !DiagnosticFacts.linked;
-    if (DiagnosticFacts.queueOverride) {
-        DiagnosticDecision.recordLength = DiagnosticDecision.recordLength - QueueHeaderLength;
+    diagnosticDecision.recordLength = DiagnosticPrefixLength + diagnosticFacts.payloadLength;
+    diagnosticDecision.queueOverride = diagnosticFacts.queueOverride;
+    diagnosticDecision.acknowledge = !diagnosticFacts.linked;
+    if (diagnosticFacts.queueOverride) {
+        diagnosticDecision.recordLength = diagnosticDecision.recordLength - QueueHeaderLength;
     }
 }

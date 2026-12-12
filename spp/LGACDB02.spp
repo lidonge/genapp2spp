@@ -3,12 +3,10 @@
 domain genapp;
 
 atomic calculate decideLGACDB02(StoreFacts, StoreDecision) {
-    StoreDecision.returnCode = ReturnCode.Ok;
-    if (StoreFacts.sql != StoreResult.Success) {
-        StoreDecision.returnCode = ReturnCode.ShortArea;
+    storeDecision.returnCode = ReturnCode.OK;
+    if (storeFacts.sql != StoreResult.SUCCESS) {
+        storeDecision.returnCode = ReturnCode.SHORT_AREA;
     }
 }
 
-readonly Scenario serial securityInsertResult(StoreFacts, StoreDecision) {
-    decideLGACDB02;
-}
+readonly Scenario securityInsertResult = decideLGACDB02;

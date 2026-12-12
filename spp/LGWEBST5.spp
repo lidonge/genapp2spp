@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EPL-2.0
 domain genapp;
 
-Enum MonitorOperation { Inquiry, Add, Update, Delete }
+Enum MonitorOperation { INQUIRY:"Inquiry", ADD:"Add", UPDATE:"Update", DELETE:"Delete" }
 const long MonitorTotalModulo = 1000000000;
 const long MonitorOperationModulo = 100000000;
 
@@ -11,30 +11,26 @@ Role MonitorTotals { long success; long inquiries; long additions; long updates;
 Role MonitorMetric { long current; long previous; long modulus; }
 Role MonitorDelta { long difference; }
 
-readonly Scenario serial measureMonitorDelta(MonitorMetric, MonitorDelta) {
-    calculateMonitorDelta;
-}
+readonly Scenario measureMonitorDelta = calculateMonitorDelta;
 
-readonly Scenario serial accumulateMonitorCount(MonitorCounter, MonitorTotals) {
-    aggregateMonitorCount;
-}
+readonly Scenario accumulateMonitorCount = aggregateMonitorCount;
 
 atomic calculate calculateMonitorDelta(MonitorMetric, MonitorDelta) {
-    MonitorDelta.difference = (MonitorMetric.current - MonitorMetric.previous) % MonitorMetric.modulus;
-    if (MonitorDelta.difference < 0) {
-        MonitorDelta.difference = -MonitorDelta.difference;
+    monitorDelta.difference = (monitorMetric.current - monitorMetric.previous) % monitorMetric.modulus;
+    if (monitorDelta.difference < 0) {
+        monitorDelta.difference = -monitorDelta.difference;
     }
 }
 
 atomic calculate aggregateMonitorCount(MonitorCounter, MonitorTotals) {
-    MonitorTotals.success = (MonitorTotals.success + MonitorCounter.value) % MonitorTotalModulo;
-    if (MonitorCounter.operation == MonitorOperation.Inquiry) {
-        MonitorTotals.inquiries = (MonitorTotals.inquiries + MonitorCounter.value) % MonitorOperationModulo;
-    } else if (MonitorCounter.operation == MonitorOperation.Add) {
-        MonitorTotals.additions = (MonitorTotals.additions + MonitorCounter.value) % MonitorOperationModulo;
-    } else if (MonitorCounter.operation == MonitorOperation.Update) {
-        MonitorTotals.updates = (MonitorTotals.updates + MonitorCounter.value) % MonitorOperationModulo;
-    } else if (MonitorCounter.operation == MonitorOperation.Delete) {
-        MonitorTotals.deletions = (MonitorTotals.deletions + MonitorCounter.value) % MonitorOperationModulo;
+    monitorTotals.success = (monitorTotals.success + monitorCounter.value) % MonitorTotalModulo;
+    if (monitorCounter.operation == MonitorOperation.INQUIRY) {
+        monitorTotals.inquiries = (monitorTotals.inquiries + monitorCounter.value) % MonitorOperationModulo;
+    } else if (monitorCounter.operation == MonitorOperation.ADD) {
+        monitorTotals.additions = (monitorTotals.additions + monitorCounter.value) % MonitorOperationModulo;
+    } else if (monitorCounter.operation == MonitorOperation.UPDATE) {
+        monitorTotals.updates = (monitorTotals.updates + monitorCounter.value) % MonitorOperationModulo;
+    } else if (monitorCounter.operation == MonitorOperation.DELETE) {
+        monitorTotals.deletions = (monitorTotals.deletions + monitorCounter.value) % MonitorOperationModulo;
     }
 }

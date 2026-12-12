@@ -2,15 +2,13 @@
 // SPDX-License-Identifier: EPL-2.0
 domain genapp;
 
-readonly Scenario serial finishHousePolicyAction(PolicyMenuReply, PolicyMenuDecision) {
-    classifyHousePolicyMenu;
-}
+readonly Scenario finishHousePolicyAction = classifyHousePolicyMenu;
 
 atomic calculate classifyHousePolicyMenu(PolicyMenuReply, PolicyMenuDecision) {
-    classifyPolicyMenu(PolicyMenuReply, PolicyMenuDecision);
-    PolicyMenuDecision.repeatReply = false;
-    PolicyMenuDecision.clearOption = PolicyMenuDecision.clearDeletedFacts;
-    if (PolicyMenuReply.action == PolicyMenuAction.Add && PolicyMenuReply.failed) {
-        PolicyMenuDecision.message = PolicyMenuMessage.None;
+    classifyPolicyMenu(policyMenuReply, policyMenuDecision);
+    policyMenuDecision.repeatReply = false;
+    policyMenuDecision.clearOption = policyMenuDecision.clearDeletedFacts;
+    if (policyMenuReply.action == PolicyMenuAction.ADD && policyMenuReply.failed) {
+        policyMenuDecision.message = PolicyMenuMessage.NONE;
     }
 }

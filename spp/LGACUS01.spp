@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EPL-2.0
 domain genapp;
 
-readonly Scenario serial addCustomer(EntryFacts, EntryDecision) {
+readonly Scenario addCustomer(EntryFacts, EntryDecision) {
     initializeEntry;
     validateCustomerEntry;
 }

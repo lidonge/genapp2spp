@@ -3,12 +3,10 @@
 domain genapp;
 
 atomic calculate decideLGDPVS01(StoreFacts, StoreDecision) {
-    StoreDecision.returnCode = ReturnCode.Ok;
-    if (StoreFacts.file != StoreResult.Success) {
-        StoreDecision.returnCode = ReturnCode.FileReadError;
+    storeDecision.returnCode = ReturnCode.OK;
+    if (storeFacts.file != StoreResult.SUCCESS) {
+        storeDecision.returnCode = ReturnCode.FILE_READ_ERROR;
     }
 }
 
-readonly Scenario serial policyVsamDelete(StoreFacts, StoreDecision) {
-    decideLGDPVS01;
-}
+readonly Scenario policyVsamDelete = decideLGDPVS01;

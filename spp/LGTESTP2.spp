@@ -2,11 +2,9 @@
 // SPDX-License-Identifier: EPL-2.0
 domain genapp;
 
-readonly Scenario serial finishEndowmentPolicyAction(PolicyMenuReply, PolicyMenuDecision) {
-    classifyEndowmentPolicyMenu;
-}
+readonly Scenario finishEndowmentPolicyAction = classifyEndowmentPolicyMenu;
 
 atomic calculate classifyEndowmentPolicyMenu(PolicyMenuReply, PolicyMenuDecision) {
-    classifyHousePolicyMenu(PolicyMenuReply, PolicyMenuDecision);
-    PolicyMenuDecision.clearOption = false;
+    classifyHousePolicyMenu(policyMenuReply, policyMenuDecision);
+    policyMenuDecision.clearOption = false;
 }

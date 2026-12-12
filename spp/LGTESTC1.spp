@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: EPL-2.0
 domain genapp;
 
-Enum CustomerAction { Inquire, Add, Update, Invalid }
-Enum CustomerMessage { None, CustomerMissing, CustomerAdded, CustomerAddFailed, CustomerUpdated, CustomerUpdateFailed, InvalidOption }
+Enum CustomerAction { INQUIRE:"Inquire", ADD:"Add", UPDATE:"Update", INVALID:"Invalid" }
+Enum CustomerMessage { NONE:"None", CUSTOMER_MISSING:"CustomerMissing", CUSTOMER_ADDED:"CustomerAdded", CUSTOMER_ADD_FAILED:"CustomerAddFailed", CUSTOMER_UPDATED:"CustomerUpdated", CUSTOMER_UPDATE_FAILED:"CustomerUpdateFailed", INVALID_OPTION:"InvalidOption" }
 
 const String InquireOption = "1";
 const String AddOption = "2";
@@ -23,51 +23,47 @@ Role CustomerMenuDecision {
     boolean recordCustomer;
 }
 
-readonly Scenario serial chooseCustomerAction(CustomerMenuRequest, CustomerMenuDecision) {
-    dispatchCustomerAction;
-}
+readonly Scenario chooseCustomerAction = dispatchCustomerAction;
 
-readonly Scenario serial finishCustomerAction(CustomerMenuReply, CustomerMenuDecision) {
-    classifyCustomerReply;
-}
+readonly Scenario finishCustomerAction = classifyCustomerReply;
 
 atomic calculate dispatchCustomerAction(CustomerMenuRequest, CustomerMenuDecision) {
-    if (CustomerMenuRequest.option == InquireOption) {
-        CustomerMenuDecision.action = CustomerAction.Inquire;
-    } else if (CustomerMenuRequest.option == AddOption) {
-        CustomerMenuDecision.action = CustomerAction.Add;
-    } else if (CustomerMenuRequest.option == UpdateOption) {
-        CustomerMenuDecision.action = CustomerAction.Update;
+    if (customerMenuRequest.option == InquireOption) {
+        customerMenuDecision.action = CustomerAction.INQUIRE;
+    } else if (customerMenuRequest.option == AddOption) {
+        customerMenuDecision.action = CustomerAction.ADD;
+    } else if (customerMenuRequest.option == UpdateOption) {
+        customerMenuDecision.action = CustomerAction.UPDATE;
     } else {
-        CustomerMenuDecision.action = CustomerAction.Invalid;
+        customerMenuDecision.action = CustomerAction.INVALID;
     }
 }
 
 atomic calculate classifyCustomerReply(CustomerMenuReply, CustomerMenuDecision) {
-    CustomerMenuDecision.message = CustomerMessage.None;
-    CustomerMenuDecision.resetArea = false;
-    CustomerMenuDecision.rollback = false;
-    CustomerMenuDecision.recordCustomer = false;
-    if (CustomerMenuReply.inquiryFailed) {
-        CustomerMenuDecision.message = CustomerMessage.CustomerMissing;
-        CustomerMenuDecision.resetArea = true;
-    } else if (CustomerMenuReply.action == CustomerAction.Add) {
-        if (CustomerMenuReply.writeFailed) {
-            CustomerMenuDecision.message = CustomerMessage.CustomerAddFailed;
-            CustomerMenuDecision.resetArea = true;
-            CustomerMenuDecision.rollback = true;
+    customerMenuDecision.message = CustomerMessage.NONE;
+    customerMenuDecision.resetArea = false;
+    customerMenuDecision.rollback = false;
+    customerMenuDecision.recordCustomer = false;
+    if (customerMenuReply.inquiryFailed) {
+        customerMenuDecision.message = CustomerMessage.CUSTOMER_MISSING;
+        customerMenuDecision.resetArea = true;
+    } else if (customerMenuReply.action == CustomerAction.ADD) {
+        if (customerMenuReply.writeFailed) {
+            customerMenuDecision.message = CustomerMessage.CUSTOMER_ADD_FAILED;
+            customerMenuDecision.resetArea = true;
+            customerMenuDecision.rollback = true;
         } else {
-            CustomerMenuDecision.message = CustomerMessage.CustomerAdded;
-            CustomerMenuDecision.recordCustomer = true;
+            customerMenuDecision.message = CustomerMessage.CUSTOMER_ADDED;
+            customerMenuDecision.recordCustomer = true;
         }
-    } else if (CustomerMenuReply.action == CustomerAction.Update) {
-        if (CustomerMenuReply.writeFailed) {
-            CustomerMenuDecision.message = CustomerMessage.CustomerUpdateFailed;
-            CustomerMenuDecision.resetArea = true;
+    } else if (customerMenuReply.action == CustomerAction.UPDATE) {
+        if (customerMenuReply.writeFailed) {
+            customerMenuDecision.message = CustomerMessage.CUSTOMER_UPDATE_FAILED;
+            customerMenuDecision.resetArea = true;
         } else {
-            CustomerMenuDecision.message = CustomerMessage.CustomerUpdated;
+            customerMenuDecision.message = CustomerMessage.CUSTOMER_UPDATED;
         }
-    } else if (CustomerMenuReply.action == CustomerAction.Invalid) {
-        CustomerMenuDecision.message = CustomerMessage.InvalidOption;
+    } else if (customerMenuReply.action == CustomerAction.INVALID) {
+        customerMenuDecision.message = CustomerMessage.INVALID_OPTION;
     }
 }

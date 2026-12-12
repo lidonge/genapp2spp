@@ -3,14 +3,12 @@
 domain genapp;
 
 atomic calculate decideLGACVS01(StoreFacts, StoreDecision) {
-    StoreDecision.returnCode = ReturnCode.Ok;
-    StoreDecision.decision = Decision.Continue;
-    if (StoreFacts.file != StoreResult.Success) {
-        StoreDecision.returnCode = ReturnCode.FileWriteError;
-        StoreDecision.decision = Decision.Abend;
+    storeDecision.returnCode = ReturnCode.OK;
+    storeDecision.decision = Decision.CONTINUE;
+    if (storeFacts.file != StoreResult.SUCCESS) {
+        storeDecision.returnCode = ReturnCode.FILE_WRITE_ERROR;
+        storeDecision.decision = Decision.ABEND;
     }
 }
 
-readonly Scenario serial customerVsamResult(StoreFacts, StoreDecision) {
-    decideLGACVS01;
-}
+readonly Scenario customerVsamResult = decideLGACVS01;

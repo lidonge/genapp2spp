@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EPL-2.0
 domain genapp;
 
-Enum PolicyLookupResult { PolicyKey, PolicyBad }
+Enum PolicyLookupResult { POLICY_KEY:"PolicyKey", POLICY_BAD:"PolicyBad" }
 const String UnmatchedPolicyType = "X";
 const long UnmatchedPolicyNumber = 13;
 
@@ -21,20 +21,18 @@ Role PolicyLookupDecision {
     long policy;
 }
 
-readonly Scenario serial resolvePolicyKey(PolicyLookupFacts, PolicyLookupDecision) {
-    classifyPolicyKey;
-}
+readonly Scenario resolvePolicyKey = classifyPolicyKey;
 
 atomic calculate classifyPolicyKey(PolicyLookupFacts, PolicyLookupDecision) {
-    if (PolicyLookupFacts.found && PolicyLookupFacts.actualType == PolicyLookupFacts.requiredType) {
-        PolicyLookupDecision.result = PolicyLookupResult.PolicyKey;
-        PolicyLookupDecision.type = PolicyLookupFacts.actualType;
-        PolicyLookupDecision.customer = PolicyLookupFacts.customer;
-        PolicyLookupDecision.policy = PolicyLookupFacts.policy;
+    if (policyLookupFacts.found && policyLookupFacts.actualType == policyLookupFacts.requiredType) {
+        policyLookupDecision.result = PolicyLookupResult.POLICY_KEY;
+        policyLookupDecision.type = policyLookupFacts.actualType;
+        policyLookupDecision.customer = policyLookupFacts.customer;
+        policyLookupDecision.policy = policyLookupFacts.policy;
     } else {
-        PolicyLookupDecision.result = PolicyLookupResult.PolicyBad;
-        PolicyLookupDecision.type = UnmatchedPolicyType;
-        PolicyLookupDecision.customer = UnmatchedPolicyNumber;
-        PolicyLookupDecision.policy = UnmatchedPolicyNumber;
+        policyLookupDecision.result = PolicyLookupResult.POLICY_BAD;
+        policyLookupDecision.type = UnmatchedPolicyType;
+        policyLookupDecision.customer = UnmatchedPolicyNumber;
+        policyLookupDecision.policy = UnmatchedPolicyNumber;
     }
 }

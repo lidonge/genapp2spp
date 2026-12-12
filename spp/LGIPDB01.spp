@@ -3,23 +3,21 @@
 domain genapp;
 
 atomic calculate decideLGIPDB01(StoreFacts, StoreDecision) {
-    StoreDecision.returnCode = ReturnCode.Ok;
-    StoreDecision.applyChanges = false;
-    if (StoreFacts.requestKind != RequestKind.Motor && StoreFacts.requestKind != RequestKind.House &&
-        StoreFacts.requestKind != RequestKind.Endowment && StoreFacts.requestKind != RequestKind.Commercial) {
-        StoreDecision.returnCode = ReturnCode.Unsupported;
-    } else if (StoreFacts.sql == StoreResult.NoRow) {
-        StoreDecision.returnCode = ReturnCode.NoData;
-    } else if (StoreFacts.sql != StoreResult.Success) {
-        StoreDecision.returnCode = ReturnCode.SqlError;
+    storeDecision.returnCode = ReturnCode.OK;
+    storeDecision.applyChanges = false;
+    if (storeFacts.requestKind != RequestKind.MOTOR && storeFacts.requestKind != RequestKind.HOUSE &&
+        storeFacts.requestKind != RequestKind.ENDOWMENT && storeFacts.requestKind != RequestKind.COMMERCIAL) {
+        storeDecision.returnCode = ReturnCode.UNSUPPORTED;
+    } else if (storeFacts.sql == StoreResult.NO_ROW) {
+        storeDecision.returnCode = ReturnCode.NO_DATA;
+    } else if (storeFacts.sql != StoreResult.SUCCESS) {
+        storeDecision.returnCode = ReturnCode.SQL_ERROR;
     } else {
-        StoreDecision.applyChanges = true;
+        storeDecision.applyChanges = true;
     }
 }
 
-readonly Scenario serial policyInquiryResult(StoreFacts, StoreDecision) {
-    decideLGIPDB01;
-}
+readonly Scenario policyInquiryResult = decideLGIPDB01;
 
 const int CommercialCustomerScanLimit = 21;
 
@@ -28,13 +26,11 @@ Role CommercialScan {
     int maximumRows;
 }
 
-readonly Scenario serial commercialScanLimit(CommercialScan) {
-    limitCommercialScan;
-}
+readonly Scenario commercialScanLimit = limitCommercialScan;
 
 atomic calculate limitCommercialScan(CommercialScan) {
-    CommercialScan.maximumRows = 0;
-    if (CommercialScan.customerScan) {
-        CommercialScan.maximumRows = CommercialCustomerScanLimit;
+    commercialScan.maximumRows = 0;
+    if (commercialScan.customerScan) {
+        commercialScan.maximumRows = CommercialCustomerScanLimit;
     }
 }

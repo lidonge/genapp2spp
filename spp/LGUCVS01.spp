@@ -3,25 +3,21 @@
 domain genapp;
 
 atomic calculate classifyCustomerRead(StoreFacts, StoreDecision) {
-    StoreDecision.decision = Decision.Continue;
-    if (StoreFacts.file != StoreResult.Success) {
-        StoreDecision.decision = Decision.Abend;
-        StoreDecision.returnCode = ReturnCode.FileReadError;
+    storeDecision.decision = Decision.CONTINUE;
+    if (storeFacts.file != StoreResult.SUCCESS) {
+        storeDecision.decision = Decision.ABEND;
+        storeDecision.returnCode = ReturnCode.FILE_READ_ERROR;
     }
 }
 
 atomic calculate classifyCustomerRewrite(StoreFacts, StoreDecision) {
-    StoreDecision.decision = Decision.Continue;
-    if (StoreFacts.file != StoreResult.Success) {
-        StoreDecision.decision = Decision.Abend;
-        StoreDecision.returnCode = ReturnCode.FileRewriteError;
+    storeDecision.decision = Decision.CONTINUE;
+    if (storeFacts.file != StoreResult.SUCCESS) {
+        storeDecision.decision = Decision.ABEND;
+        storeDecision.returnCode = ReturnCode.FILE_REWRITE_ERROR;
     }
 }
 
-readonly Scenario serial customerVsamRead(StoreFacts, StoreDecision) {
-    classifyCustomerRead;
-}
+readonly Scenario customerVsamRead = classifyCustomerRead;
 
-readonly Scenario serial customerVsamRewrite(StoreFacts, StoreDecision) {
-    classifyCustomerRewrite;
-}
+readonly Scenario customerVsamRewrite = classifyCustomerRewrite;

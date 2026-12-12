@@ -3,12 +3,10 @@
 domain genapp;
 
 atomic calculate decideLGAPVS01(StoreFacts, StoreDecision) {
-    StoreDecision.returnCode = ReturnCode.Ok;
-    if (StoreFacts.file != StoreResult.Success) {
-        StoreDecision.returnCode = ReturnCode.FileWriteError;
+    storeDecision.returnCode = ReturnCode.OK;
+    if (storeFacts.file != StoreResult.SUCCESS) {
+        storeDecision.returnCode = ReturnCode.FILE_WRITE_ERROR;
     }
 }
 
-readonly Scenario serial policyVsamInsert(StoreFacts, StoreDecision) {
-    decideLGAPVS01;
-}
+readonly Scenario policyVsamInsert = decideLGAPVS01;

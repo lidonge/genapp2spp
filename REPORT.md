@@ -58,3 +58,7 @@ IBM 公开源码固定在 `f6f3f4b2580d31b7d8dcc31ce3e3676f4cceaaaa`。按固定
 ## Handoff
 
 交接范围覆盖清单中的 31 个程序。私有分支发布目标待配置。后续补充 Leadkit native binding 以生成 `.spptest`，合入 master 后运行 `leadkit harvest`。31 条训练对保存在 `~/sppj/lora-data/genapp-pairs/`，含 SPEC、目标 S++、EPL 归属及 Qwen review。 [工具链及 gate 记录](evidence/toolchain.md)
+
+## A-369 语法迁移
+
+`feat/pilot-a369` 用 Basic main 5e34bb28 的 `spp-migrate` 把 `spp/` 迁到 A-369/A-371 写法（枚举大写、参与者短名、单 calculate 场景别名），无手工修改、无业务逻辑变化。迁移结果与 spp-examples `demos/genapp/spp` 逐字节一致。在 Basic main 上重跑 20 个独立差分和四条生命周期，24 份报告均与已提交证据逐字节一致，746 次操作、零差异。

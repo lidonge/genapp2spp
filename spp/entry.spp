@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: EPL-2.0
 domain genapp;
 
-Enum Decision { Continue, Return, Abend }
-Enum ReturnCode { Ok, NoData, Stale, MissingCustomer, FileWriteError, FileReadError, FileRewriteError, SqlError, ShortArea, Unsupported }
-Enum RequestKind { Motor, Endowment, House, Commercial, CustomerUpdate, Other }
+Enum Decision { CONTINUE:"Continue", RETURN:"Return", ABEND:"Abend" }
+Enum ReturnCode { OK:"Ok", NO_DATA:"NoData", STALE:"Stale", MISSING_CUSTOMER:"MissingCustomer", FILE_WRITE_ERROR:"FileWriteError", FILE_READ_ERROR:"FileReadError", FILE_REWRITE_ERROR:"FileRewriteError", SQL_ERROR:"SqlError", SHORT_AREA:"ShortArea", UNSUPPORTED:"Unsupported" }
+Enum RequestKind { MOTOR:"Motor", ENDOWMENT:"Endowment", HOUSE:"House", COMMERCIAL:"Commercial", CUSTOMER_UPDATE:"CustomerUpdate", OTHER:"Other" }
 
 Role EntryFacts {
     int areaLength;
@@ -26,21 +26,21 @@ const int HouseLength = 158;
 const int CommercialLength = 1202;
 
 atomic calculate initializeEntry(EntryFacts, EntryDecision) {
-    EntryDecision.decision = Decision.Continue;
-    EntryDecision.returnCode = ReturnCode.Ok;
-    EntryDecision.clearPolicyCount = false;
-    EntryDecision.uppercaseRequest = false;
-    if (EntryFacts.areaLength == 0) {
-        EntryDecision.decision = Decision.Abend;
+    entryDecision.decision = Decision.CONTINUE;
+    entryDecision.returnCode = ReturnCode.OK;
+    entryDecision.clearPolicyCount = false;
+    entryDecision.uppercaseRequest = false;
+    if (entryFacts.areaLength == 0) {
+        entryDecision.decision = Decision.ABEND;
     }
 }
 
 atomic calculate validateCustomerEntry(EntryFacts, EntryDecision) {
-    if (EntryDecision.decision == Decision.Continue) {
-        EntryDecision.clearPolicyCount = true;
-        if (EntryFacts.areaLength < CustomerLength) {
-            EntryDecision.decision = Decision.Return;
-            EntryDecision.returnCode = ReturnCode.ShortArea;
+    if (entryDecision.decision == Decision.CONTINUE) {
+        entryDecision.clearPolicyCount = true;
+        if (entryFacts.areaLength < CustomerLength) {
+            entryDecision.decision = Decision.RETURN;
+            entryDecision.returnCode = ReturnCode.SHORT_AREA;
         }
     }
 }

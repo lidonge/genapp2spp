@@ -3,15 +3,13 @@
 domain genapp;
 
 atomic calculate decideLGUPDB01(StoreFacts, StoreDecision) {
-    StoreDecision.returnCode = ReturnCode.Ok;
-    StoreDecision.decision = Decision.Continue;
-    StoreDecision.applyChanges = StoreFacts.sql == StoreResult.Success && StoreFacts.matchingRevision;
-    if (StoreFacts.sql == StoreResult.Error) {
-        StoreDecision.returnCode = ReturnCode.SqlError;
-        StoreDecision.decision = Decision.Return;
+    storeDecision.returnCode = ReturnCode.OK;
+    storeDecision.decision = Decision.CONTINUE;
+    storeDecision.applyChanges = storeFacts.sql == StoreResult.SUCCESS && storeFacts.matchingRevision;
+    if (storeFacts.sql == StoreResult.ERROR) {
+        storeDecision.returnCode = ReturnCode.SQL_ERROR;
+        storeDecision.decision = Decision.RETURN;
     }
 }
 
-readonly Scenario serial policyUpdatePlan(StoreFacts, StoreDecision) {
-    decideLGUPDB01;
-}
+readonly Scenario policyUpdatePlan = decideLGUPDB01;

@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: EPL-2.0
 domain genapp;
 
-Enum PolicyMenuAction { Inquire, Add, Delete, Update, Invalid }
-Enum PolicyMenuMessage { None, PolicyMissing, PolicyAdded, PolicyCustomerMissing, PolicyAddFailed, PolicyDeleted, PolicyDeleteFailed, PolicyUpdated, PolicyUpdateFailed, InvalidPolicyOption }
+Enum PolicyMenuAction { INQUIRE:"Inquire", ADD:"Add", DELETE:"Delete", UPDATE:"Update", INVALID:"Invalid" }
+Enum PolicyMenuMessage { NONE:"None", POLICY_MISSING:"PolicyMissing", POLICY_ADDED:"PolicyAdded", POLICY_CUSTOMER_MISSING:"PolicyCustomerMissing", POLICY_ADD_FAILED:"PolicyAddFailed", POLICY_DELETED:"PolicyDeleted", POLICY_DELETE_FAILED:"PolicyDeleteFailed", POLICY_UPDATED:"PolicyUpdated", POLICY_UPDATE_FAILED:"PolicyUpdateFailed", INVALID_POLICY_OPTION:"InvalidPolicyOption" }
 const String DeleteOption = "3";
 
 Role PolicyMenuRequest { String option; }
@@ -22,64 +22,60 @@ Role PolicyMenuDecision {
     boolean clearOption;
 }
 
-readonly Scenario serial choosePolicyAction(PolicyMenuRequest, PolicyMenuDecision) {
-    dispatchPolicyMenu;
-}
+readonly Scenario choosePolicyAction = dispatchPolicyMenu;
 
-readonly Scenario serial finishPolicyAction(PolicyMenuReply, PolicyMenuDecision) {
-    classifyPolicyMenu;
-}
+readonly Scenario finishPolicyAction = classifyPolicyMenu;
 
 atomic calculate dispatchPolicyMenu(PolicyMenuRequest, PolicyMenuDecision) {
-    if (PolicyMenuRequest.option == InquireOption) {
-        PolicyMenuDecision.action = PolicyMenuAction.Inquire;
-    } else if (PolicyMenuRequest.option == AddOption) {
-        PolicyMenuDecision.action = PolicyMenuAction.Add;
-    } else if (PolicyMenuRequest.option == DeleteOption) {
-        PolicyMenuDecision.action = PolicyMenuAction.Delete;
-    } else if (PolicyMenuRequest.option == UpdateOption) {
-        PolicyMenuDecision.action = PolicyMenuAction.Update;
+    if (policyMenuRequest.option == InquireOption) {
+        policyMenuDecision.action = PolicyMenuAction.INQUIRE;
+    } else if (policyMenuRequest.option == AddOption) {
+        policyMenuDecision.action = PolicyMenuAction.ADD;
+    } else if (policyMenuRequest.option == DeleteOption) {
+        policyMenuDecision.action = PolicyMenuAction.DELETE;
+    } else if (policyMenuRequest.option == UpdateOption) {
+        policyMenuDecision.action = PolicyMenuAction.UPDATE;
     } else {
-        PolicyMenuDecision.action = PolicyMenuAction.Invalid;
+        policyMenuDecision.action = PolicyMenuAction.INVALID;
     }
 }
 
 atomic calculate classifyPolicyMenu(PolicyMenuReply, PolicyMenuDecision) {
-    PolicyMenuDecision.message = PolicyMenuMessage.None;
-    PolicyMenuDecision.resetArea = PolicyMenuReply.failed;
-    PolicyMenuDecision.rollback = false;
-    PolicyMenuDecision.clearDeletedFacts = false;
-    PolicyMenuDecision.repeatReply = false;
-    PolicyMenuDecision.clearOption = false;
+    policyMenuDecision.message = PolicyMenuMessage.NONE;
+    policyMenuDecision.resetArea = policyMenuReply.failed;
+    policyMenuDecision.rollback = false;
+    policyMenuDecision.clearDeletedFacts = false;
+    policyMenuDecision.repeatReply = false;
+    policyMenuDecision.clearOption = false;
 
-    if (PolicyMenuReply.action == PolicyMenuAction.Inquire && PolicyMenuReply.failed) {
-        PolicyMenuDecision.message = PolicyMenuMessage.PolicyMissing;
-    } else if (PolicyMenuReply.action == PolicyMenuAction.Add) {
-        if (PolicyMenuReply.failed) {
-            PolicyMenuDecision.rollback = true;
-            PolicyMenuDecision.message = PolicyMenuMessage.PolicyAddFailed;
-            if (PolicyMenuReply.missingCustomer) {
-                PolicyMenuDecision.message = PolicyMenuMessage.PolicyCustomerMissing;
+    if (policyMenuReply.action == PolicyMenuAction.INQUIRE && policyMenuReply.failed) {
+        policyMenuDecision.message = PolicyMenuMessage.POLICY_MISSING;
+    } else if (policyMenuReply.action == PolicyMenuAction.ADD) {
+        if (policyMenuReply.failed) {
+            policyMenuDecision.rollback = true;
+            policyMenuDecision.message = PolicyMenuMessage.POLICY_ADD_FAILED;
+            if (policyMenuReply.missingCustomer) {
+                policyMenuDecision.message = PolicyMenuMessage.POLICY_CUSTOMER_MISSING;
             }
         } else {
-            PolicyMenuDecision.message = PolicyMenuMessage.PolicyAdded;
+            policyMenuDecision.message = PolicyMenuMessage.POLICY_ADDED;
         }
-    } else if (PolicyMenuReply.action == PolicyMenuAction.Delete) {
-        if (PolicyMenuReply.failed) {
-            PolicyMenuDecision.rollback = true;
-            PolicyMenuDecision.message = PolicyMenuMessage.PolicyDeleteFailed;
+    } else if (policyMenuReply.action == PolicyMenuAction.DELETE) {
+        if (policyMenuReply.failed) {
+            policyMenuDecision.rollback = true;
+            policyMenuDecision.message = PolicyMenuMessage.POLICY_DELETE_FAILED;
         } else {
-            PolicyMenuDecision.message = PolicyMenuMessage.PolicyDeleted;
-            PolicyMenuDecision.clearDeletedFacts = true;
-            PolicyMenuDecision.repeatReply = true;
+            policyMenuDecision.message = PolicyMenuMessage.POLICY_DELETED;
+            policyMenuDecision.clearDeletedFacts = true;
+            policyMenuDecision.repeatReply = true;
         }
-    } else if (PolicyMenuReply.action == PolicyMenuAction.Update) {
-        if (PolicyMenuReply.failed) {
-            PolicyMenuDecision.message = PolicyMenuMessage.PolicyUpdateFailed;
+    } else if (policyMenuReply.action == PolicyMenuAction.UPDATE) {
+        if (policyMenuReply.failed) {
+            policyMenuDecision.message = PolicyMenuMessage.POLICY_UPDATE_FAILED;
         } else {
-            PolicyMenuDecision.message = PolicyMenuMessage.PolicyUpdated;
+            policyMenuDecision.message = PolicyMenuMessage.POLICY_UPDATED;
         }
-    } else if (PolicyMenuReply.action == PolicyMenuAction.Invalid) {
-        PolicyMenuDecision.message = PolicyMenuMessage.InvalidPolicyOption;
+    } else if (policyMenuReply.action == PolicyMenuAction.INVALID) {
+        policyMenuDecision.message = PolicyMenuMessage.INVALID_POLICY_OPTION;
     }
 }

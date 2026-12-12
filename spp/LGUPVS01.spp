@@ -3,17 +3,15 @@
 domain genapp;
 
 atomic calculate decideLGUPVS01(StoreFacts, StoreDecision) {
-    StoreDecision.returnCode = ReturnCode.Ok;
-    StoreDecision.decision = Decision.Continue;
-    if (StoreFacts.sql != StoreResult.Success) {
-        StoreDecision.returnCode = ReturnCode.FileReadError;
-        StoreDecision.decision = Decision.Abend;
-    } else if (StoreFacts.file != StoreResult.Success) {
-        StoreDecision.returnCode = ReturnCode.FileRewriteError;
-        StoreDecision.decision = Decision.Abend;
+    storeDecision.returnCode = ReturnCode.OK;
+    storeDecision.decision = Decision.CONTINUE;
+    if (storeFacts.sql != StoreResult.SUCCESS) {
+        storeDecision.returnCode = ReturnCode.FILE_READ_ERROR;
+        storeDecision.decision = Decision.ABEND;
+    } else if (storeFacts.file != StoreResult.SUCCESS) {
+        storeDecision.returnCode = ReturnCode.FILE_REWRITE_ERROR;
+        storeDecision.decision = Decision.ABEND;
     }
 }
 
-readonly Scenario serial policyVsamUpdate(StoreFacts, StoreDecision) {
-    decideLGUPVS01;
-}
+readonly Scenario policyVsamUpdate = decideLGUPVS01;

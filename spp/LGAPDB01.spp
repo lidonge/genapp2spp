@@ -3,25 +3,23 @@
 domain genapp;
 
 atomic calculate decideLGAPDB01(StoreFacts, StoreDecision) {
-    StoreDecision.returnCode = ReturnCode.Ok;
-    StoreDecision.applyChanges = false;
-    if (StoreFacts.requestKind != RequestKind.Motor && StoreFacts.requestKind != RequestKind.House &&
-        StoreFacts.requestKind != RequestKind.Endowment && StoreFacts.requestKind != RequestKind.Commercial) {
-        StoreDecision.returnCode = ReturnCode.Unsupported;
-    } else if ((StoreFacts.requestKind == RequestKind.Motor && StoreFacts.areaLength < MotorLength) ||
-               (StoreFacts.requestKind == RequestKind.House && StoreFacts.areaLength < HouseLength) ||
-               (StoreFacts.requestKind == RequestKind.Endowment && StoreFacts.areaLength < EndowmentLength) ||
-               (StoreFacts.requestKind == RequestKind.Commercial && StoreFacts.areaLength < CommercialLength)) {
-        StoreDecision.returnCode = ReturnCode.ShortArea;
-    } else if (StoreFacts.sql == StoreResult.ForeignKey) {
-        StoreDecision.returnCode = ReturnCode.MissingCustomer;
-    } else if (StoreFacts.sql != StoreResult.Success) {
-        StoreDecision.returnCode = ReturnCode.SqlError;
+    storeDecision.returnCode = ReturnCode.OK;
+    storeDecision.applyChanges = false;
+    if (storeFacts.requestKind != RequestKind.MOTOR && storeFacts.requestKind != RequestKind.HOUSE &&
+        storeFacts.requestKind != RequestKind.ENDOWMENT && storeFacts.requestKind != RequestKind.COMMERCIAL) {
+        storeDecision.returnCode = ReturnCode.UNSUPPORTED;
+    } else if ((storeFacts.requestKind == RequestKind.MOTOR && storeFacts.areaLength < MotorLength) ||
+               (storeFacts.requestKind == RequestKind.HOUSE && storeFacts.areaLength < HouseLength) ||
+               (storeFacts.requestKind == RequestKind.ENDOWMENT && storeFacts.areaLength < EndowmentLength) ||
+               (storeFacts.requestKind == RequestKind.COMMERCIAL && storeFacts.areaLength < CommercialLength)) {
+        storeDecision.returnCode = ReturnCode.SHORT_AREA;
+    } else if (storeFacts.sql == StoreResult.FOREIGN_KEY) {
+        storeDecision.returnCode = ReturnCode.MISSING_CUSTOMER;
+    } else if (storeFacts.sql != StoreResult.SUCCESS) {
+        storeDecision.returnCode = ReturnCode.SQL_ERROR;
     } else {
-        StoreDecision.applyChanges = true;
+        storeDecision.applyChanges = true;
     }
 }
 
-readonly Scenario serial policyInsertResult(StoreFacts, StoreDecision) {
-    decideLGAPDB01;
-}
+readonly Scenario policyInsertResult = decideLGAPDB01;

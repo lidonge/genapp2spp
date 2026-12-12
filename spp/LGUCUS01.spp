@@ -3,16 +3,16 @@
 domain genapp;
 
 atomic calculate validateCustomerUpdate(EntryFacts, EntryDecision) {
-    if (EntryDecision.decision == Decision.Continue) {
-        EntryDecision.clearPolicyCount = true;
-        if (EntryFacts.requestKind != RequestKind.CustomerUpdate) {
-            EntryDecision.decision = Decision.Return;
-            EntryDecision.returnCode = ReturnCode.Unsupported;
+    if (entryDecision.decision == Decision.CONTINUE) {
+        entryDecision.clearPolicyCount = true;
+        if (entryFacts.requestKind != RequestKind.CUSTOMER_UPDATE) {
+            entryDecision.decision = Decision.RETURN;
+            entryDecision.returnCode = ReturnCode.UNSUPPORTED;
         }
     }
 }
 
-readonly Scenario serial updateCustomer(EntryFacts, EntryDecision) {
+readonly Scenario updateCustomer(EntryFacts, EntryDecision) {
     initializeEntry;
     validateCustomerUpdate;
 }

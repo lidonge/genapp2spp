@@ -9,14 +9,12 @@ const long SetupCustomerNumberModulo = 100000000;
 Role SetupRequest { boolean hasLastCustomer; long requestedLastCustomer; }
 Role SetupDecision { long firstCustomer; long lastCustomer; }
 
-readonly Scenario serial setupGenapp(SetupRequest, SetupDecision) {
-    planGenappSetup;
-}
+readonly Scenario setupGenapp = planGenappSetup;
 
 atomic calculate planGenappSetup(SetupRequest, SetupDecision) {
-    SetupDecision.firstCustomer = SetupFirstCustomer;
-    SetupDecision.lastCustomer = SetupDefaultLastCustomer;
-    if (SetupRequest.hasLastCustomer) {
-        SetupDecision.lastCustomer = SetupRequest.requestedLastCustomer % SetupCustomerNumberModulo;
+    setupDecision.firstCustomer = SetupFirstCustomer;
+    setupDecision.lastCustomer = SetupDefaultLastCustomer;
+    if (setupRequest.hasLastCustomer) {
+        setupDecision.lastCustomer = setupRequest.requestedLastCustomer % SetupCustomerNumberModulo;
     }
 }

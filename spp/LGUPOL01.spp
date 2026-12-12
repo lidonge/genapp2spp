@@ -3,19 +3,19 @@
 domain genapp;
 
 atomic calculate decideLGUPOL01(EntryFacts, EntryDecision) {
-    if (EntryDecision.decision == Decision.Continue) {
-        if ((EntryFacts.requestKind == RequestKind.Motor && EntryFacts.areaLength < MotorLength) ||
-            (EntryFacts.requestKind == RequestKind.Endowment && EntryFacts.areaLength < EndowmentLength) ||
-            (EntryFacts.requestKind == RequestKind.House && EntryFacts.areaLength < HouseLength)) {
-            EntryDecision.decision = Decision.Return;
-            EntryDecision.returnCode = ReturnCode.ShortArea;
-        } else if (EntryFacts.requestKind == RequestKind.Other || EntryFacts.requestKind == RequestKind.Commercial) {
-            EntryDecision.returnCode = ReturnCode.Unsupported;
+    if (entryDecision.decision == Decision.CONTINUE) {
+        if ((entryFacts.requestKind == RequestKind.MOTOR && entryFacts.areaLength < MotorLength) ||
+            (entryFacts.requestKind == RequestKind.ENDOWMENT && entryFacts.areaLength < EndowmentLength) ||
+            (entryFacts.requestKind == RequestKind.HOUSE && entryFacts.areaLength < HouseLength)) {
+            entryDecision.decision = Decision.RETURN;
+            entryDecision.returnCode = ReturnCode.SHORT_AREA;
+        } else if (entryFacts.requestKind == RequestKind.OTHER || entryFacts.requestKind == RequestKind.COMMERCIAL) {
+            entryDecision.returnCode = ReturnCode.UNSUPPORTED;
         }
     }
 }
 
-readonly Scenario serial updatePolicy(EntryFacts, EntryDecision) {
+readonly Scenario updatePolicy(EntryFacts, EntryDecision) {
     initializeEntry;
     decideLGUPOL01;
 }

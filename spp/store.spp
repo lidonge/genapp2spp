@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EPL-2.0
 domain genapp;
 
-Enum StoreResult { Success, NoRow, Conflict, ForeignKey, Error }
+Enum StoreResult { SUCCESS:"Success", NO_ROW:"NoRow", CONFLICT:"Conflict", FOREIGN_KEY:"ForeignKey", ERROR:"Error" }
 
 Role StoreFacts {
     StoreResult sql;
@@ -19,9 +19,9 @@ Role StoreDecision {
 }
 
 atomic calculate classifyDbWrite(StoreFacts, StoreDecision) {
-    StoreDecision.returnCode = ReturnCode.Ok;
-    StoreDecision.applyChanges = StoreFacts.sql == StoreResult.Success;
-    if (!StoreDecision.applyChanges) {
-        StoreDecision.returnCode = ReturnCode.SqlError;
+    storeDecision.returnCode = ReturnCode.OK;
+    storeDecision.applyChanges = storeFacts.sql == StoreResult.SUCCESS;
+    if (!storeDecision.applyChanges) {
+        storeDecision.returnCode = ReturnCode.SQL_ERROR;
     }
 }

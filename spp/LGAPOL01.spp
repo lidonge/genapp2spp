@@ -3,13 +3,13 @@
 domain genapp;
 
 atomic calculate decideLGAPOL01(EntryFacts, EntryDecision) {
-    if (EntryDecision.decision == Decision.Continue && EntryFacts.areaLength < PolicyHeaderLength) {
-        EntryDecision.decision = Decision.Return;
-        EntryDecision.returnCode = ReturnCode.ShortArea;
+    if (entryDecision.decision == Decision.CONTINUE && entryFacts.areaLength < PolicyHeaderLength) {
+        entryDecision.decision = Decision.RETURN;
+        entryDecision.returnCode = ReturnCode.SHORT_AREA;
     }
 }
 
-readonly Scenario serial addPolicy(EntryFacts, EntryDecision) {
+readonly Scenario addPolicy(EntryFacts, EntryDecision) {
     initializeEntry;
     decideLGAPOL01;
 }

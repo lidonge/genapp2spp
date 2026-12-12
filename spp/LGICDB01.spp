@@ -10,23 +10,19 @@ Role CustomerInquiryKey {
 const long Db2CustomerNumberModulus = 1000000000;
 
 atomic calculate selectCustomerKey(CustomerInquiryKey) {
-    CustomerInquiryKey.dbCustomerNumber = CustomerInquiryKey.displayCustomerNumber % Db2CustomerNumberModulus;
+    customerInquiryKey.dbCustomerNumber = customerInquiryKey.displayCustomerNumber % Db2CustomerNumberModulus;
 }
 
-readonly Scenario serial decodeCustomerKey(CustomerInquiryKey) {
-    selectCustomerKey;
-}
+readonly Scenario decodeCustomerKey = selectCustomerKey;
 
 atomic calculate decideLGICDB01(StoreFacts, StoreDecision) {
-    StoreDecision.applyChanges = StoreFacts.sql == StoreResult.Success;
-    StoreDecision.returnCode = ReturnCode.Ok;
-    if (StoreFacts.sql == StoreResult.NoRow || StoreFacts.sql == StoreResult.Conflict) {
-        StoreDecision.returnCode = ReturnCode.NoData;
-    } else if (!StoreDecision.applyChanges) {
-        StoreDecision.returnCode = ReturnCode.SqlError;
+    storeDecision.applyChanges = storeFacts.sql == StoreResult.SUCCESS;
+    storeDecision.returnCode = ReturnCode.OK;
+    if (storeFacts.sql == StoreResult.NO_ROW || storeFacts.sql == StoreResult.CONFLICT) {
+        storeDecision.returnCode = ReturnCode.NO_DATA;
+    } else if (!storeDecision.applyChanges) {
+        storeDecision.returnCode = ReturnCode.SQL_ERROR;
     }
 }
 
-readonly Scenario serial customerInquiryResult(StoreFacts, StoreDecision) {
-    decideLGICDB01;
-}
+readonly Scenario customerInquiryResult = decideLGICDB01;

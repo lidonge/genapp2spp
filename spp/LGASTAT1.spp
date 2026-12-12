@@ -28,30 +28,28 @@ Role StatisticsDecision {
     String code;
 }
 
-readonly Scenario serial countTransaction(StatisticsFacts, StatisticsDecision) {
-    classifyTransactionStatistics;
-}
+readonly Scenario countTransaction = classifyTransactionStatistics;
 
 atomic calculate classifyTransactionStatistics(StatisticsFacts, StatisticsDecision) {
-    StatisticsDecision.count = StatisticsFacts.eventAvailable || StatisticsFacts.areaLength > 0;
-    StatisticsDecision.initializeQueue = StatisticsDecision.count && StatisticsFacts.queueMissing;
-    if (StatisticsDecision.count) {
-        if (StatisticsFacts.eventAvailable) {
-            StatisticsDecision.request = StatisticsFacts.eventRequest;
-            StatisticsDecision.code = StatisticsFacts.eventCode;
+    statisticsDecision.count = statisticsFacts.eventAvailable || statisticsFacts.areaLength > 0;
+    statisticsDecision.initializeQueue = statisticsDecision.count && statisticsFacts.queueMissing;
+    if (statisticsDecision.count) {
+        if (statisticsFacts.eventAvailable) {
+            statisticsDecision.request = statisticsFacts.eventRequest;
+            statisticsDecision.code = statisticsFacts.eventCode;
         } else {
-            StatisticsDecision.request = StatisticsFacts.areaRequest;
-            StatisticsDecision.code = StatisticsFacts.areaCode;
+            statisticsDecision.request = statisticsFacts.areaRequest;
+            statisticsDecision.code = statisticsFacts.areaCode;
         }
-        if (StatisticsDecision.request == CustomerAddAlias) {
-            StatisticsDecision.request = CustomerAddRequest;
-        } else if (StatisticsDecision.request == CommercialPolicyLookup ||
-                   StatisticsDecision.request == CommercialCustomerLookup ||
-                   StatisticsDecision.request == CommercialPostcodeLookup) {
-            StatisticsDecision.request = CommercialInquiryRequest;
+        if (statisticsDecision.request == CustomerAddAlias) {
+            statisticsDecision.request = CustomerAddRequest;
+        } else if (statisticsDecision.request == CommercialPolicyLookup ||
+                   statisticsDecision.request == CommercialCustomerLookup ||
+                   statisticsDecision.request == CommercialPostcodeLookup) {
+            statisticsDecision.request = CommercialInquiryRequest;
         }
-        if (StatisticsDecision.code != StatisticsOk) {
-            StatisticsDecision.code = StatisticsOther;
+        if (statisticsDecision.code != StatisticsOk) {
+            statisticsDecision.code = StatisticsOther;
         }
     }
 }

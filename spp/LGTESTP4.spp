@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: EPL-2.0
 domain genapp;
 
-Enum CommercialInquiry { BothKeys, PolicyKey, CustomerKey, Postcode, NoCriteria }
+Enum CommercialInquiry { BOTH_KEYS:"BothKeys", POLICY_KEY:"PolicyKey", CUSTOMER_KEY:"CustomerKey", POSTCODE:"Postcode", NO_CRITERIA:"NoCriteria" }
 
 Role CommercialCriteria {
     boolean customerKey;
@@ -12,41 +12,35 @@ Role CommercialCriteria {
 
 Role CommercialDecision { CommercialInquiry inquiry; }
 
-readonly Scenario serial chooseCommercialPolicyAction(PolicyMenuRequest, PolicyMenuDecision) {
-    dispatchCommercialPolicyMenu;
-}
+readonly Scenario chooseCommercialPolicyAction = dispatchCommercialPolicyMenu;
 
-readonly Scenario serial finishCommercialPolicyAction(PolicyMenuReply, PolicyMenuDecision) {
-    classifyCommercialPolicyMenu;
-}
+readonly Scenario finishCommercialPolicyAction = classifyCommercialPolicyMenu;
 
-readonly Scenario serial selectCommercialInquiry(CommercialCriteria, CommercialDecision) {
-    chooseCommercialInquiry;
-}
+readonly Scenario selectCommercialInquiry = chooseCommercialInquiry;
 
 atomic calculate dispatchCommercialPolicyMenu(PolicyMenuRequest, PolicyMenuDecision) {
-    dispatchPolicyMenu(PolicyMenuRequest, PolicyMenuDecision);
-    if (PolicyMenuDecision.action == PolicyMenuAction.Update) {
-        PolicyMenuDecision.action = PolicyMenuAction.Invalid;
+    dispatchPolicyMenu(policyMenuRequest, policyMenuDecision);
+    if (policyMenuDecision.action == PolicyMenuAction.UPDATE) {
+        policyMenuDecision.action = PolicyMenuAction.INVALID;
     }
 }
 
 atomic calculate classifyCommercialPolicyMenu(PolicyMenuReply, PolicyMenuDecision) {
-    classifyPolicyMenu(PolicyMenuReply, PolicyMenuDecision);
-    PolicyMenuDecision.repeatReply = false;
-    PolicyMenuDecision.clearOption = PolicyMenuDecision.clearDeletedFacts;
+    classifyPolicyMenu(policyMenuReply, policyMenuDecision);
+    policyMenuDecision.repeatReply = false;
+    policyMenuDecision.clearOption = policyMenuDecision.clearDeletedFacts;
 }
 
 atomic calculate chooseCommercialInquiry(CommercialCriteria, CommercialDecision) {
-    if (CommercialCriteria.customerKey && CommercialCriteria.policyKey) {
-        CommercialDecision.inquiry = CommercialInquiry.BothKeys;
-    } else if (CommercialCriteria.policyKey) {
-        CommercialDecision.inquiry = CommercialInquiry.PolicyKey;
-    } else if (CommercialCriteria.customerKey) {
-        CommercialDecision.inquiry = CommercialInquiry.CustomerKey;
-    } else if (CommercialCriteria.postcode) {
-        CommercialDecision.inquiry = CommercialInquiry.Postcode;
+    if (commercialCriteria.customerKey && commercialCriteria.policyKey) {
+        commercialDecision.inquiry = CommercialInquiry.BOTH_KEYS;
+    } else if (commercialCriteria.policyKey) {
+        commercialDecision.inquiry = CommercialInquiry.POLICY_KEY;
+    } else if (commercialCriteria.customerKey) {
+        commercialDecision.inquiry = CommercialInquiry.CUSTOMER_KEY;
+    } else if (commercialCriteria.postcode) {
+        commercialDecision.inquiry = CommercialInquiry.POSTCODE;
     } else {
-        CommercialDecision.inquiry = CommercialInquiry.NoCriteria;
+        commercialDecision.inquiry = CommercialInquiry.NO_CRITERIA;
     }
 }

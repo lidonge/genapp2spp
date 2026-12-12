@@ -2,20 +2,16 @@
 // SPDX-License-Identifier: EPL-2.0
 domain genapp;
 
-readonly Scenario serial customerDbUpdateEntry(EntryFacts, EntryDecision) {
-    initializeEntry;
-}
+readonly Scenario customerDbUpdateEntry = initializeEntry;
 
 atomic calculate classifyCustomerUpdate(StoreFacts, StoreDecision) {
-    StoreDecision.decision = Decision.Continue;
-    StoreDecision.returnCode = ReturnCode.Ok;
-    if (StoreFacts.sql == StoreResult.NoRow) {
-        StoreDecision.returnCode = ReturnCode.NoData;
-    } else if (StoreFacts.sql != StoreResult.Success) {
-        StoreDecision.returnCode = ReturnCode.SqlError;
+    storeDecision.decision = Decision.CONTINUE;
+    storeDecision.returnCode = ReturnCode.OK;
+    if (storeFacts.sql == StoreResult.NO_ROW) {
+        storeDecision.returnCode = ReturnCode.NO_DATA;
+    } else if (storeFacts.sql != StoreResult.SUCCESS) {
+        storeDecision.returnCode = ReturnCode.SQL_ERROR;
     }
 }
 
-readonly Scenario serial customerUpdateResult(StoreFacts, StoreDecision) {
-    classifyCustomerUpdate;
-}
+readonly Scenario customerUpdateResult = classifyCustomerUpdate;
