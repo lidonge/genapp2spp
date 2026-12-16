@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: EPL-2.0
 package pilot.spp;
 
+import com.servpp.service.test.GeneratedApp;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.servpp.service.jdbc.DriverManagerJdbcDataSource;
-import com.servpp.service.runtime.GeneratedApplicationDeployment;
-import com.servpp.service.runtime.LocalGeneratedServiceRuntime;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -24,13 +23,13 @@ public final class ScenarioRunner {
         "chooseCommercialPolicyAction", "finishCommercialPolicyAction", "selectCommercialInquiry", "commercialScanLimit", "countTransaction", "chooseCustomerRange", "finishCustomerKey", "resolvePolicyKey", "setupGenapp", "writeDiagnostic", "measureMonitorDelta", "accumulateMonitorCount");
 
     private final ObjectMapper mapper = new ObjectMapper();
-    private final LocalGeneratedServiceRuntime runtime;
+    private final GeneratedApp runtime;
 
     ScenarioRunner() {
         var datasource = new DriverManagerJdbcDataSource(
             "org.h2.Driver", "jdbc:h2:mem:genapp;DB_CLOSE_DELAY=-1", null, null);
-        runtime = LocalGeneratedServiceRuntime.jsonSnapshots(datasource, mapper, ignored -> null);
-        GeneratedApplicationDeployment.install(runtime, "genappApplication");
+        runtime = GeneratedApp.boot(datasource, mapper);
+        runtime.install("genappApplication");
     }
 
     JsonNode invoke(String scenario, JsonNode facts) throws Exception {
@@ -40,7 +39,7 @@ public final class ScenarioRunner {
         String className = scenario.substring(0, 1).toUpperCase(Locale.ROOT) + scenario.substring(1);
         var type = Class.forName("pilot.spp.genapp.model." + className + "Request");
         Object request = mapper.treeToValue(facts, type);
-        runtime.executeGeneratedService("genapp." + scenario, request);
+        runtime.execute("genapp." + scenario, request);
         return mapper.valueToTree(request);
     }
 
