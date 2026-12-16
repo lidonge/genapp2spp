@@ -13,8 +13,11 @@ import subprocess
 import difftest
 
 ROOT = difftest.ROOT
-TRAINING = ROOT / "training/paragraphs"
-PIN = "5b66d5d0f5b4a8586cf7b6162b6a3da473a763b6"
+SOURCE_TRAINING = ROOT / "training/paragraphs"  # v1 alignments (pre-A-369 line numbers)
+TRAINING = ROOT / "training/paragraphs-v2"
+OLD_PIN = "5b66d5d0f5b4a8586cf7b6162b6a3da473a763b6"  # v1: pre-A-369 syntax
+# v2: A-369/A-371 migrated syntax; its spp/ tree is identical to genapp2spp feat/pilot 710c58d
+PIN = "93e2c24c239f995547ba6ca395b1c3adf97944bd"
 SOURCE_URL = "https://github.com/cicsdev/cics-genapp"
 MODEL_TAG = "qwen3-coder-spp-c:latest"
 TOKENS = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:[^"\\]|\\.)*"|\w+|[^\s]', re.S)
@@ -22,9 +25,16 @@ DECLARATION = re.compile(
     r"^(?:(?:Role|Entity|Contract|Enum) (\w+)[^\n{]*\{[^{}]*\}"
     r"|const \w+ (\w+)\s*=\s*[^;]+;)", re.M
 )
-CALLABLE = re.compile(r"^((?:atomic calculate|readonly Scenario serial) (\w+)\([^\n]*\)) \{\n.*?^}", re.M | re.S)
+CALLABLE = re.compile(r"^((?:atomic calculate) (\w+)\([^\n]*\)) \{\n.*?^}", re.M | re.S)
 AREA_FIELDS = {"request": (0, 6), "returnCode": (6, 8), "customerNumber": (8, 18),
                "policyNumber": (18, 28), "policyCount": (90, 93)}
+
+
+V1_K2 = {row["id"]: row["review"]["k2_comparison"] for row in map(
+    json.loads, (SOURCE_TRAINING / "pairs.jsonl").read_text().splitlines())}
+
+
+ALIAS = re.compile(r"^(readonly Scenario (\w+)) = \w+;$", re.M)  # A-371 one-line calculate alias
 
 
 def git(root, *args):
@@ -39,35 +49,50 @@ def write_json(path, value):
     path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
 
 
-def catalog():
+def catalog(pin=PIN):
     declarations = {}
     callables = {}
-    paths = git(ROOT, "ls-tree", "--name-only", "-r", PIN, "spp").splitlines()
+    paths = git(ROOT, "ls-tree", "--name-only", "-r", pin, "spp").splitlines()
     for path in paths:
         if not path.endswith(".spp"):
             continue
-        source = git(ROOT, "show", f"{PIN}:{path}")
+        source = git(ROOT, "show", f"{pin}:{path}")
         for item in DECLARATION.finditer(source):
             declarations[item[1] or item[2]] = item[0], path
         for item in CALLABLE.finditer(source):
             callables[item[2]] = (item[1], item[0], path, source.count("\n", 0, item.start()) + 1)
+        for item in ALIAS.finditer(source):
+            callables[item[2]] = (item[1], item[0], path, source.count("\n", 0, item.start()) + 1)
     return declarations, callables
 
 
-def select_target(row, declarations, callables):
+def select_target(row, declarations, callables, old_callables):
     name, _, span = row["target"].partition("@")
     signature, body, path, start = callables[name]
     lines = body.splitlines()
     if path != f"spp/{row['spp_file']}":
         raise ValueError(f"{name} resolved to the wrong file")
-    first, last = map(int, span.split("-")) if span else (start, start + len(lines) - 1)
+    if span:
+        # v1 span = file lines in the pre-migration callable. A-369 rewrote each
+        # statement in place (no line added or removed inside a calculate), so keep the
+        # same offsets inside the callable and move them to the callable's new start.
+        old_start = old_callables[name][3]
+        old_lines = old_callables[name][1].splitlines()
+        if len(old_lines) != len(lines):
+            raise ValueError(f"{name}: callable length changed {len(old_lines)} -> {len(lines)}")
+        old_first, old_last = map(int, span.split("-"))
+        first, last = old_first - old_start + start, old_last - old_start + start
+        row["target"] = f"{name}@{first}-{last}"
+    else:
+        first, last = start, start + len(lines) - 1
     if not start <= first <= last < start + len(lines):
         raise ValueError(f"{name}: target range outside declaration")
     excerpt = "\n".join(lines[first - start:last - start + 1]) + "\n"
     dependencies = {}
     known = declarations | {
         symbol: (f"{head} {{\n    /* Existing dependency. */\n}}", source)
-        for symbol, (head, _, source, _) in callables.items() if symbol != name
+        for symbol, (head, body, source, _) in callables.items()
+        if symbol != name and not ALIAS.fullmatch(body)
     }
     references = set(re.findall(r"\b\w+\b", signature + "\n" + excerpt))
     while pending := (references & known.keys()) - dependencies.keys():
@@ -76,7 +101,10 @@ def select_target(row, declarations, callables):
             dependencies[symbol] = definition, file
             references.update(re.findall(r"\b\w+\b", definition))
     context = [definition for definition, _ in dependencies.values()]
-    stub = f"{signature} {{\n    /* Complete the selected business section. */\n}}"
+    if ALIAS.fullmatch(body):
+        stub = f"{signature} = /* Name the existing calculate that implements the selected business section. */;"
+    else:
+        stub = f"{signature} {{\n    /* Complete the selected business section. */\n}}"
     skeleton = "\n\n".join(["domain genapp;", *context, stub]) + "\n"
     shared = sorted({f"{PIN}:{file}" for _, file in dependencies.values()} - {f"{PIN}:{path}"})
     return excerpt, skeleton, shared, {"declaration": name, "lines": [first, last]}, signature
@@ -90,9 +118,10 @@ def spec_stem(identifier):
 def prepare_records(upstream):
     pin = git(ROOT, "show", f"{PIN}:upstream.sha").strip()
     declarations, callables = catalog()
+    old_callables = catalog(OLD_PIN)[1]
     records = {}
     source_files = {}
-    with (TRAINING / "alignments.tsv").open() as stream:
+    with (SOURCE_TRAINING / "alignments.tsv").open() as stream:
         alignments = list(csv.DictReader(stream, delimiter="\t"))
     sections = set()
     for row in alignments:
@@ -101,7 +130,10 @@ def prepare_records(upstream):
         identifier = f"genapp/{program}/{section}"
         if identifier in records:
             raise ValueError(f"duplicate alignment {identifier}")
-        target, skeleton, shared, location, signature = select_target(row, declarations, callables)
+        target, skeleton, shared, location, signature = select_target(row, declarations, callables, old_callables)
+        full_source = git(ROOT, "show", f"{PIN}:spp/{row['spp_file']}")
+        if target not in full_source:
+            raise ValueError(f"{identifier}: excerpt is not verbatim in {PIN[:7]}:spp/{row['spp_file']}")
         target_key = tuple(tokens(target))
         if target_key in sections:
             raise ValueError(f"duplicate target {identifier}")
@@ -151,6 +183,12 @@ def prepare_records(upstream):
             "observations": row["observations"].split(","),
             "license": "EPL-2.0", "attribution": "(C) Copyright IBM Corp. 2011, 2020",
         }
+    TRAINING.mkdir(parents=True, exist_ok=True)
+    fields = list(alignments[0])
+    with (TRAINING / "alignments.tsv").open("w", newline="") as stream:
+        writer = csv.DictWriter(stream, fields, delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(alignments)
     return records
 
 
@@ -245,7 +283,7 @@ def join_evidence(records, evidence, comparison):
             if projections[0] != projections[1]:
                 raise ValueError(f"{identifier}/{name}: fragment observations differ")
             test = {
-                "file": "training/paragraphs/replay.json", "name": name, "scenario": suite,
+                "file": "training/paragraphs-v2/replay.json", "name": name, "scenario": suite,
                 "test_type": "cb2j-difftest", "report_case": f"{suite}/{name}",
                 "differences": 0, "observations": fields,
                 "oracle_sha256": difftest.digest(encode(projections[0])),
@@ -258,14 +296,17 @@ def join_evidence(records, evidence, comparison):
             "cases": len(tests), "differences": 0,
             "oracle": "cobol2java + sppframe + H2 2.2.224",
             "scope": "Named cases exercise the selected decision through its GENAPP entry or linked caller.",
-            "report": "training/paragraphs/replay.json",
+            "report": "training/paragraphs-v2/replay.json",
             "program_spec": f"{PIN}:specs/{identifier.split('/')[1]}.json",
             "tests_that_cover": tests, "target_locations": [location],
         }
         row["review"] = {
             "label": "lead-corrected",
             "label_scope": "Inherited from the reviewed GENAPP translation. Paragraph alignment reviewed against the named cases.",
-            "k2_comparison": comparison.get(identifier, {"status": "not-run", "model": MODEL_TAG}),
+            "k2_comparison": comparison.get(identifier, {
+                "status": "not-run", "model": MODEL_TAG,
+                "note": "The v1 drafting gate ran on pre-A-369 excerpts; not repeated on the migrated syntax.",
+                "v1": V1_K2.get(identifier)}),
         }
         row["verified"] = True
 
